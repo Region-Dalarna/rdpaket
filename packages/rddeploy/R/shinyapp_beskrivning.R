@@ -11,7 +11,7 @@ intern_beskrivning_placeholder <- "# APP_BESKRIVNING <- 'En mening om vad appen 
 # innehaller dubbla citattecken byts de inre forekomsterna mot ett
 # typografiskt citattecken, sa att wrappningen - som landningssidans enkla
 # regex kraver - forblir ett vanligt ASCII-citattecken.
-intern_beskrivning_citera <- function(text) {
+intern_beskrivning_citera <- function(text, appnamn = NULL) {
   if (grepl("\\", text, fixed = TRUE)) {
     cli::cli_abort("Beskrivningen får inte innehålla ett backslash-tecken (\\).")
   }
@@ -19,7 +19,8 @@ intern_beskrivning_citera <- function(text) {
     cli::cli_abort("Beskrivningen får inte innehålla radbrytning - skriv den som en sammanhängande mening.")
   }
   if (nchar(text) > 120) {
-    cli::cli_warn("Beskrivningen är {nchar(text)} tecken lång - överväg att korta ner den (ca 120 tecken rekommenderas).")
+    tips <- if (!is.null(appnamn)) c("i" = "Använd {.code shinyapp_beskrivning_satt(\"{appnamn}\")} för att ändra beskrivningen för appen.")
+    cli::cli_warn(c("Beskrivningen är {nchar(text)} tecken lång - överväg att korta ner den (ca 120 tecken rekommenderas).", tips))
   }
 
   har_apostrof    <- grepl("'", text, fixed = TRUE)
@@ -39,11 +40,11 @@ intern_beskrivning_citera <- function(text) {
 
 # Bygger hela ui.R-raden: en aktiv tilldelning om beskrivning ar angiven,
 # annars en bortkommenterad paminnelse.
-intern_beskrivning_rad <- function(beskrivning) {
+intern_beskrivning_rad <- function(beskrivning, appnamn = NULL) {
   if (is.na(beskrivning) || !nzchar(trimws(beskrivning))) {
     return(intern_beskrivning_placeholder)
   }
-  citerad <- intern_beskrivning_citera(trimws(beskrivning))
+  citerad <- intern_beskrivning_citera(trimws(beskrivning), appnamn)
   paste0("APP_BESKRIVNING <- ", citerad)
 }
 
@@ -80,7 +81,7 @@ shinyapp_beskrivning_satt <- function(appnamn, beskrivning, lokal_root = intern_
     cli::cli_abort("Hittar ingen {.file ui.R} i {.path {appmapp}}.")
   }
 
-  ny_rad <- intern_beskrivning_rad(beskrivning)
+  ny_rad <- intern_beskrivning_rad(beskrivning, appnamn)
 
   rader <- readLines(ui_fil, warn = FALSE, encoding = "UTF-8")
 

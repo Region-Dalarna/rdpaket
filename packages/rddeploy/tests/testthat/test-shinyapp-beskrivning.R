@@ -121,3 +121,9 @@ test_that("shinyapp_beskrivning_satt kraver appnamn och beskrivning", {
   expect_error(shinyapp_beskrivning_satt("", "Text.", lokal_root = tmp), "appnamn")
   expect_error(shinyapp_beskrivning_satt("app", NA_character_, lokal_root = tmp), "beskrivning")
 })
+
+test_that("varningen vid lang text nämner shinyapp_beskrivning_satt med appens namn", {
+  lang <- strrep("a", 130)
+  expect_warning(intern_beskrivning_rad(lang, appnamn = "minapp"), "shinyapp_beskrivning_satt")
+  expect_warning(intern_beskrivning_rad(lang, appnamn = "minapp"), "minapp")
+})

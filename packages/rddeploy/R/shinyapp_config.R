@@ -54,7 +54,7 @@ shinyapp_config <- function(github_repo,
       target             = target,
       telemetri          = isTRUE(telemetri),
       beskrivning        = beskrivning,
-      app_beskrivning_rad = intern_beskrivning_rad(beskrivning),
+      app_beskrivning_rad = intern_beskrivning_rad(beskrivning, appnamn = github_repo),
       sokvag_proj        = file.path(sub("/+$", "", grundsokvag), github_repo)
     ),
     class = "rddeploy_shinyapp_config"

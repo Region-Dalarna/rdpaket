@@ -1,3 +1,8 @@
+# rddeploy 0.0.0.9033
+
+- Varningen om en för lång app-beskrivning (över 120 tecken) pekar nu på `shinyapp_beskrivning_satt("appnamn")` med appens
+  verkliga namn, så att beskrivningen går att korta ner i efterhand.
+
 # rddeploy 0.0.0.9032
 
 - Mallarna `deploy.yml` och `avpublicera.yml` (Shiny-appar) är korta: de anropar bara serverns skript
