@@ -44,14 +44,14 @@ programdiagrammet begränsas urvalet till de angivna programmen. Med
 \code{niva = "inriktning"} går det också att ange ett helt program (t.ex.
 \code{"Teknikprogrammet"}), vilket ger programmets alla inriktningar.}
 
+\item{niva}{\code{"program"} (standard) eller \code{"inriktning"}
+(\code{program_inriktning} i källan).}
+
 \item{max_antal}{Högst så många staplar i programdiagrammet (de största).
 \code{NULL} (standard) = alla program, men 25 om \code{niva = "inriktning"} och
 inget \code{program} är valt (det finns över hundra inriktningar).}
 
 \item{exkludera_introduktion}{Om \code{TRUE} utelämnas introduktionsprogrammen.}
-
-\item{niva}{\code{"program"} (standard) eller \code{"inriktning"}
-(\code{program_inriktning} i källan).}
 
 \item{kommun}{Valfritt: kommunkoder eller kommunnamn att begränsa till,
 t.ex. \code{c("2080", "2081")} eller \code{"Falun"}. \code{NULL} (standard) = hela

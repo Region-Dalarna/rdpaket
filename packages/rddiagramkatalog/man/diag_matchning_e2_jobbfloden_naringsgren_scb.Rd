@@ -26,19 +26,31 @@ diag_matchning_e2_jobbfloden_naringsgren_scb(
 \arguments{
 \item{region_vekt}{Länskod eller kommunkod, bara en åt gången.}
 
-\item{naringsgren_klartext}{Näringsgrenar som klartext. Standard \code{"samtliga näringsgrenar"}. Hämta giltiga värden med  \code{pxweb2r::pxweb2_get_values("TAB6927", "SNI2007")}.}
+\item{naringsgren_klartext}{Näringsgrenar som klartext. Standard \code{"samtliga näringsgrenar"}. Hämta giltiga värden med
+\code{pxweb2r::pxweb2_get_values("TAB6927", "SNI2007")}.}
 
 \item{utb_klartext}{Utbildningsgrupp, bara en åt gången. Standard \code{"samtliga utbildningsgrupper"}.}
 
-\item{kon_bakgr_klartext}{Urval av befolkningen: \code{"totalt"} (standard), \code{"män"}, \code{"kvinnor"}, \code{"inrikes född"},  \code{"utrikes född"} eller en åldersgrupp (\code{"20–24 år"}, \code{"25–29 år"} ... \code{"65–69 år"}). Flera urval går bra, t.ex.  \code{c("kvinnor", "män")}: med \code{diag_facet = TRUE} och en näringsgren blir urvalen paneler i ett facetdiagram.}
+\item{kon_bakgr_klartext}{Urval av befolkningen: \code{"totalt"} (standard), \code{"män"}, \code{"kvinnor"}, \code{"inrikes född"},
+\code{"utrikes född"} eller en åldersgrupp (\code{"20–24 år"}, \code{"25–29 år"} ... \code{"65–69 år"}). Flera urval går bra, t.ex.
+\code{c("kvinnor", "män")}: med \code{diag_facet = TRUE} och en näringsgren blir urvalen paneler i ett facetdiagram.}
 
-\item{visa_flode}{Vad som ska visas: \code{"uppdelat"} (standard) ritar de fyra posterna staplade (nya förvärvsarbetande,  lämnat sysselsättning och jobbytare från/till annan näringsgren), \code{"totalt"} ritar bara inflöden totalt över och  utflöden totalt under nollstrecket, och \code{"bada"} ger ett facetdiagram med båda vyerna (totalen till vänster) och \code{"jobbytare"} visar bara jobbytare från respektive till annan näringsgren (nettostrecket är då nettot av jobbytena).}
+\item{visa_flode}{Vad som ska visas: \code{"uppdelat"} (standard) ritar de fyra posterna staplade (nya förvärvsarbetande,
+lämnat sysselsättning och jobbytare från/till annan näringsgren), \code{"totalt"} ritar bara inflöden totalt över och
+utflöden totalt under nollstrecket, \code{"bada"} ger ett facetdiagram med båda vyerna (totalen till vänster) och
+\code{"jobbytare"} visar bara jobbytare från respektive till annan näringsgren (nettostrecket är då nettot av jobbytena).}
 
-\item{visa_totalvarden}{\code{TRUE} (standard) markerar nettoförändringen (inflöden minus utflöden) per årsintervall med  ett svart streck, även i facetdiagram.}
+\item{visa_totalvarden}{\code{TRUE} (standard) markerar nettoförändringen (inflöden minus utflöden) per årsintervall med
+ett svart streck, även i facetdiagram.}
 
-\item{diag_facet}{\code{TRUE} (standard) ger ett facetdiagram när flera näringsgrenar (eller, med en näringsgren, flera  urval i \code{kon_bakgr_klartext}) valts, \code{FALSE} ger ett diagram per näringsgren/urval. Är både flera näringsgrenar och  flera urval valda blir näringsgrenarna paneler, med ett diagram per urval. Med \code{visa_flode = "bada"} är de två vyerna  paneler, och urvalen i \code{kon_bakgr_klartext} läggs som egna rader av paneler (en rad per urval); flera näringsgrenar  ger då ett diagram per näringsgren.}
+\item{diag_facet}{\code{TRUE} (standard) ger ett facetdiagram när flera näringsgrenar (eller, med en näringsgren, flera
+urval i \code{kon_bakgr_klartext}) valts, \code{FALSE} ger ett diagram per näringsgren/urval. Är både flera näringsgrenar och
+flera urval valda blir näringsgrenarna paneler, med ett diagram per urval. Med \code{visa_flode = "bada"} är de två vyerna
+paneler, och urvalen i \code{kon_bakgr_klartext} läggs som egna rader av paneler (en rad per urval); flera näringsgrenar
+ger då ett diagram per näringsgren.}
 
-\item{facet_skala}{Y-axelns skala i facetdiagram: \code{"fixed"} (standard) ger samma axel i alla paneler, \code{"free"} ger  var sin axel.}
+\item{facet_skala}{Y-axelns skala i facetdiagram: \code{"fixed"} (standard) ger samma axel i alla paneler, \code{"free"} ger
+var sin axel.}
 
 \item{visa_logga_i_diagram}{\code{TRUE} om logga ska visas i diagrammet.}
 
@@ -68,5 +80,5 @@ näringsgren) eller ett diagram per näringsgren.
 \details{
 För \code{"samtliga näringsgrenar"} tar jobbytarna från och till annan näringsgren i stort sett ut varandra, så där syns
 mest nya förvärvsarbetande mot dem som lämnat sysselsättning. Tabellen finns för län och kommuner, men inte för
-FA-regioner. Jämför \code{\link{diag_matchning_e2_jobbfloden_utbgrp_scb}} som visar jobbflöden per utbildningsgrupp.
+FA-regioner. Jämför \code{\link[=diag_matchning_e2_jobbfloden_utbgrp_scb]{diag_matchning_e2_jobbfloden_utbgrp_scb()}} som visar jobbflöden per utbildningsgrupp.
 }
