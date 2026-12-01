@@ -1,3 +1,7 @@
+# rdgis 0.0.0.9013
+
+* `skapa_grannlander()` använder `rnaturalearth`/`rnaturalearthhires` om nedladdningen från Natural Earth misslyckas (till exempel när `naturalearth.s3.amazonaws.com` är spärrad i nätverket). Paketen ligger i Suggests.
+
 # rdgis 0.0.0.9012
 
 * `skapa_grannlander()` laddar ner Natural Earth med `httr::GET()` i stället för `download.file()`. `httr` ligger i Suggests.

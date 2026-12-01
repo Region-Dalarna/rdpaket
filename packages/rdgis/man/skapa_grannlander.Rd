@@ -10,7 +10,8 @@ skapa_grannlander(con = NULL, fil = NULL, schema = "bakgrundskarta_sverige")
 \item{con}{En administratörsuppkoppling till \code{geodata}, eller \code{NULL} (standard) för en tillfällig.}
 
 \item{fil}{Sökväg till en redan nedladdad \code{ne_10m_admin_0_countries.zip}. \code{NULL} (standard) laddar ner filen
-från Natural Earth.}
+från Natural Earth. Går nedladdningen inte (t.ex. spärrad i nätverket) används i stället paketen \code{rnaturalearth}
+och \code{rnaturalearthhires} om de är installerade.}
 
 \item{schema}{Schemat. Standard \code{"bakgrundskarta_sverige"}.}
 }

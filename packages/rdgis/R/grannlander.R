@@ -6,13 +6,14 @@ intern_grannlander_url <- function() {
   "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip"
 }
 
-# Läser Natural Earths länder, tar bort Sverige och beskär till Norden med omnejd innan ytorna projiceras till
+# Läser Natural Earths länder (zip-fil eller sf-objekt), tar bort Sverige och beskär till Norden med omnejd innan ytorna projiceras till
 # SWEREF 99 TM (hela världen går inte att projicera). Ger en sf-kolumn `geom`.
 #' @noRd
-intern_grannlander_sf <- function(fil) {
+intern_grannlander_sf <- function(kalla) {
   intern_krav("sf")
-  x <- sf::st_read(paste0("/vsizip/", fil), quiet = TRUE)
-  x <- x[!(x$ADM0_A3 %in% "SWE"), ]
+  x <- if (inherits(kalla, "sf")) kalla else sf::st_read(paste0("/vsizip/", kalla), quiet = TRUE)
+  landskod <- x[[grep("^adm0_a3$", names(x), ignore.case = TRUE, value = TRUE)[1]]]   # ADM0_A3 i zip-filen, adm0_a3 i rnaturalearth
+  x <- x[!(landskod %in% "SWE"), ]
   ruta <- sf::st_as_sfc(sf::st_bbox(c(xmin = -5, ymin = 50, xmax = 45, ymax = 74), crs = sf::st_crs(4326)))
   g <- suppressWarnings(sf::st_intersection(sf::st_make_valid(sf::st_geometry(x)), ruta))
   g <- g[!sf::st_is_empty(g)]
@@ -31,7 +32,8 @@ intern_grannlander_sf <- function(fil) {
 #'
 #' @param con En administratörsuppkoppling till `geodata`, eller `NULL` (standard) för en tillfällig.
 #' @param fil Sökväg till en redan nedladdad `ne_10m_admin_0_countries.zip`. `NULL` (standard) laddar ner filen
-#'   från Natural Earth.
+#'   från Natural Earth. Går nedladdningen inte (t.ex. spärrad i nätverket) används i stället paketen `rnaturalearth`
+#'   och `rnaturalearthhires` om de är installerade.
 #' @param schema Schemat. Standard `"bakgrundskarta_sverige"`.
 #'
 #' @return Antal ytor i lagret. Osynligt.
@@ -39,14 +41,29 @@ intern_grannlander_sf <- function(fil) {
 #' @export
 skapa_grannlander <- function(con = NULL, fil = NULL, schema = "bakgrundskarta_sverige") {
   intern_krav("sf")
+  grannar_sf <- NULL
   if (is.null(fil)) {
     fil <- tempfile(fileext = ".zip")
     on.exit(unlink(fil), add = TRUE)
     message("Laddar ner Natural Earth (ne_10m_admin_0_countries.zip, ca 5 MB) ...")
     intern_krav("httr")
-    httr::stop_for_status(httr::GET(intern_grannlander_url(), httr::write_disk(fil, overwrite = TRUE), httr::timeout(300)))
+    hamtat <- tryCatch({
+      httr::stop_for_status(httr::GET(intern_grannlander_url(), httr::write_disk(fil, overwrite = TRUE), httr::timeout(300)))
+      TRUE
+    }, error = function(e) {
+      message("Nedladdningen misslyckades: ", conditionMessage(e))
+      FALSE
+    })
+    if (!hamtat) {
+      if (!requireNamespace("rnaturalearth", quietly = TRUE) || !requireNamespace("rnaturalearthhires", quietly = TRUE)) {
+        stop("Kunde inte ladda ner Natural Earth. Ladda ner filen på annat sätt och ange den med `fil`, ",
+             "eller installera paketen 'rnaturalearth' och 'rnaturalearthhires'.", call. = FALSE)
+      }
+      message("Använder rnaturalearth/rnaturalearthhires i stället.")
+      grannar_sf <- rnaturalearth::ne_countries(scale = 10, returnclass = "sf")
+    }
   }
-  if (!file.exists(fil)) stop("Hittar inte filen: ", fil, call. = FALSE)
+  if (is.null(grannar_sf) && !file.exists(fil)) stop("Hittar inte filen: ", fil, call. = FALSE)
   egen <- is.null(con)
   if (egen) {
     con <- rdpostgres::uppkoppling_adm("geodata")
@@ -58,7 +75,7 @@ skapa_grannlander <- function(con = NULL, fil = NULL, schema = "bakgrundskarta_s
          "skapa_bakgrundskarta_topografi(kalla_schema = \"topografi_1m\") först.", call. = FALSE)
   }
 
-  grannar <- intern_grannlander_sf(fil)
+  grannar <- intern_grannlander_sf(if (is.null(grannar_sf)) fil else grannar_sf)
   tmp <- "grannlander_ne"
   message("Bygger ", schema, ".grannlander ...")
   DBI::dbExecute(con, "SET client_min_messages TO warning")
