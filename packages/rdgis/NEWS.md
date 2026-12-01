@@ -1,3 +1,7 @@
+# rdgis 0.0.0.9012
+
+* `skapa_grannlander()` laddar ner Natural Earth med `httr::GET()` i stället för `download.file()`. `httr` ligger i Suggests.
+
 # rdgis 0.0.0.9011
 
 * Ny funktion `uppdatera_bakgrundskartor()` bygger om `bakgrundskarta_dalarna` (ur `topografi_10`), `bakgrundskarta_sverige` (ur `topografi_1m`) och grannländerna i ett svep, för det schemalagda skriptet.

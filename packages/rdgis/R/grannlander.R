@@ -43,7 +43,8 @@ skapa_grannlander <- function(con = NULL, fil = NULL, schema = "bakgrundskarta_s
     fil <- tempfile(fileext = ".zip")
     on.exit(unlink(fil), add = TRUE)
     message("Laddar ner Natural Earth (ne_10m_admin_0_countries.zip, ca 5 MB) ...")
-    utils::download.file(intern_grannlander_url(), fil, mode = "wb", quiet = TRUE)
+    intern_krav("httr")
+    httr::stop_for_status(httr::GET(intern_grannlander_url(), httr::write_disk(fil, overwrite = TRUE), httr::timeout(300)))
   }
   if (!file.exists(fil)) stop("Hittar inte filen: ", fil, call. = FALSE)
   egen <- is.null(con)
