@@ -4,7 +4,7 @@
 \alias{hamta_karta}
 \title{Hämta ett kartlager ur geodatabasens \code{karta}-schema}
 \usage{
-hamta_karta(karttyp = "kommuner", regionkoder = NA)
+hamta_karta(karttyp = "kommuner", regionkoder = NA, kontrollera = TRUE)
 }
 \arguments{
 \item{karttyp}{Ett sökord ur \code{\link[=hamta_karttabell]{hamta_karttabell()}}, t.ex. \code{"kommun"},
@@ -12,6 +12,13 @@ hamta_karta(karttyp = "kommuner", regionkoder = NA)
 
 \item{regionkoder}{Vektor av läns- och/eller kommunkoder att begränsa till
 (\code{NA} = hela landet).}
+
+\item{kontrollera}{Om \code{TRUE} (standard) stoppar funktionen med ett tydligt
+felmeddelande när hela kartlagret i databasen är tomt, och ett urval utan
+träffar ger en varning. Är lagret tomt sätts EPSG:3006 (så att
+\code{sf::st_join()} mot andra lager inte felar med "st_crs(x) == st_crs(y)
+is not TRUE"). Saknar ett lager med rader koordinatreferens (SRID 0 i
+databasen) ges en varning, men koordinatreferensen ändras inte.}
 }
 \value{
 Ett \code{sf}-objekt, eller \code{NULL} med en varning om karttypen inte finns.

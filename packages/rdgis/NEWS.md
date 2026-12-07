@@ -1,3 +1,8 @@
+# rdgis 0.0.0.9014
+
+* `hamta_karta()` har nytt argument `kontrollera = TRUE`. Ett helt tomt kartlager ger nu felet "Kartlagret karta.<tabell> är tomt", ett urval utan träffar ger en varning, och ett tomt lager får EPSG:3006. Saknar ett lager med rader koordinatreferens ges en varning. Tidigare gav ett tomt lager ett sf-objekt utan CRS, och `st_join()` mot andra lager föll med "st_crs(x) == st_crs(y) is not TRUE".
+* `hamta_karttabell()`: `id_kol` för `deso` är nu `desokod` (kolumnen i `karta.deso`). Tidigare gav `kartifiera()` med DeSO-koder ett join-fel.
+
 # rdgis 0.0.0.9013
 
 * `skapa_grannlander()` använder `rnaturalearth`/`rnaturalearthhires` om nedladdningen från Natural Earth misslyckas (till exempel när `naturalearth.s3.amazonaws.com` är spärrad i nätverket). Paketen ligger i Suggests.
