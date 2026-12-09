@@ -1,3 +1,7 @@
+# rdhamtadata 0.0.0.9007
+
+* Ny funktion `hamta_konsumtionskompassen_data()` hämtar konsumtionsbaserade utsläpp per capita (riket, län, kommuner) från Konsumtionskompassen (SEI). Sajten saknar API, så datat läses ur sidornas inbäddade data med en parser i R (ingen JavaScript körs). Sidor cachas under sessionen (`konsumtionskompassen_rensa_cache()`). `konsumtionskompassen_viktat_regionvarde()` ger befolkningsviktade värden för egna kommungrupper. Datat är CC BY-NC-ND 4.0: icke-kommersiellt, oförändrat och med källhänvisning.
+
 # rdhamtadata 0.0.0.9006
 
 * `hamta_befprognos_diff_data()`: startårets folkmängd hämtades med åldersgrupps- och totalkoder som bara finns i TAB5557, så för startår i TAB638 saknades 100+ år och totalen (andel blev `Inf`). Totalen räknas nu alltid som summan av åldersraderna och 100+ hämtas med kodnamn för båda tabellerna.

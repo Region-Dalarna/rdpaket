@@ -3,4 +3,8 @@
 export(hamta_befprognos_data)
 export(hamta_befprognos_diff_data)
 export(hamta_befprognos_riket_inr_utr_scb)
+export(hamta_konsumtionskompassen_data)
 export(hamta_pendling_rams_bas_scb)
+export(konsumtionskompassen_rensa_cache)
+export(konsumtionskompassen_viktat_regionvarde)
+importFrom(rlang,.data)
