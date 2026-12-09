@@ -1,3 +1,8 @@
+# rdverktyg 0.0.0.9011
+
+* Nya funktioner för schemalagda körningar, flyttade från den lokala filen `func_schemalagda_korningar.R` och omskrivna så att de tar emot allt som parametrar (inga globala variabler): `schema_kor_textfil()`, `schema_kor_grupp()`, `schema_sammanfatta()`, `schema_formatera_lograd()` och `schema_skriv_statuslogg()`. Ett fel i statusloggen (t.ex. saknad mapp) stoppar inte längre en körning utan ger bara ett meddelande.
+* Nya funktioner för notiser till Teams via webhooks i Microsoft Workflows (url:erna ligger i keyring): `teams_hamta_url()`, `teams_spara_url()`, `teams_skicka()`, `teams_skicka_kort()` och `teams_skicka_rapport()`. De kastar aldrig fel, och url:en skrivs aldrig ut. Rapportens payload är oförändrad jämfört med `skicka_teams_rapport()`. `keyring` ligger i Suggests.
+
 # rdverktyg 0.0.0.9010
 
 * Meddelandet från `meddela_manuell_datakalla()` ("Data hämtas från en manuellt underhållen källa ... INTE en live-hämtning") kan stängas av med `options(rdverktyg.visa_manuell_datakalla = FALSE)`, med parametern `visa` eller med nya `visa_manuell_datakalla_info(FALSE)`. Standard är att det visas.
