@@ -12,15 +12,14 @@
 # och allt övrigt (vilken säsong, vilken figur, vilket ljusslinge-tema, om
 # den ska vara på från start) läses då från databasen.
 #
-# Databastabell (sekretess-databasen, schema adminshiny), en rad per app:
-#
-#   CREATE TABLE adminshiny.sasongspynt (
-#     app_namn        text PRIMARY KEY,
-#     sasong          text NOT NULL DEFAULT 'ingen',
-#     figur           text,
-#     ljusslinga_tema text,
-#     standard_pa     boolean NOT NULL DEFAULT false
-#   );
+# Databastabell (sekretess-databasen, schema adminshiny), en rad per app -
+# se adminportal/setup/skapa_sasongspynt_tabell.sql för den faktiska DDL:n.
+# Läsningen här (hamta_sasongsinstallning(), och sasongspynt() som appen
+# anropar) är avsiktligt fristående från rdadminportal - en app ska aldrig
+# behöva paketet som kör Adminportalen bara för att visa sitt eget pynt.
+# Skrivsidan (sasongspynt_koppla() m.fl., som Adminportalen använder för att
+# ändra inställningen) ligger i rdadminportal istället, tillsammans med
+# motsvarande funktioner för landningssidans beskrivningar/ikoner/exkludering.
 #
 # Saknas appen i tabellen, eller går databasen inte att nå, visas inget
 # säsongspynt alls - samma feltoleranta mönster som skapa_telemetry().
@@ -150,41 +149,6 @@ hamta_sasongsinstallning <- function(app_namn) {
             "': ", conditionMessage(e))
     NULL
   })
-}
-
-#' Spara en apps säsongsinställning
-#'
-#' Skriver (eller uppdaterar) appens rad i inställningstabellen. Tänkt att
-#' anropas från Adminportalen, inte från en app själv.
-#'
-#' @param app_namn Appens eget namn, utan server-suffix.
-#' @param sasong En giltig säsongsnyckel (se [sasongspynt_giltiga_sasonger()]),
-#'   eller `"ingen"` för att stänga av.
-#' @param figur En giltig figurnyckel för den säsongen (se
-#'   [sasongspynt_figurer()]), eller `NA`/`NULL` om `sasong = "ingen"`.
-#' @param ljusslinga_tema Ett giltigt tema-namn för säsongen (se
-#'   [sasongspynt_ljusteman()]), eller `NA`/`NULL` för standardfärgerna.
-#' @param standard_pa Om pyntet ska vara på från start för en besökare som
-#'   inte gjort något eget val (annars väntar det på att besökaren klickar
-#'   på knappen).
-#'
-#' @return `TRUE`, osynligt.
-#' @export
-sasongspynt_spara_installning <- function(app_namn, sasong, figur = NA, ljusslinga_tema = NA,
-                                          standard_pa = FALSE) {
-  con <- shiny_uppkoppling_skriv(db_name = "sekretess", db_user = "shiny_skriv_sekretess")
-  if (is.null(con)) stop("Kunde inte ansluta till databasen (skriv).", call. = FALSE)
-  on.exit(DBI::dbDisconnect(con), add = TRUE)
-  DBI::dbExecute(con, "
-    INSERT INTO adminshiny.sasongspynt (app_namn, sasong, figur, ljusslinga_tema, standard_pa)
-    VALUES ($1, $2, $3, $4, $5)
-    ON CONFLICT (app_namn) DO UPDATE SET
-      sasong = EXCLUDED.sasong,
-      figur = EXCLUDED.figur,
-      ljusslinga_tema = EXCLUDED.ljusslinga_tema,
-      standard_pa = EXCLUDED.standard_pa
-  ", params = list(app_namn, sasong, figur, ljusslinga_tema, isTRUE(standard_pa)))
-  invisible(TRUE)
 }
 
 #' Säsongspynt för en Shiny-app, styrt från Adminportalen

@@ -1,0 +1,101 @@
+# Säsongspynt (jul, senare t.ex. påsk) - vilken säsong/figur/ljusslinge-tema
+# varje app visar, och om det ska vara på från start. Motorn och katalogen
+# över giltiga värden ligger i rdshinyappar (sasongspynt_giltiga_sasonger(),
+# sasongspynt_figurer(), sasongspynt_ljusteman()) - den här filen validerar
+# mot de listorna och skriver till adminshiny.sasongspynt (se
+# adminportal/setup/skapa_sasongspynt_tabell.sql). Appen själv läser sin
+# inställning direkt via rdshinyappar::sasongspynt(), utan att behöva det
+# här paketet.
+
+#' Lista aktuella säsongspynt-inställningar
+#'
+#' @return En `data.frame` med `app_namn`, `sasong`, `figur`,
+#'   `ljusslinga_tema`, `standard_pa`, `andrad_av`, `andrad_tid`.
+#' @export
+sasongspynt_lista <- function() {
+  con <- intern_con_las(); on.exit(DBI::dbDisconnect(con), add = TRUE)
+  DBI::dbGetQuery(con, "
+    SELECT app_namn, sasong, figur, ljusslinga_tema, standard_pa, andrad_av, andrad_tid
+    FROM adminshiny.sasongspynt
+    ORDER BY app_namn
+  ")
+}
+
+# Kastar ett begripligt fel om sasong/figur/tema inte finns i rdshinyappars
+# kataloger - oavsett vad UI:t skickar in, ska en trasig appstart aldrig
+# kunna orsakas härifrån.
+intern_validera_sasongspynt <- function(sasong, figur, ljusslinga_tema) {
+  if (identical(sasong, "ingen")) return(invisible(TRUE))
+
+  giltiga_sasonger <- rdshinyappar::sasongspynt_giltiga_sasonger()$sasong
+  if (!isTRUE(sasong %in% giltiga_sasonger)) {
+    stop("Ogiltig sasong: '", sasong, "'. Giltiga värden: ",
+         paste(c("ingen", giltiga_sasonger), collapse = ", "), call. = FALSE)
+  }
+
+  giltiga_figurer <- rdshinyappar::sasongspynt_figurer(sasong)$figur
+  if (is.na(figur) || !isTRUE(figur %in% giltiga_figurer)) {
+    stop("Ogiltig figur '", figur, "' för säsongen '", sasong, "'. Giltiga värden: ",
+         paste(giltiga_figurer, collapse = ", "), call. = FALSE)
+  }
+
+  if (!is.na(ljusslinga_tema) && nzchar(ljusslinga_tema)) {
+    giltiga_teman <- names(rdshinyappar::sasongspynt_ljusteman(sasong))
+    if (!isTRUE(ljusslinga_tema %in% giltiga_teman)) {
+      stop("Ogiltigt ljusslinge-tema '", ljusslinga_tema, "' för säsongen '", sasong,
+           "'. Giltiga värden: ", paste(giltiga_teman, collapse = ", "), call. = FALSE)
+    }
+  }
+  invisible(TRUE)
+}
+
+#' Sätt (eller ändra) en apps säsongspynt
+#'
+#' Validerar `sasong`/`figur`/`ljusslinga_tema` mot rdshinyappars kataloger
+#' innan den skriver - en ogiltig kombination ger ett tydligt fel direkt i
+#' Adminportalen istället för att tyst strula när appen sedan startar om.
+#'
+#' @param app_namn Appens eget namn, utan server-suffix (t.ex. `"brott"`).
+#' @param sasong En giltig säsongsnyckel (se
+#'   [rdshinyappar::sasongspynt_giltiga_sasonger()]), eller `"ingen"` för att
+#'   stänga av. `figur`/`ljusslinga_tema` ignoreras (sparas som `NA`) när
+#'   `sasong = "ingen"`.
+#' @param figur En giltig figurnyckel för den säsongen (se
+#'   [rdshinyappar::sasongspynt_figurer()]).
+#' @param ljusslinga_tema Ett giltigt tema-namn för säsongen (se
+#'   [rdshinyappar::sasongspynt_ljusteman()]), eller `NA` för motorns
+#'   standardfärger.
+#' @param standard_pa Om pyntet ska vara på från start för en besökare som
+#'   inte gjort något eget val (annars väntar det på att besökaren klickar
+#'   på knappen nere i hörnet).
+#' @param andrad_av Valfri identifierare (loggas i DB).
+#'
+#' @return Osynligt `TRUE`.
+#' @export
+sasongspynt_koppla <- function(app_namn, sasong, figur = NA_character_,
+                               ljusslinga_tema = NA_character_, standard_pa = FALSE,
+                               andrad_av = NA_character_) {
+  intern_validera_namn(app_namn)
+  stopifnot(is.character(sasong), length(sasong) == 1, nzchar(sasong))
+  intern_validera_sasongspynt(sasong, figur, ljusslinga_tema)
+
+  if (identical(sasong, "ingen")) {
+    figur <- NA_character_
+    ljusslinga_tema <- NA_character_
+  }
+
+  con <- intern_con_skriv(); on.exit(DBI::dbDisconnect(con), add = TRUE)
+  DBI::dbExecute(con, "
+    INSERT INTO adminshiny.sasongspynt (app_namn, sasong, figur, ljusslinga_tema, standard_pa, andrad_av, andrad_tid)
+    VALUES ($1, $2, $3, $4, $5, $6, now())
+    ON CONFLICT (app_namn) DO UPDATE SET
+      sasong = EXCLUDED.sasong,
+      figur = EXCLUDED.figur,
+      ljusslinga_tema = EXCLUDED.ljusslinga_tema,
+      standard_pa = EXCLUDED.standard_pa,
+      andrad_av = EXCLUDED.andrad_av,
+      andrad_tid = now()
+  ", params = list(app_namn, sasong, figur, ljusslinga_tema, isTRUE(standard_pa), andrad_av))
+
+  invisible(TRUE)
+}

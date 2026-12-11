@@ -1,3 +1,19 @@
+# rdadminportal 0.0.0.9007
+
+## Säsongspynt (steg 2 av 6 - se rdshinyappar 0.0.0.9012 för steg 1)
+
+* Nya `sasongspynt_koppla()` och `sasongspynt_lista()`: sätter/listar vilket
+  säsongspynt (sasong, figur, ljusslinge-tema, standard-på) varje app visar.
+  Skriver till den nya tabellen `adminshiny.sasongspynt` (se
+  `adminportal/setup/skapa_sasongspynt_tabell.sql`). `sasongspynt_koppla()`
+  validerar sasong/figur/tema mot `rdshinyappar`s kataloger innan den
+  skriver, så en ogiltig kombination ger ett tydligt fel direkt i
+  Adminportalen istället för att strula tyst när appen startar om. Appen
+  själv läser sin inställning direkt via `rdshinyappar::sasongspynt()`,
+  utan att behöva det här paketet.
+* Ännu inget UI i själva Adminportal-appen för detta - kommer i ett senare
+  steg.
+
 # rdadminportal 0.0.0.9006
 
 ## Ordningen på landningssidan

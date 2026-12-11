@@ -12,10 +12,9 @@
   - `sasongspynt_forhandsgranskning(figur)`: en genererad förhandsgransknings-
     bild (PNG, transparent bakgrund) per figur, för en visuell väljare i
     Adminportalen istället för bara ett namn i en dropdown.
-  - `hamta_sasongsinstallning()` / `sasongspynt_spara_installning()`: läs/
-    skriv mot en ny tabell `adminshiny.sasongspynt` (sekretess-databasen; se
-    kommentaren i `R/sasongspynt.R` för schema - tabellen skapas i nästa
-    steg, inte av det här paketet).
+  - `hamta_sasongsinstallning()`: läser appens rad ur `adminshiny.sasongspynt`
+    (se `adminportal/setup/skapa_sasongspynt_tabell.sql` i `rdadminportal`
+    0.0.0.9007, steg 2 - skrivsidan, `sasongspynt_koppla()`, ligger där).
   - `sasongspynt(app_namn)`: det nya anropet varje app så småningom byter
     till i sin `ui.R`, istället för `julspecial(figur = ...)` direkt. Läser
     säsong/figur/tema/standardläge från databasen och dispatchar till rätt

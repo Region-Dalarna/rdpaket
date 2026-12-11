@@ -1,6 +1,6 @@
 Package: rdadminportal
 Title: Adminportal och Serverdrift för Region Dalarnas Shiny-landningssidor
-Version: 0.0.0.9006
+Version: 0.0.0.9007
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -10,8 +10,10 @@ Description: Funktioner för adminportalens Exkludering-, Ikoner-, Appar- och
     landningssidorna. Hanterar VILKA appar och rapporter som visas, deras
     ikoner och exkluderingsstatus, mot den delade adminshiny-databasen
     ("publik") eller lokala sudo-anrop ("intern"). Innehåller även
-    kor_cron_jobb() som exekverar ett schemalagt datauttag. Utbrutet ur
-    func_landningssida_adminportal.R och func_kor_cron_jobb.R i
+    kor_cron_jobb() som exekverar ett schemalagt datauttag, samt
+    sasongspynt_koppla()/sasongspynt_lista() för att styra vilket
+    säsongspynt (jul osv., se rdshinyappar::sasongspynt()) varje app visar.
+    Utbrutet ur func_landningssida_adminportal.R och func_kor_cron_jobb.R i
     Region-Dalarna/funktioner.
 License: MIT + file LICENSE
 Encoding: UTF-8
