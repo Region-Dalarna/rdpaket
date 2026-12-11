@@ -6,7 +6,7 @@
 \alias{rdadminportal-package}
 \title{rdadminportal: Adminportal och Serverdrift för Region Dalarnas Shiny-landningssidor}
 \description{
-Funktioner för adminportalens Exkludering-, Ikoner-, Appar- och Nedladdning-flikar samt för de serverskript som synkar Shiny- landningssidorna. Hanterar VILKA appar och rapporter som visas, deras ikoner och exkluderingsstatus, mot den delade adminshiny-databasen ("publik") eller lokala sudo-anrop ("intern"). Innehåller även kor_cron_jobb() som exekverar ett schemalagt datauttag, samt sasongspynt_koppla()/sasongspynt_lista() för att styra vilket säsongspynt (jul osv., se rdshinyappar::sasongspynt()) varje app visar. Utbrutet ur func_landningssida_adminportal.R och func_kor_cron_jobb.R i Region-Dalarna/funktioner.
+Funktioner för adminportalens Exkludering-, Ikoner-, Appar- och Nedladdning-flikar samt för de serverskript som synkar Shiny- landningssidorna. Hanterar VILKA appar och rapporter som visas, deras ikoner och exkluderingsstatus, mot den delade adminshiny-databasen ("publik") eller lokala sudo-anrop ("intern"). Innehåller även kor_cron_jobb() som exekverar ett schemalagt datauttag, sasongspynt_koppla()/sasongspynt_lista() för att styra vilket säsongspynt (jul osv., se rdshinyappar::sasongspynt()) varje app visar, samt starta_om_app() för att starta om en apps process utan omdeploy. Utbrutet ur func_landningssida_adminportal.R och func_kor_cron_jobb.R i Region-Dalarna/funktioner.
 }
 \seealso{
 Useful links:

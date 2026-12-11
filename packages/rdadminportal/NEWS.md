@@ -1,3 +1,18 @@
+# rdadminportal 0.0.0.9009
+
+## Omstartsknapp (steg 4 av 6)
+
+* Ny `starta_om_app(target, app, andrad_av)`: startar om en apps R-process
+  utan att deploya om koden - samma sista steg som `shiny_deploy.sh` redan
+  gör (`touch restart.txt`, en inbyggd Shiny Server-konvention). `"intern"`
+  skriver filen direkt (Adminportalens egen process har redan skrivrätt i
+  `/srv/shiny-server`, samma som `intern_ta_bort_fil()`/`intern_ta_bort_mapp()`
+  redan utnyttjar) - inget sudo-anrop eller nytt server-skript behövs.
+  `"publik"` köar ett kommando som adminportal-lyssnaren (serverdrift,
+  separat commit) plockar upp.
+* Tänkt att användas efter en ändrad säsongspynt-inställning, så att den
+  syns för nya besökare utan en fullständig omdeploy.
+
 # rdadminportal 0.0.0.9008
 
 * `sasongspynt_koppla()`/`sasongspynt_lista()` tar nu `target` ("publik"/
