@@ -381,7 +381,7 @@ julspecial <- function(figur = "cykel",
       var utan_hjul = rita(g.map(function (r) { return r.join(''); }), skala, false);
       hjulpar.forEach(function (h) {
         var gh = nyttRutnat(BR, HJ);
-        ritaHjul(gh, h[0], h[1], f * 45, h[2], BR, HJ);
+        ritaHjul(gh, h[0], h[1], f * 22.5, h[2], BR, HJ);
         var chjul = rita(gh.map(function (r) { return r.join(''); }), skala, false);
         var ny = document.createElement('canvas'); ny.width = utan_hjul.width; ny.height = utan_hjul.height;
         var x = ny.getContext('2d'); x.drawImage(utan_hjul, 0, 0); x.drawImage(chjul, 0, 0);

@@ -1,3 +1,13 @@
+# rdshinyappar 0.0.0.9011
+
+* Fix: hjulen på buss/lastbil/bil snurrade inte. `byggFordon()` roterade
+  ekrarna med `f * 45` grader per bildruta, men hjulets 4 ekrar (ritade som
+  fulla diametrar) har redan en symmetriperiod på 45 grader - en rotation
+  på exakt det beloppet ger alltså identiska pixlar i alla 8 bildrutor.
+  Cykelns hjul gjorde redan rätt (`fas * 22.5`, en halv symmetriperiod per
+  bildruta) - samma ändring i `byggFordon()`. Verifierat genom att rendera
+  och jämföra bildrutorna i headless Chrome före och efter.
+
 # rdshinyappar 0.0.0.9010
 
 * `julspecial()`: bytt ut rekvisitan `"gang_graf"` (en befolkningspyramid,
