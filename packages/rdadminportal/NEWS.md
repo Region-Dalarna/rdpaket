@@ -1,3 +1,12 @@
+# rdadminportal 0.0.0.9008
+
+* `sasongspynt_koppla()`/`sasongspynt_lista()` tar nu `target` ("publik"/
+  "intern"), precis som `landningssida_beskrivning_koppla()` och syskon -
+  rättar en avvikelse i 0.0.0.9007 där säsongspynt var delat mellan
+  servrarna istället för per server. Kräver den nya `server`-kolumnen i
+  `adminshiny.sasongspynt` (se `migrera_sasongspynt_per_server.sql` i
+  `adminportal`-repot).
+
 # rdadminportal 0.0.0.9007
 
 ## Säsongspynt (steg 2 av 6 - se rdshinyappar 0.0.0.9012 för steg 1)

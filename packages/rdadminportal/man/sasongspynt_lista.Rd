@@ -2,14 +2,17 @@
 % Please edit documentation in R/sasongspynt.R
 \name{sasongspynt_lista}
 \alias{sasongspynt_lista}
-\title{Lista aktuella säsongspynt-inställningar}
+\title{Lista aktuella säsongspynt-inställningar för en server}
 \usage{
-sasongspynt_lista()
+sasongspynt_lista(target = c("publik", "intern"))
+}
+\arguments{
+\item{target}{\code{"publik"} eller \code{"intern"}.}
 }
 \value{
 En \code{data.frame} med \code{app_namn}, \code{sasong}, \code{figur},
 \code{ljusslinga_tema}, \code{standard_pa}, \code{andrad_av}, \code{andrad_tid}.
 }
 \description{
-Lista aktuella säsongspynt-inställningar
+Lista aktuella säsongspynt-inställningar för en server
 }

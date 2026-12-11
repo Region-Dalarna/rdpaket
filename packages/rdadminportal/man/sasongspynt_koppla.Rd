@@ -5,6 +5,7 @@
 \title{Sätt (eller ändra) en apps säsongspynt}
 \usage{
 sasongspynt_koppla(
+  target = c("publik", "intern"),
   app_namn,
   sasong,
   figur = NA_character_,
@@ -14,6 +15,8 @@ sasongspynt_koppla(
 )
 }
 \arguments{
+\item{target}{\code{"publik"} eller \code{"intern"}.}
+
 \item{app_namn}{Appens eget namn, utan server-suffix (t.ex. \code{"brott"}).}
 
 \item{sasong}{En giltig säsongsnyckel (se

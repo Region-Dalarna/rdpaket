@@ -1,3 +1,14 @@
+# rdshinyappar 0.0.0.9013
+
+* `sasongspynt()`/`hamta_sasongsinstallning()` är nu per server, precis som
+  Ikon/Beskrivning/Exkludering i rdadminportal redan var - samma app kan ha
+  olika säsongspynt (eller inget alls) på den interna och publika kopian.
+  `sasongspynt(app_namn)`s eget anrop ändras inte - den känner av sin egen
+  server automatiskt (`intern_sasongspynt_server()`, samma värdnamnsknep som
+  `skapa_telemetry()` redan använder). Kräver att `adminshiny.sasongspynt`
+  har fått en `server`-kolumn (se `migrera_sasongspynt_per_server.sql` i
+  `adminportal`, eller `skapa_sasongspynt_tabell.sql` för en ny tabell).
+
 # rdshinyappar 0.0.0.9012
 
 * Ny `sasongspynt()`-familj - steg 1 av att flytta styrningen av julpyntet

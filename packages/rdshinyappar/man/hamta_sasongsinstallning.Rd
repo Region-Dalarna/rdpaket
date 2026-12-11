@@ -4,15 +4,19 @@
 \alias{hamta_sasongsinstallning}
 \title{Hämta en apps säsongsinställning}
 \usage{
-hamta_sasongsinstallning(app_namn)
+hamta_sasongsinstallning(app_namn, server = intern_sasongspynt_server())
 }
 \arguments{
 \item{app_namn}{Appens eget namn, utan server-suffix (t.ex. \code{"brott"}).}
+
+\item{server}{\code{"intern"} eller \code{"publik"}. Standard: avgörs automatiskt
+från värdnamnet (samma som \code{\link[=skapa_telemetry]{skapa_telemetry()}} använder) - behöver i
+praktiken bara anges uttryckligen vid test.}
 }
 \value{
 En lista med \code{sasong}, \code{figur}, \code{ljusslinga_tema}, \code{standard_pa},
-eller \code{NULL} om appen saknar en inställning eller databasen inte går
-att nå.
+eller \code{NULL} om appen saknar en inställning, servern inte kunde avgöras,
+eller databasen inte går att nå.
 }
 \description{
 Hämta en apps säsongsinställning

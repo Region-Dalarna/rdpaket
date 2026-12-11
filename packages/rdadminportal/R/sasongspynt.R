@@ -1,24 +1,28 @@
 # Säsongspynt (jul, senare t.ex. påsk) - vilken säsong/figur/ljusslinge-tema
-# varje app visar, och om det ska vara på från start. Motorn och katalogen
+# varje app visar PER SERVER, och om det ska vara på från start (samma
+# uppdelning som Ikon/Beskrivning/Exkludering nedan). Motorn och katalogen
 # över giltiga värden ligger i rdshinyappar (sasongspynt_giltiga_sasonger(),
 # sasongspynt_figurer(), sasongspynt_ljusteman()) - den här filen validerar
 # mot de listorna och skriver till adminshiny.sasongspynt (se
 # adminportal/setup/skapa_sasongspynt_tabell.sql). Appen själv läser sin
-# inställning direkt via rdshinyappar::sasongspynt(), utan att behöva det
-# här paketet.
+# inställning direkt via rdshinyappar::sasongspynt() (som känner av sin egen
+# server automatiskt), utan att behöva det här paketet.
 
-#' Lista aktuella säsongspynt-inställningar
+#' Lista aktuella säsongspynt-inställningar för en server
 #'
+#' @param target `"publik"` eller `"intern"`.
 #' @return En `data.frame` med `app_namn`, `sasong`, `figur`,
 #'   `ljusslinga_tema`, `standard_pa`, `andrad_av`, `andrad_tid`.
 #' @export
-sasongspynt_lista <- function() {
+sasongspynt_lista <- function(target = c("publik", "intern")) {
+  target <- intern_validera_target(match.arg(target))
   con <- intern_con_las(); on.exit(DBI::dbDisconnect(con), add = TRUE)
   DBI::dbGetQuery(con, "
     SELECT app_namn, sasong, figur, ljusslinga_tema, standard_pa, andrad_av, andrad_tid
     FROM adminshiny.sasongspynt
+    WHERE server = $1
     ORDER BY app_namn
-  ")
+  ", params = list(target))
 }
 
 # Kastar ett begripligt fel om sasong/figur/tema inte finns i rdshinyappars
@@ -55,6 +59,7 @@ intern_validera_sasongspynt <- function(sasong, figur, ljusslinga_tema) {
 #' innan den skriver - en ogiltig kombination ger ett tydligt fel direkt i
 #' Adminportalen istället för att tyst strula när appen sedan startar om.
 #'
+#' @param target `"publik"` eller `"intern"`.
 #' @param app_namn Appens eget namn, utan server-suffix (t.ex. `"brott"`).
 #' @param sasong En giltig säsongsnyckel (se
 #'   [rdshinyappar::sasongspynt_giltiga_sasonger()]), eller `"ingen"` för att
@@ -72,9 +77,10 @@ intern_validera_sasongspynt <- function(sasong, figur, ljusslinga_tema) {
 #'
 #' @return Osynligt `TRUE`.
 #' @export
-sasongspynt_koppla <- function(app_namn, sasong, figur = NA_character_,
-                               ljusslinga_tema = NA_character_, standard_pa = FALSE,
-                               andrad_av = NA_character_) {
+sasongspynt_koppla <- function(target = c("publik", "intern"), app_namn, sasong,
+                               figur = NA_character_, ljusslinga_tema = NA_character_,
+                               standard_pa = FALSE, andrad_av = NA_character_) {
+  target <- intern_validera_target(match.arg(target))
   intern_validera_namn(app_namn)
   stopifnot(is.character(sasong), length(sasong) == 1, nzchar(sasong))
   intern_validera_sasongspynt(sasong, figur, ljusslinga_tema)
@@ -86,16 +92,16 @@ sasongspynt_koppla <- function(app_namn, sasong, figur = NA_character_,
 
   con <- intern_con_skriv(); on.exit(DBI::dbDisconnect(con), add = TRUE)
   DBI::dbExecute(con, "
-    INSERT INTO adminshiny.sasongspynt (app_namn, sasong, figur, ljusslinga_tema, standard_pa, andrad_av, andrad_tid)
-    VALUES ($1, $2, $3, $4, $5, $6, now())
-    ON CONFLICT (app_namn) DO UPDATE SET
+    INSERT INTO adminshiny.sasongspynt (app_namn, server, sasong, figur, ljusslinga_tema, standard_pa, andrad_av, andrad_tid)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+    ON CONFLICT (app_namn, server) DO UPDATE SET
       sasong = EXCLUDED.sasong,
       figur = EXCLUDED.figur,
       ljusslinga_tema = EXCLUDED.ljusslinga_tema,
       standard_pa = EXCLUDED.standard_pa,
       andrad_av = EXCLUDED.andrad_av,
       andrad_tid = now()
-  ", params = list(app_namn, sasong, figur, ljusslinga_tema, isTRUE(standard_pa), andrad_av))
+  ", params = list(app_namn, target, sasong, figur, ljusslinga_tema, isTRUE(standard_pa), andrad_av))
 
   invisible(TRUE)
 }

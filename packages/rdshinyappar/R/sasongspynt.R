@@ -12,8 +12,11 @@
 # och allt övrigt (vilken säsong, vilken figur, vilket ljusslinge-tema, om
 # den ska vara på från start) läses då från databasen.
 #
-# Databastabell (sekretess-databasen, schema adminshiny), en rad per app -
+# Databastabell (sekretess-databasen, schema adminshiny), en rad per app OCH
+# SERVER (samma uppdelning som Ikon/Beskrivning/Exkludering i rdadminportal) -
 # se adminportal/setup/skapa_sasongspynt_tabell.sql för den faktiska DDL:n.
+# sasongspynt() känner av vilken server den körs på själv (precis som
+# skapa_telemetry() redan gör), så anropet i ui.R behöver aldrig ange servern.
 # Läsningen här (hamta_sasongsinstallning(), och sasongspynt() som appen
 # anropar) är avsiktligt fristående från rdadminportal - en app ska aldrig
 # behöva paketet som kör Adminportalen bara för att visa sitt eget pynt.
@@ -124,15 +127,32 @@ sasongspynt_forhandsgranskning <- function(figur) {
   sokvag
 }
 
+#' Vilken server kör vi på? ("intern"/"publik"), utifrån värdnamnet - samma
+#' knep som [skapa_telemetry()] redan använder. `NA` och en varning om
+#' värdnamnet inte känns igen.
+#' @noRd
+intern_sasongspynt_server <- function() {
+  vardnamn <- Sys.info()[["nodename"]]
+  if (grepl("^RP0003", vardnamn)) return("intern")
+  if (grepl("^wfalmitvs978", vardnamn)) return("publik")
+  warning("intern_sasongspynt_server: okänt värdnamn '", vardnamn,
+          "' - kan inte avgöra server. Inget säsongspynt visas.")
+  NA_character_
+}
+
 #' Hämta en apps säsongsinställning
 #'
 #' @param app_namn Appens eget namn, utan server-suffix (t.ex. `"brott"`).
+#' @param server `"intern"` eller `"publik"`. Standard: avgörs automatiskt
+#'   från värdnamnet (samma som [skapa_telemetry()] använder) - behöver i
+#'   praktiken bara anges uttryckligen vid test.
 #'
 #' @return En lista med `sasong`, `figur`, `ljusslinga_tema`, `standard_pa`,
-#'   eller `NULL` om appen saknar en inställning eller databasen inte går
-#'   att nå.
+#'   eller `NULL` om appen saknar en inställning, servern inte kunde avgöras,
+#'   eller databasen inte går att nå.
 #' @export
-hamta_sasongsinstallning <- function(app_namn) {
+hamta_sasongsinstallning <- function(app_namn, server = intern_sasongspynt_server()) {
+  if (is.na(server)) return(NULL)
   tryCatch({
     con <- shiny_uppkoppling_las(db_name = "sekretess", db_user = "shiny_las_sekretess")
     if (is.null(con)) return(NULL)
@@ -140,13 +160,13 @@ hamta_sasongsinstallning <- function(app_namn) {
     rad <- DBI::dbGetQuery(con, "
       SELECT sasong, figur, ljusslinga_tema, standard_pa
       FROM adminshiny.sasongspynt
-      WHERE app_namn = $1
-    ", params = list(app_namn))
+      WHERE app_namn = $1 AND server = $2
+    ", params = list(app_namn, server))
     if (nrow(rad) == 0) return(NULL)
     as.list(rad[1, ])
   }, error = function(e) {
     warning("hamta_sasongsinstallning: kunde inte läsa inställning för '", app_namn,
-            "': ", conditionMessage(e))
+            "' (", server, "): ", conditionMessage(e))
     NULL
   })
 }
