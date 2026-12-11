@@ -1,3 +1,13 @@
+# rdshinyappar 0.0.0.9010
+
+* `julspecial()`: bytt ut rekvisitan `"gang_graf"` (en befolkningspyramid,
+  som visade sig bli oläslig i den lilla skalan - enstaka pixelbreda staplar
+  syns inte) mot `"gang_knyte"` - en bebis inslagen i en filt, en enklare och
+  mycket tydligare form med bara ett fåtal stora färgblock. Testad i
+  headless Chrome, både fristående och i sammanhang med tomten, mot två
+  andra alternativ (en stork, en befolkningsikon med två personer) innan den
+  valdes som tydligast.
+
 # rdshinyappar 0.0.0.9009
 
 * Fix: `julspecial()` visade ingen figur alls. `jsonlite::toJSON(figur)` utan

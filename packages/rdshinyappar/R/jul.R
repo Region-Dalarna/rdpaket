@@ -45,7 +45,7 @@ jul_period <- function(datum = Sys.Date()) {
 #' @param figur Vilken karaktär som vandrar/kör förbi. En av `"cykel"`
 #'   (cyklande tomte, som i Cykelpotential), `"buss"`, `"lastbil"`, `"bil"`,
 #'   `"raket"`, eller en gående tomte med en rekvisita:
-#'   `"gang_graf"` (befolkningspyramid), `"gang_sack"` (gåvosäck),
+#'   `"gang_knyte"` (en bebis inslagen i en filt), `"gang_sack"` (gåvosäck),
 #'   `"gang_lykta"` (blinkande lykta - bra till poliskopplade appar),
 #'   `"gang_portfolj"`, `"gang_bok"`, `"gang_platta"` (med wifi-symbol),
 #'   `"gang_pepparkakshus"` eller `"gang_ingen"` (bara tomten, ingen
@@ -74,7 +74,7 @@ julspecial <- function(figur = "cykel",
   if (!isTRUE(aktiv)) return(NULL)
 
   giltiga_figurer <- c("cykel", "buss", "lastbil", "bil", "raket",
-                       "gang_graf", "gang_sack", "gang_lykta", "gang_portfolj",
+                       "gang_knyte", "gang_sack", "gang_lykta", "gang_portfolj",
                        "gang_bok", "gang_platta", "gang_pepparkakshus", "gang_ingen")
   figur <- match.arg(figur, giltiga_figurer)
 
@@ -317,12 +317,12 @@ julspecial <- function(figur = "cykel",
   }
 
   // ---- Rekvisita (ritas in i gångfigurens rutnät) -----------------------
-  function propGraf(g, fas, BR, HJ) {   // befolkningspyramid under armen
-    fyllRad(g, 4, 19, 24, 'W', BR, HJ);
-    [[20,8,'H'],[21,6,'D'],[22,9,'H'],[23,5,'D']].forEach(function (s) {
-      for (var y = 13 - s[1]; y < 13; y++) sattPx(g, s[0], y, s[2], BR, HJ);
-    });
-    dragLinje(g, 14, 10, 19, 11, 'R', 2, BR, HJ);
+  function propKnyte(g, fas, BR, HJ) {   // en bebis inslagen i en filt, buren i famnen
+    stampla(g, [
+      '....WW....', '...WWWW...', '..PPPPPP..', '.PPPPPPPP.', '.PPSSSSPP.',
+      '.PPSKSKPP.', '..PPPPPP..', '...PPPP...', '....PP....'
+    ], 20, 2, BR, HJ);
+    dragLinje(g, 14, 10, 20, 10, 'R', 2, BR, HJ);
   }
   function propSack(g, fas, BR, HJ) {   // gåvosäck på ryggen med ett guldglimt
     stampla(g, ['.MMMMM..','MMMMMMM.','MMMMMMMM','MMMMMMMM','.MMMMMMM','..MMMMM.'], 3, 4, BR, HJ);
@@ -366,7 +366,7 @@ julspecial <- function(figur = "cykel",
     sattPx(g, 20, 9, 'W', BR, HJ); sattPx(g, 22, 8, 'W', BR, HJ); sattPx(g, 23, 9, 'W', BR, HJ);
     dragLinje(g, 14, 10, 19, 10, 'R', 1, BR, HJ);
   }
-  var PROPFN = { graf: propGraf, sack: propSack, lykta: propLykta, portfolj: propPortfolj,
+  var PROPFN = { knyte: propKnyte, sack: propSack, lykta: propLykta, portfolj: propPortfolj,
                 bok: propBok, platta: propPlatta, pepparkakshus: propPepparkakshus, ingen: null };
 
   // ========================================================================

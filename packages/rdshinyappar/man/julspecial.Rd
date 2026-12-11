@@ -18,7 +18,7 @@ julspecial(
 \item{figur}{Vilken karaktär som vandrar/kör förbi. En av \code{"cykel"}
 (cyklande tomte, som i Cykelpotential), \code{"buss"}, \code{"lastbil"}, \code{"bil"},
 \code{"raket"}, eller en gående tomte med en rekvisita:
-\code{"gang_graf"} (befolkningspyramid), \code{"gang_sack"} (gåvosäck),
+\code{"gang_knyte"} (en bebis inslagen i en filt), \code{"gang_sack"} (gåvosäck),
 \code{"gang_lykta"} (blinkande lykta - bra till poliskopplade appar),
 \code{"gang_portfolj"}, \code{"gang_bok"}, \code{"gang_platta"} (med wifi-symbol),
 \code{"gang_pepparkakshus"} eller \code{"gang_ingen"} (bara tomten, ingen
