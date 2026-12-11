@@ -1,3 +1,11 @@
+# rdshinyappar 0.0.0.9009
+
+* Fix: `julspecial()` visade ingen figur alls. `jsonlite::toJSON(figur)` utan
+  `auto_unbox = TRUE` skrev ut `figur` som en JSON-array (`["cykel"]`) i
+  stället för en sträng, vilket fick `namn.replace is not a function` att
+  kasta i webbläsaren redan innan figuren hann ritas - snö, ljusslinga,
+  luva och gran syntes fint, men ingen tomte/fordon.
+
 # rdshinyappar 0.0.0.9008
 
 * Ny `julspecial()`: delad julpynts-motor (snöfall, ljusslinga, tomteluva, gran,

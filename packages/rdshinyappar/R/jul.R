@@ -80,7 +80,7 @@ julspecial <- function(figur = "cykel",
 
   inst <- sprintf(
     "{figur: %s, snoflingor: %d, ljusslinga: %s, gran: %s, startarPa: %s, ljusFarger: %s}",
-    jsonlite::toJSON(figur), as.integer(snoflingor), tolower(isTRUE(ljusslinga)),
+    jsonlite::toJSON(figur, auto_unbox = TRUE), as.integer(snoflingor), tolower(isTRUE(ljusslinga)),
     tolower(isTRUE(gran)), tolower(isTRUE(startar_pa)), jsonlite::toJSON(ljus_farger)
   )
 
