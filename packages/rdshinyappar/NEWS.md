@@ -1,3 +1,14 @@
+# rdshinyappar 0.0.0.9008
+
+* Ny `julspecial()`: delad julpynts-motor (snöfall, ljusslinga, tomteluva, gran,
+  av/på-knapp) för alla appars `ui.R`. Temat på figuren som vandrar/kör förbi
+  väljs per app med `figur` (`"cykel"`, `"buss"`, `"lastbil"`, `"bil"`,
+  `"raket"`, eller en gående tomte med en rekvisita: `"gang_graf"`,
+  `"gang_sack"`, `"gang_lykta"`, `"gang_portfolj"`, `"gang_bok"`,
+  `"gang_platta"`, `"gang_pepparkakshus"`, `"gang_ingen"`), och ljusslingans
+  färger kan sättas per app med `ljus_farger`. Bygger vidare på jul.R som
+  togs fram i Cykelpotential.
+
 # rdshinyappar 0.0.0.9007
 
 * Nya standardvärden för `lagg_till_bakgrundskarta()`: `landsnamn = FALSE` (landsnamn

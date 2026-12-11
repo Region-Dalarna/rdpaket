@@ -1,6 +1,6 @@
 Package: rdshinyappar
 Title: Runtime-hjälpare för Region Dalarnas Shiny-appar
-Version: 0.0.0.9007
+Version: 0.0.0.9008
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -8,7 +8,8 @@ Authors@R: c(
 Description: Hjälpfunktioner som Region Dalarnas Shiny-appar använder i drift:
     databasuppkopplingar (läs/skriv), lösenordshantering via .Renviron,
     tabellistning i PostGIS, EWKB-till-sf-konvertering, gemensam
-    shiny.telemetry-loggning och en gratis bakgrundskarta för leaflet-kartor. Utbrutet ur func_shinyappar.R i
+    shiny.telemetry-loggning, en gratis bakgrundskarta för leaflet-kartor och
+    ett delat julpynt (julspecial()). Utbrutet ur func_shinyappar.R i
     Region-Dalarna/funktioner.
 License: MIT + file LICENSE
 Encoding: UTF-8

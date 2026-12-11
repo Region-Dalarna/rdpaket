@@ -20,8 +20,8 @@ hamta_telemetri_data(
 \item{fran, till}{\code{Date} som avgränsar perioden (\code{NULL} = ingen gräns).}
 }
 \value{
-En lista med \code{antal_sessioner}, \code{antal_unika_anvandare}, \code{flikbesok},
-\code{per_veckodag}, \code{per_timme} och \code{per_veckodag_timme}.
+En lista med \code{antal_sessioner}, \code{flikbesok}, \code{per_veckodag},
+\code{per_timme} och \code{per_veckodag_timme}.
 }
 \description{
 Hämta aggregerad telemetristatistik för en app

@@ -21,3 +21,12 @@ någon startflik.}
 Hämtar exkluderingsmönster från databasen (med hårdkodad fallback om den
 inte går att nå), så alla appar kan uppdateras centralt utan kodändring.
 }
+\details{
+Vi mäter bara sessioner, inte unika användare - \code{track_anonymous_user}
+sätts därför till \code{FALSE}. Annars sätter shiny.telemetry en cookie med en
+anonym men personlig identifierare (365 dagars livslängd) i webbläsaren
+för att kunna känna igen återkommande besökare. Måttet visade sig ändå
+inte gå att lita på (sessioner och "unika användare" låg nästan exakt
+lika i adminportalens statistik för alla appar), så poängen med cookien
+försvinner - bättre att slippa den helt.
+}

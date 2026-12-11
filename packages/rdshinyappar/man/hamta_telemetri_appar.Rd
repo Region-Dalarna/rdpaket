@@ -8,7 +8,7 @@ hamta_telemetri_appar()
 }
 \value{
 En \code{data.frame} med \code{app}, \code{server}, \code{antal_sessioner},
-\code{antal_unika_anvandare}, \code{forsta_aktivitet}, \code{senaste_aktivitet}.
+\code{forsta_aktivitet}, \code{senaste_aktivitet}.
 }
 \description{
 Med grundläggande måttal - används för översiktstabellen i adminportalen.
