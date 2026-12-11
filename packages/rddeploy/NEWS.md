@@ -1,3 +1,15 @@
+# rddeploy 0.0.0.9034
+
+- Nya Shiny-appar får nu `sasongspynt(app_namn = ...)` inbakat i `ui.R` direkt
+  från scaffoldingen, precis som telemetrin redan var - styrs helt från
+  Adminportalen (säsong, figur, ljusslinge-tema, på/av), ingen kodändring
+  eller omdeploy behövs för att sätta på ett säsongspynt senare.
+  `library(rdshinyappar)` är nu alltid med i `global.R`/`_dependencies.R`
+  (tidigare bara när `telemetri = TRUE`) eftersom `sasongspynt()` behöver
+  paketet oavsett. `intern_pat_for_telemetri()` döpt om till
+  `intern_pat_for_rdshinyappar()` eftersom GitHub-token numera alltid krävs,
+  inte bara vid telemetri.
+
 # rddeploy 0.0.0.9033
 
 - Varningen om en för lång app-beskrivning (över 120 tecken) pekar nu på `shinyapp_beskrivning_satt("appnamn")` med appens

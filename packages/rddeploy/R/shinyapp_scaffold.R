@@ -29,15 +29,14 @@ intern_scaffold_struktur <- function(sokvag, fork = FALSE) {
 
 # global.R, ui.R, server.R, app.css, _dependencies.R (bara icke-fork).
 intern_scaffold_appfiler <- function(sokvag, cfg) {
+  # rdshinyappar laddas numera alltid (global.R/_dependencies.R) - både telemetri och
+  # sasongspynt() i ui.R behöver den, så den hör inte hemma i telemetri-villkoret längre.
   telemetri_block <- if (cfg$telemetri) {
-    paste0(
-      'library(rdshinyappar)\n\n',
-      'telemetry <- skapa_telemetry("', cfg$github_repo, '")\n'
-    )
+    paste0('telemetry <- skapa_telemetry("', cfg$github_repo, '")\n')
   } else ""
   telemetri_ui_rad     <- if (cfg$telemetri) ",\n      rdshinyappar::telemetri_ui(telemetry)" else ""
   telemetri_server_rad <- if (cfg$telemetri) "  rdshinyappar::telemetri_server(telemetry, navigation_id = 'flikval', forsta_flik = 'Tab 1')\n" else ""
-  telemetri_dep_rad    <- if (cfg$telemetri) "library(rdshinyappar)\nlibrary(shiny.telemetry)\n" else ""
+  telemetri_dep_rad    <- if (cfg$telemetri) "library(shiny.telemetry)\n" else ""
 
   intern_skriv_mall("shinyapp", "global.R", file.path(sokvag, "global.R"),
                     list(github_repo = cfg$github_repo, telemetri_block = telemetri_block))
@@ -92,13 +91,14 @@ intern_scaffold_meta <- function(sokvag, cfg, fork = FALSE) {
   invisible(sokvag)
 }
 
-# GitHub-token för att kunna installera rdshinyappar (finns inte på CRAN). Avbryter med ett begripligt
-# fel om token saknas, hellre än att skapa en app som kraschar vid start.
-intern_pat_for_telemetri <- function() {
+# GitHub-token för att kunna installera rdshinyappar (finns inte på CRAN - behövs alltid,
+# oavsett telemetri = TRUE/FALSE, för att sasongspynt() m.m. ska fungera). Avbryter med ett
+# begripligt fel om token saknas, hellre än att skapa en app som kraschar vid start.
+intern_pat_for_rdshinyappar <- function() {
   tryCatch(rddeploy_pat(), error = function(e) {
     cli::cli_abort(c(
-      "Telemetri kräver en GitHub-token, eftersom {.pkg rdshinyappar} installeras från GitHub.",
-      "i" = "Sätt {.envvar GITHUB_PAT} eller kör {.run gitcreds::gitcreds_set()}, eller skapa appen med {.code telemetri = FALSE}."
+      "{.pkg rdshinyappar} installeras från GitHub och kräver en GitHub-token.",
+      "i" = "Sätt {.envvar GITHUB_PAT} eller kör {.run gitcreds::gitcreds_set()}."
     ), parent = e)
   })
 }
@@ -165,12 +165,12 @@ intern_scaffold_renv <- function(sokvag, telemetri = TRUE) {
   }
   paket_app <- intern_scaffold_grundpaket(telemetri)
 
-  # rdshinyappar (behövs för skapa_telemetry()/telemetri_ui()/telemetri_server(),
-  # som global.R/ui.R/server.R anropar när telemetri = TRUE) finns bara på GitHub,
-  # inte CRAN - måste installeras separat, annars hamnar den aldrig i renv.lock
-  # och library(rdshinyappar) i global.R kraschar appen efter renv::restore().
-  # Ingen tyst reserv: utan token installeras rdshinyappar inte och appen kraschar sedan vid start.
-  github_pat <- if (isTRUE(telemetri)) intern_pat_for_telemetri() else ""
+  # rdshinyappar (behövs alltid - sasongspynt() i ui.R, plus skapa_telemetry() m.fl. när
+  # telemetri = TRUE) finns bara på GitHub, inte CRAN - måste installeras separat, annars
+  # hamnar den aldrig i renv.lock och library(rdshinyappar) i global.R kraschar appen efter
+  # renv::restore(). Ingen tyst reserv: utan token installeras rdshinyappar inte och appen
+  # kraschar sedan vid start.
+  github_pat <- intern_pat_for_rdshinyappar()
 
   callr::r(
     func = function(project, packages, telemetri, github_pat) {
@@ -198,10 +198,8 @@ intern_scaffold_renv <- function(sokvag, telemetri = TRUE) {
         })
       }
       if (!klart) renv::install(alla, project = project, library = lib, prompt = FALSE)
-      if (isTRUE(telemetri)) {
-        renv::install("Region-Dalarna/rdpaket/packages/rdshinyappar", project = project,
-                      library = lib, prompt = FALSE)
-      }
+      renv::install("Region-Dalarna/rdpaket/packages/rdshinyappar", project = project,
+                    library = lib, prompt = FALSE)
       renv::snapshot(project = project, prompt = FALSE)
       renv::restore(project = project, prompt = FALSE)
     },
@@ -324,7 +322,8 @@ shinyapp_skapa_med_github_repo <- function(github_repo,
   sokvag <- cfg$sokvag_proj
 
   # Kontrollera token INNAN något skapas, så att ett fel inte lämnar ett halvfärdigt projekt
-  if (isTRUE(initiera_renv) && isTRUE(cfg$telemetri)) invisible(intern_pat_for_telemetri())
+  # (rdshinyappar behövs alltid, oavsett telemetri = TRUE/FALSE - se intern_scaffold_renv())
+  if (isTRUE(initiera_renv)) invisible(intern_pat_for_rdshinyappar())
   # ... och kontrollera att paket går att bygga (Rtools) innan något skapas
   if (isTRUE(initiera_renv)) intern_kontrollera_byggverktyg(cfg$telemetri)
 

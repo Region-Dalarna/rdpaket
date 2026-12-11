@@ -4,4 +4,5 @@ library(DBI)
 library(RPostgres)
 library(sf)
 library(dbplyr)
+library(rdshinyappar)
 <<telemetri_dep_rad>># ... lägg till fler paket vid behov

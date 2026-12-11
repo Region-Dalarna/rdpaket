@@ -27,20 +27,30 @@ test_that("intern_scaffold_struktur skapar rätt mappar", {
   expect_true(dir.exists(file.path(sokvag2, ".github", "workflows")))
 })
 
-test_that("_dependencies.R listar rdshinyappar och shiny.telemetry bara med telemetri", {
+test_that("_dependencies.R listar alltid rdshinyappar, men shiny.telemetry bara med telemetri", {
   tmp <- withr::local_tempdir()
   for (t in c(TRUE, FALSE)) {
     d <- file.path(tmp, paste0("app_", t)); dir.create(file.path(d, "www"), recursive = TRUE)
     intern_scaffold_appfiler(d, shinyapp_config("app", grundsokvag = tmp, telemetri = t))
     dep <- readLines(file.path(d, "_dependencies.R"))
-    expect_equal(any(grepl("library(rdshinyappar)", dep, fixed = TRUE)), t)
+    expect_true(any(grepl("library(rdshinyappar)", dep, fixed = TRUE)))
     expect_equal(any(grepl("library(shiny.telemetry)", dep, fixed = TRUE)), t)
   }
 })
 
-test_that("intern_pat_for_telemetri avbryter med tydligt fel om token saknas", {
+test_that("ui.R anropar alltid sasongspynt(), oavsett telemetri", {
+  tmp <- withr::local_tempdir()
+  for (t in c(TRUE, FALSE)) {
+    d <- file.path(tmp, paste0("app2_", t)); dir.create(file.path(d, "www"), recursive = TRUE)
+    intern_scaffold_appfiler(d, shinyapp_config("app", grundsokvag = tmp, telemetri = t))
+    ui <- readLines(file.path(d, "ui.R"))
+    expect_true(any(grepl("sasongspynt(app_namn", ui, fixed = TRUE)))
+  }
+})
+
+test_that("intern_pat_for_rdshinyappar avbryter med tydligt fel om token saknas", {
   testthat::local_mocked_bindings(rddeploy_pat = function(...) stop("ingen token"))
-  expect_error(intern_pat_for_telemetri(), "GitHub-token")
+  expect_error(intern_pat_for_rdshinyappar(), "GitHub-token")
 })
 
 test_that("intern_scaffold_appfiler skriver appfiler med/utan telemetri", {

@@ -43,6 +43,10 @@ shinyUI(
         href = 'mailto:samhallsanalys@regiondalarna.se',
         'samhallsanalys@regiondalarna.se'
       )
-    )
+    ),
+
+    # Säsongspynt (jul osv.), styrt från Adminportalen - utan en inställning där visas inget.
+    # Se rdshinyappar::sasongspynt().
+    sasongspynt(app_namn = '<<github_repo>>')
   )
 )
