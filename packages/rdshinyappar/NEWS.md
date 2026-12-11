@@ -1,3 +1,27 @@
+# rdshinyappar 0.0.0.9012
+
+* Ny `sasongspynt()`-familj - steg 1 av att flytta styrningen av julpyntet
+  (och framtida säsonger) till Adminportalen istället för hårdkodade
+  argument i varje apps `ui.R`:
+  - `sasongspynt_giltiga_sasonger()`: registry över giltiga säsonger (bara
+    `"jul"` hittills). Enda stället en ny säsong behöver läggas till i kod.
+  - `sasongspynt_figurer(sasong = NULL)`: katalog över figurer/rekvisita,
+    taggade med vilken/vilka säsonger de hör till.
+  - `sasongspynt_ljusteman(sasong = NULL)`: namngivna ljusslinge-färgteman
+    (`standard`, `polis`, `guld`, `bla`) - inga fria hex-värden att skriva fel.
+  - `sasongspynt_forhandsgranskning(figur)`: en genererad förhandsgransknings-
+    bild (PNG, transparent bakgrund) per figur, för en visuell väljare i
+    Adminportalen istället för bara ett namn i en dropdown.
+  - `hamta_sasongsinstallning()` / `sasongspynt_spara_installning()`: läs/
+    skriv mot en ny tabell `adminshiny.sasongspynt` (sekretess-databasen; se
+    kommentaren i `R/sasongspynt.R` för schema - tabellen skapas i nästa
+    steg, inte av det här paketet).
+  - `sasongspynt(app_namn)`: det nya anropet varje app så småningom byter
+    till i sin `ui.R`, istället för `julspecial(figur = ...)` direkt. Läser
+    säsong/figur/tema/standardläge från databasen och dispatchar till rätt
+    motor (bara `julspecial()` hittills). Feltolerant som `skapa_telemetry()`
+    - ingen databas, ingen rad, eller `sasong = "ingen"` ger bara `NULL`.
+
 # rdshinyappar 0.0.0.9011
 
 * Fix: hjulen på buss/lastbil/bil snurrade inte. `byggFordon()` roterade
