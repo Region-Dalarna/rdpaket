@@ -15,17 +15,22 @@ postgis_sf_till_postgistabell(
   addera_data = FALSE,
   skriv_over_tabell_om_finns = FALSE,
   tabellnamn_till_gemener = TRUE,
-  kolumnnamn_till_gemener = TRUE
+  kolumnnamn_till_gemener = TRUE,
+  skapa_primar_id = FALSE
 )
 }
 \arguments{
 \item{con}{En \code{DBIConnection} eller \code{"default"} (geodata).}
 
-\item{inlas_sf}{sf-objektet som skrivs.}
+\item{inlas_sf}{sf-objektet som skrivs. Om CRS saknas varnas det att objektet
+skrivs med SRID 0.}
 
 \item{schema, tabell}{Målschema och måltabell.}
 
 \item{postgistabell_id_kol}{Kolumn som ska bli primärnyckel (\code{NA} = ingen).}
+
+\item{skapa_primar_id}{Om \code{TRUE}, skapa en \code{primar_id}-kolumn som primärnyckel
+om tabellen saknar primärnyckel och \code{postgistabell_id_kol} är \code{NA}.}
 
 \item{postgistabell_geo_kol}{Geometrikolumnens namn (krävs för spatialt index).}
 
@@ -42,5 +47,6 @@ kolumnändringar); \code{FALSE} behåller strukturen.}
 Osynligt \code{NULL}.
 }
 \description{
-Skapar schemat om det saknas, hanterar spatialt index och primärnyckel.
+Skapar schemat om det saknas, hanterar spatialt index med tabellspecifikt
+namn och primärnyckel.
 }

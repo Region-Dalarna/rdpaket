@@ -18,19 +18,24 @@ postgis_databas_skriv_med_metadata(
   tabellnamn_till_gemener = TRUE,
   kolumnnamn_till_gemener = TRUE,
   version_datum = NA,
-  version_tid = NA
+  version_tid = NA,
+  skapa_primar_id = FALSE
 )
 }
 \arguments{
 \item{con}{En aktiv \code{DBIConnection}.}
 
-\item{inlas_sf}{sf-objektet (eller data.frame).}
+\item{inlas_sf}{sf-objektet (eller data.frame). Om sf-objektets CRS saknas
+varnas det att objektet skrivs med SRID 0.}
 
 \item{schema, tabell}{Målschema och måltabell.}
 
 \item{postgistabell_geo_kol}{Geometrikolumn (\code{NA} = ingen geometri/index).}
 
 \item{postgistabell_id_kol}{Primärnyckelkolumn (\code{NA} = ingen).}
+
+\item{skapa_primar_id}{Om \code{TRUE}, skapa en \code{primar_id}-kolumn som primärnyckel
+om tabellen saknar primärnyckel och \code{postgistabell_id_kol} är \code{NA}.}
 
 \item{postgis_addera_data}{\code{TRUE} = lägg till rader.}
 

@@ -56,14 +56,35 @@ intern_postgis_ver_stampel <- function(tid = Sys.time()) {
          format(tid, "%H%M"))
 }
 
+intern_postgis_indexnamn <- function(tabell, geokol) {
+  substr(paste0(tabell, "_", geokol, "_idx"), 1, 63)
+}
+
+intern_postgis_varna_om_saknat_crs <- function(inlas_sf) {
+  if (inherits(inlas_sf, "sf") && is.na(sf::st_crs(inlas_sf))) {
+    warning(
+      paste0(
+        "inlas_sf saknar CRS och kommer att skrivas med SRID 0. ",
+        "Ange CRS med sf::st_set_crs(inlas_sf, <CRS>) om koordinaternas CRS är känt, ",
+        "eller transformera från ett känt CRS med sf::st_transform(inlas_sf, <CRS>)."
+      ),
+      call. = FALSE
+    )
+  }
+}
+
 #' Skriv ett sf-objekt till en PostGIS-tabell
 #'
-#' Skapar schemat om det saknas, hanterar spatialt index och primärnyckel.
+#' Skapar schemat om det saknas, hanterar spatialt index med tabellspecifikt
+#' namn och primärnyckel.
 #'
 #' @param con En `DBIConnection` eller `"default"` (geodata).
-#' @param inlas_sf sf-objektet som skrivs.
+#' @param inlas_sf sf-objektet som skrivs. Om CRS saknas varnas det att objektet
+#'   skrivs med SRID 0.
 #' @param schema,tabell Målschema och måltabell.
 #' @param postgistabell_id_kol Kolumn som ska bli primärnyckel (`NA` = ingen).
+#' @param skapa_primar_id Om `TRUE`, skapa en `primar_id`-kolumn som primärnyckel
+#'   om tabellen saknar primärnyckel och `postgistabell_id_kol` är `NA`.
 #' @param postgistabell_geo_kol Geometrikolumnens namn (krävs för spatialt index).
 #' @param skapa_spatialt_index Skapa GIST-index på geometrikolumnen.
 #' @param addera_data `TRUE` = lägg till rader i stället för att skriva över.
@@ -81,8 +102,10 @@ postgis_sf_till_postgistabell <- function(con = "default", inlas_sf,
                                           addera_data = FALSE,
                                           skriv_over_tabell_om_finns = FALSE,
                                           tabellnamn_till_gemener = TRUE,
-                                          kolumnnamn_till_gemener = TRUE) {
+                                          kolumnnamn_till_gemener = TRUE,
+                                          skapa_primar_id = FALSE) {
   intern_krav("sf")
+  intern_postgis_varna_om_saknat_crs(inlas_sf)
   if (all(is.na(postgistabell_geo_kol)) && skapa_spatialt_index) {
     stop("postgistabell_geo_kol måste anges när skapa_spatialt_index = TRUE.", call. = FALSE)
   }
@@ -113,21 +136,26 @@ postgis_sf_till_postgistabell <- function(con = "default", inlas_sf,
 
   if (skapa_spatialt_index && !all(is.na(postgistabell_geo_kol)) && length(postgistabell_geo_kol) > 0) {
     for (geokol in postgistabell_geo_kol) {
-      idx <- paste0(geokol, "_idx")
+      idx <- intern_postgis_indexnamn(tabell, geokol)
       DBI::dbExecute(con, glue::glue_sql("DROP INDEX IF EXISTS {`schema`}.{`idx`};", .con = con))
       DBI::dbExecute(con, glue::glue_sql(
         "CREATE INDEX {`idx`} ON {`schema`}.{`tabell`} USING GIST ({`geokol`});", .con = con))
     }
   }
 
-  if (!is.na(postgistabell_id_kol)) {
+  if (!is.na(postgistabell_id_kol) || skapa_primar_id) {
     pk_finns <- nrow(DBI::dbGetQuery(con, glue::glue_sql(
       "SELECT 1 FROM information_schema.table_constraints
        WHERE table_schema = {schema} AND table_name = {tabell} AND constraint_type = 'PRIMARY KEY'",
       .con = con))) > 0
     if (!pk_finns) {
-      DBI::dbExecute(con, glue::glue_sql(
-        "ALTER TABLE {`schema`}.{`tabell`} ADD PRIMARY KEY ({`postgistabell_id_kol`});", .con = con))
+      if (!is.na(postgistabell_id_kol)) {
+        DBI::dbExecute(con, glue::glue_sql(
+          "ALTER TABLE {`schema`}.{`tabell`} ADD PRIMARY KEY ({`postgistabell_id_kol`});", .con = con))
+      } else {
+        DBI::dbExecute(con, glue::glue_sql(
+          "ALTER TABLE {`schema`}.{`tabell`} ADD COLUMN primar_id serial PRIMARY KEY;", .con = con))
+      }
     }
   }
   invisible(NULL)
@@ -206,10 +234,13 @@ postgis_kopiera_tabell_mellan_databaser <- function(con_fran_databas,
 #' rad till `metadata.uppdateringar`.
 #'
 #' @param con En aktiv `DBIConnection`.
-#' @param inlas_sf sf-objektet (eller data.frame).
+#' @param inlas_sf sf-objektet (eller data.frame). Om sf-objektets CRS saknas
+#'   varnas det att objektet skrivs med SRID 0.
 #' @param schema,tabell Målschema och måltabell.
 #' @param postgistabell_geo_kol Geometrikolumn (`NA` = ingen geometri/index).
 #' @param postgistabell_id_kol Primärnyckelkolumn (`NA` = ingen).
+#' @param skapa_primar_id Om `TRUE`, skapa en `primar_id`-kolumn som primärnyckel
+#'   om tabellen saknar primärnyckel och `postgistabell_id_kol` är `NA`.
 #' @param postgis_addera_data `TRUE` = lägg till rader.
 #' @param skriv_over_tabell_om_finns Se [postgis_sf_till_postgistabell()].
 #' @param felmeddelande_medskickat Om datahämtningen redan misslyckats: loggas,
@@ -229,7 +260,8 @@ postgis_databas_skriv_med_metadata <- function(con, inlas_sf, schema, tabell,
                                                kommentar_metadata = NA,
                                                tabellnamn_till_gemener = TRUE,
                                                kolumnnamn_till_gemener = TRUE,
-                                               version_datum = NA, version_tid = NA) {
+                                               version_datum = NA, version_tid = NA,
+                                               skapa_primar_id = FALSE) {
   st <- intern_postgis_meta_state()
   tryCatch({
     if (!is.na(felmeddelande_medskickat)) {
@@ -245,7 +277,8 @@ postgis_databas_skriv_med_metadata <- function(con, inlas_sf, schema, tabell,
           addera_data = postgis_addera_data,
           skriv_over_tabell_om_finns = skriv_over_tabell_om_finns,
           tabellnamn_till_gemener = tabellnamn_till_gemener,
-          kolumnnamn_till_gemener = kolumnnamn_till_gemener),
+          kolumnnamn_till_gemener = kolumnnamn_till_gemener,
+          skapa_primar_id = skapa_primar_id),
         warning = function(w) {
           if (grepl("Invalid time zone 'UTC', falling back to local time.",
                     conditionMessage(w), fixed = TRUE)) {
