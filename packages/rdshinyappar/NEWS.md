@@ -1,3 +1,9 @@
+# rdshinyappar 0.0.0.9014
+
+* Nytt ljustema `"rymd"` (`sasongspynt_ljusteman()`) - matchar den
+  ljusblå/rosa paletten `brp_plus` redan fick hårdkodad, så ingen
+  färgskillnad uppstår när den appen migreras till `sasongspynt()`.
+
 # rdshinyappar 0.0.0.9013
 
 * `sasongspynt()`/`hamta_sasongsinstallning()` är nu per server, precis som

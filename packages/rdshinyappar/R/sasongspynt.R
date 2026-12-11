@@ -100,7 +100,9 @@ sasongspynt_ljusteman <- function(sasong = NULL) {
       guld     = list(namn = "Guld",
                       farger = c("#ffd378", "#f3b94d", "#c8102e", "#ffd378", "#f3b94d")),
       bla      = list(namn = "Blått",
-                      farger = c("#158daf", "#8edded", "#ffd378", "#158daf", "#b6f0fd"))
+                      farger = c("#158daf", "#8edded", "#ffd378", "#158daf", "#b6f0fd")),
+      rymd     = list(namn = "Rymd (ljusblått/rosa)",
+                      farger = c("#8edded", "#b6f0fd", "#c8102e", "#ffd378"))
     )
   )
   if (is.null(sasong)) return(teman)
