@@ -1,6 +1,6 @@
 Package: rddeploy
 Title: Deploy-verktyg för Region Dalarnas GitHub, analysrapporter och Shiny-appar
-Version: 0.0.0.9034
+Version: 0.0.0.9035
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -28,9 +28,13 @@ Imports:
 Suggests:
     callr,
     clipr,
+    diffr,
+    DT,
     keyring,
+    miniUI,
     renv,
     rstudioapi,
+    shiny,
     testthat (>= 3.0.0),
     usethis,
     withr,
