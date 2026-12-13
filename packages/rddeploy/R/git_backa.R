@@ -141,12 +141,21 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
   )
   senaste_sha <- lista$sha[1]
 
+  # Backa/Avbryt ligger i titelraden (alltid synliga, oavsett hur mycket man
+  # scrollar i innehållet nedanför) - samma mönster som RStudios egna
+  # gadgets, i stället för knappar längst ner som annars är lätta att missa.
   ui <- miniUI::miniPage(
-    miniUI::gadgetTitleBar("Backa en commit", right = NULL),
+    miniUI::gadgetTitleBar(
+      "Backa en commit",
+      left  = miniUI::miniTitleBarCancelButton("avbryt", "Avbryt"),
+      right = miniUI::miniTitleBarButton("backa", "Backa", primary = TRUE)
+    ),
     miniUI::miniContentPanel(
-      DT::DTOutput("historik"),
+      DT::DTOutput("historik", height = "220px"),
       shiny::hr(),
-      shiny::uiOutput("detaljer")
+      shiny::uiOutput("metod_val"),
+      shiny::hr(),
+      shiny::uiOutput("diffar")
     )
   )
 
@@ -168,9 +177,33 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
       if (length(i) == 1) vald(lista$sha[i])
     })
 
-    output$detaljer <- shiny::renderUI({
+    # Valet av backningssätt visas direkt under commit-listan - INTE under
+    # diffarna, som annars kan bli så långa att valet (och knapparna, innan
+    # den här ändringen) krävde scroll för att ens upptäckas.
+    output$metod_val <- shiny::renderUI({
       sha <- vald()
       ar_senaste <- identical(sha, senaste_sha)
+      shiny::tagList(
+        shiny::strong(paste0(substr(sha, 1, 7), " - ", lista$meddelande[lista$sha == sha])),
+        if (ar_senaste) {
+          shiny::div(
+            style = "color:#666; margin-top:4px;",
+            "Senaste commiten - ångras direkt (git revert)."
+          )
+        } else {
+          shiny::radioButtons(
+            "metod", "Hur vill du backa till denna commit?",
+            choices = c(
+              "Ångra bara denna commit"                                = "angra_endast_denna",
+              "Återställ allt till denna commit (kasserar allt efter)" = "aterstall_allt_hit"
+            )
+          )
+        }
+      )
+    })
+
+    output$diffar <- shiny::renderUI({
+      sha <- vald()
       forre <- paste0(sha, "~1")
       diffar <- intern_git_commit_filer(repo_sokvag, sha)
 
@@ -189,30 +222,15 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
         })
       }
 
-      diff_uis <- lapply(seq_len(nrow(diffar)), function(i) {
+      lapply(seq_len(nrow(diffar)), function(i) {
         shiny::tagList(shiny::h5(diffar$new[i]), diffr::diffrOutput(paste0("diff_", i), height = "250px"))
       })
-
-      shiny::tagList(
-        shiny::strong(paste0(substr(sha, 1, 7), " - ", lista$meddelande[lista$sha == sha])),
-        diff_uis,
-        if (!ar_senaste) shiny::radioButtons(
-          "metod", "Hur vill du backa?",
-          choices = c(
-            "Ångra bara denna commit"                                = "angra_endast_denna",
-            "Återställ allt till denna commit (kasserar allt efter)" = "aterstall_allt_hit"
-          )
-        ),
-        shiny::fluidRow(
-          shiny::column(6, shiny::actionButton("backa", "Backa", class = "btn-primary", width = "100%")),
-          shiny::column(6, shiny::actionButton("avbryt", "Avbryt", class = "btn-danger", width = "100%"))
-        )
-      )
     })
 
     shiny::observeEvent(input$backa, {
-      metod <- if (identical(vald(), senaste_sha)) "angra_endast_denna" else input$metod
-      shiny::stopApp(list(sha = vald(), metod = metod))
+      sha <- vald()
+      metod <- if (identical(sha, senaste_sha)) "angra_endast_denna" else input$metod
+      shiny::stopApp(list(sha = sha, metod = metod))
     })
     shiny::observeEvent(input$avbryt, shiny::stopApp(NULL))
   }
