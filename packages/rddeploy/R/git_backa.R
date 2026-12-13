@@ -151,7 +151,7 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
       right = miniUI::miniTitleBarButton("backa", "Backa", primary = TRUE)
     ),
     miniUI::miniContentPanel(
-      DT::DTOutput("historik", height = "220px"),
+      DT::DTOutput("historik"),
       shiny::hr(),
       shiny::uiOutput("metod_val"),
       shiny::hr(),
