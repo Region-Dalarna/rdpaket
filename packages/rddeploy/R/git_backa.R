@@ -235,6 +235,8 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
     shiny::observeEvent(input$avbryt, shiny::stopApp(NULL))
   }
 
-  shiny::runGadget(ui, server,
-                   viewer = shiny::dialogViewer("Backa en commit", width = 900, height = 700))
+  # paneViewer() (inbäddad i RStudios Viewer-flik) i stället för
+  # dialogViewer() (ett separat fönster) - dialogViewer() har visat sig
+  # ibland inte registrera knappklick korrekt i RStudio Desktop på Windows.
+  shiny::runGadget(ui, server, viewer = shiny::paneViewer(minHeight = "maximize"))
 }
