@@ -80,7 +80,7 @@ intern_konflikt_avbryt <- function(repo_sokvag) {
 # gert::git_commit(), eftersom bara CLI-git städar undan MERGE_HEAD/
 # REVERT_HEAD korrekt efteråt (gert lämnar kvar en död REVERT_HEAD-fil).
 intern_konflikt_commit <- function(repo_sokvag, commit_txt = NULL) {
-  # Bara relevant för revert/cherry-pick: "mina" (ours) där är per definition
+  # Bara relevant för revert/cherry-pick: "lokalt" (ours) där är per definition
   # samma innehåll som redan finns i HEAD, så väljs det för alla filer blir
   # det netto ingen ändring - git vägrar då en tom commit. Gäller INTE merge/
   # pull: där ska en commit skapas även om trädet skulle råka bli oförändrat,

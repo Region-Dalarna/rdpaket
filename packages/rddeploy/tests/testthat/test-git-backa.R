@@ -84,7 +84,7 @@ test_that("github_backa_commit: 'angra_endast_denna' som ger en krock lämnas å
   expect_equal(nrow(suppressWarnings(gert::git_conflicts(repo = r$d))), 1)
 
   # Konflikten går att lösa vidare med github_los_konflikt(). "Inkommande" är
-  # här det ångrandet faktiskt skulle ge (motsatsen till "mina", som i det
+  # här det ångrandet faktiskt skulle ge (motsatsen till "lokalt", som i det
   # här fallet råkar sammanfalla med nuvarande HEAD - se nästa test).
   klart <- suppressMessages(
     github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_inkommande")
@@ -93,7 +93,7 @@ test_that("github_backa_commit: 'angra_endast_denna' som ger en krock lämnas å
   expect_equal(nrow(suppressWarnings(gert::git_conflicts(repo = r$d))), 0)
 })
 
-test_that("github_los_konflikt: 'behall_mina' som inte ger något netto avbryts rent", {
+test_that("github_los_konflikt: 'behall_lokalt' som inte ger något netto avbryts rent", {
   r <- gor_lograd_repo()
   logg <- gert::git_log(max = 10, repo = r$d)
   c2 <- logg$commit[logg$message == "c2\n"]
@@ -102,11 +102,11 @@ test_that("github_los_konflikt: 'behall_mina' som inte ger något netto avbryts 
                        grundsokvag = r$grund, pusha = FALSE, forhandsgranska = FALSE)
   )
 
-  # "Mina" under en revert = det ursprungliga (oångrade) innehållet, dvs
+  # "Lokalt" under en revert = det ursprungliga (oångrade) innehållet, dvs
   # netto ingen ändring - git vägrar då en tom commit, så operationen ska
   # avbrytas rent i stället för att krascha.
   resultat <- suppressMessages(
-    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_mina")
+    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_lokalt")
   )
   expect_false(resultat)
   expect_equal(nrow(suppressWarnings(gert::git_conflicts(repo = r$d))), 0)

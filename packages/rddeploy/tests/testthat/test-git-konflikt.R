@@ -40,12 +40,12 @@ test_that("github_los_konflikt: inga konflikter -> FALSE utan ändring", {
   expect_false(suppressMessages(github_los_konflikt("ren", grundsokvag = grund)))
 })
 
-test_that("github_los_konflikt: strategi = 'behall_mina' väljer min sida för alla filer", {
+test_that("github_los_konflikt: strategi = 'behall_lokalt' väljer lokal sida för alla filer", {
   r <- gor_konflikt_repo()
   expect_equal(nrow(gert::git_conflicts(repo = r$d)), 1)
 
   resultat <- suppressMessages(
-    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_mina")
+    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_lokalt")
   )
   expect_true(resultat)
   expect_equal(nrow(suppressWarnings(gert::git_conflicts(repo = r$d))), 0)
@@ -66,7 +66,7 @@ test_that("github_los_konflikt: strategi = 'behall_inkommande' väljer inkommand
 test_that("github_los_konflikt: eget commit_txt används", {
   r <- gor_konflikt_repo()
   suppressMessages(
-    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_mina",
+    github_los_konflikt(r$repo, grundsokvag = r$grund, strategi = "behall_lokalt",
                        commit_txt = "Min egen konfliktlösning")
   )
   logg <- gert::git_log(max = 1, repo = r$d)
@@ -86,9 +86,9 @@ test_that("intern_konflikt_avbryt: återställer repot till före mergen", {
 
 test_that("intern_git_blob: läser innehåll vid ref, NULL om det saknas", {
   r <- gor_konflikt_repo()
-  mina       <- intern_git_blob(r$d, ":2", "f.txt")
+  lokalt     <- intern_git_blob(r$d, ":2", "f.txt")
   inkommande <- intern_git_blob(r$d, ":3", "f.txt")
-  expect_identical(mina, c("a", "B-HUVUD", "c"))
+  expect_identical(lokalt, c("a", "B-HUVUD", "c"))
   expect_identical(inkommande, c("a", "B-TEMP", "c"))
   expect_null(intern_git_blob(r$d, "HEAD", "finns-inte.txt"))
 })

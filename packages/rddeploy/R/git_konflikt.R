@@ -15,7 +15,7 @@
 #' @param repo Reponamn.
 #' @param grundsokvag Föräldermapp. Standard: [rddeploy-config] `gh_mapp`.
 #' @param strategi `"fraga"` (standard, fil för fil - interaktivt eller via
-#'   gadget), eller `"behall_mina"`/`"behall_inkommande"` för att göra samma
+#'   gadget), eller `"behall_lokalt"`/`"behall_inkommande"` för att göra samma
 #'   val för ALLA konfliktfiler på en gång (t.ex. en ren `renv.lock`-krock
 #'   där en sida ändå ska vinna rakt av).
 #' @param commit_txt Commit-meddelande för den avslutande commiten. `NULL` =
@@ -29,7 +29,7 @@
 #' @export
 github_los_konflikt <- function(repo,
                                 grundsokvag = intern_gh_mapp(),
-                                strategi = c("fraga", "behall_mina", "behall_inkommande"),
+                                strategi = c("fraga", "behall_lokalt", "behall_inkommande"),
                                 commit_txt = NULL,
                                 forhandsgranska = TRUE) {
   strategi <- match.arg(strategi)
@@ -69,36 +69,36 @@ github_los_konflikt <- function(repo,
 
 # Checka ut "vår" eller "deras" sida av en konfliktfil och lägg till den.
 intern_konflikt_valj_sida <- function(repo_sokvag, fil, val) {
-  flagga <- if (identical(val, "behall_mina")) "--ours" else "--theirs"
+  flagga <- if (identical(val, "behall_lokalt")) "--ours" else "--theirs"
   system2("git", c("-C", shQuote(repo_sokvag), "checkout", flagga, "--", shQuote(fil)))
   gert::git_add(fil, repo = repo_sokvag)
   invisible(NULL)
 }
 
 # Textbaserad fallback när gadget-paketen saknas eller sessionen inte är
-# interaktiv (då krävs strategi = "behall_mina"/"behall_inkommande" i anropet).
+# interaktiv (då krävs strategi = "behall_lokalt"/"behall_inkommande" i anropet).
 intern_konflikt_fraga_konsol <- function(repo_sokvag, fil) {
   if (!interactive()) {
     cli::cli_abort(c(
       "Konflikt i {.file {fil}} och sessionen är inte interaktiv.",
-      "i" = "Lös manuellt, eller ange {.arg strategi} = \"behall_mina\"/\"behall_inkommande\"."
+      "i" = "Lös manuellt, eller ange {.arg strategi} = \"behall_lokalt\"/\"behall_inkommande\"."
     ))
   }
   cli::cli_h3("Konflikt: {.file {fil}}")
   cat(readLines(file.path(repo_sokvag, fil), warn = FALSE), sep = "\n")
   svar <- tolower(trimws(readline(paste0(
-    "Behåll (m)ina / (i)nkommande / (a)vbryt allt för '", fil, "': "
+    "Behåll (l)okalt / (i)nkommande / (a)vbryt allt för '", fil, "': "
   ))))
-  switch(svar, m = "behall_mina", i = "behall_inkommande", "avbryt")
+  switch(svar, l = "behall_lokalt", i = "behall_inkommande", "avbryt")
 }
 
-# Gadget-fönster: sida-vid-sida-diff för EN konfliktfil. "Mina"/"inkommande"
+# Gadget-fönster: sida-vid-sida-diff för EN konfliktfil. "Lokalt"/"inkommande"
 # läses ur index-stegen (:2 / :3) - funkar oavsett om konflikten kom från en
 # merge, en pull eller en revert, till skillnad från t.ex. HEAD/MERGE_HEAD som
 # bara gäller merge/pull.
 intern_konflikt_gadget <- function(repo_sokvag, fil) {
-  mina <- intern_git_temp_textfil(
-    intern_git_blob(repo_sokvag, ":2", fil), "(fil finns inte i min version)"
+  lokalt <- intern_git_temp_textfil(
+    intern_git_blob(repo_sokvag, ":2", fil), "(fil finns inte i den lokala versionen)"
   )
   inkommande <- intern_git_temp_textfil(
     intern_git_blob(repo_sokvag, ":3", fil), "(fil finns inte i inkommande version)"
@@ -110,7 +110,7 @@ intern_konflikt_gadget <- function(repo_sokvag, fil) {
       diffr::diffrOutput("diff"),
       shiny::hr(),
       shiny::fluidRow(
-        shiny::column(4, shiny::actionButton("mina", "Behåll mina", class = "btn-primary", width = "100%")),
+        shiny::column(4, shiny::actionButton("lokalt", "Behåll lokalt", class = "btn-primary", width = "100%")),
         shiny::column(4, shiny::actionButton("inkommande", "Behåll inkommande", width = "100%")),
         shiny::column(4, shiny::actionButton("avbryt", "Avbryt allt", class = "btn-danger", width = "100%"))
       )
@@ -119,9 +119,9 @@ intern_konflikt_gadget <- function(repo_sokvag, fil) {
 
   server <- function(input, output, session) {
     output$diff <- diffr::renderDiffr(
-      diffr::diffr(mina, inkommande, before = "Mina", after = "Inkommande")
+      diffr::diffr(lokalt, inkommande, before = "Lokalt", after = "Inkommande")
     )
-    shiny::observeEvent(input$mina,       shiny::stopApp("behall_mina"))
+    shiny::observeEvent(input$lokalt,     shiny::stopApp("behall_lokalt"))
     shiny::observeEvent(input$inkommande, shiny::stopApp("behall_inkommande"))
     shiny::observeEvent(input$avbryt,     shiny::stopApp("avbryt"))
   }

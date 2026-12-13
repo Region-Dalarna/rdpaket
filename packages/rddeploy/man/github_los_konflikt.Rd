@@ -7,7 +7,7 @@
 github_los_konflikt(
   repo,
   grundsokvag = intern_gh_mapp(),
-  strategi = c("fraga", "behall_mina", "behall_inkommande"),
+  strategi = c("fraga", "behall_lokalt", "behall_inkommande"),
   commit_txt = NULL,
   forhandsgranska = TRUE
 )
@@ -18,7 +18,7 @@ github_los_konflikt(
 \item{grundsokvag}{Föräldermapp. Standard: \link{rddeploy-config} \code{gh_mapp}.}
 
 \item{strategi}{\code{"fraga"} (standard, fil för fil - interaktivt eller via
-gadget), eller \code{"behall_mina"}/\code{"behall_inkommande"} för att göra samma
+gadget), eller \code{"behall_lokalt"}/\code{"behall_inkommande"} för att göra samma
 val för ALLA konfliktfiler på en gång (t.ex. en ren \code{renv.lock}-krock
 där en sida ändå ska vinna rakt av).}
 
