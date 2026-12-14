@@ -89,6 +89,17 @@ intern_uppdatera_paket_i_app <- function(app, paket, grundsokvag, pusha, github_
     return(rad("hoppar_over_ohanterade_andringar", fran = version_fore))
   }
 
+  # Pulla innan vi committar ovanpå en lokal branch som kan ligga efter origin - annars
+  # lyckas commiten men pushen längre ner misslyckas (icke-snabbspolningsbar).
+  if (intern_har_upstream(repo_sokvag)) {
+    fel_pull <- tryCatch({ gert::git_pull(repo = repo_sokvag); NULL },
+                         error = function(e) conditionMessage(e))
+    if (!is.null(fel_pull)) {
+      cli::cli_alert_danger("{.val {app}}: kunde inte pulla innan uppdatering - hoppar över: {fel_pull}")
+      return(rad("fel", fran = version_fore))
+    }
+  }
+
   cli::cli_alert_info("{.val {app}}: kollar {.pkg {paket}} (nu {version_fore}) ...")
   fel <- NULL
   tryCatch({

@@ -32,5 +32,8 @@ github_commit_push_analytikernatverket(
 Osynligt \code{TRUE} om något pushades, annars \code{FALSE}.
 }
 \description{
-Committa och pusha alla ändringar i ett lokalt repo
+Pushar även om det inte finns något nytt att COMMITTA, så länge det redan
+finns lokala commits som inte kommit iväg än (t.ex. efter att en tidigare
+push misslyckats pga. att remoten hunnit ändras under tiden) - annars
+skulle ett sådant läge kräva ett extra, manuellt pull+push för att reda ut.
 }

@@ -265,7 +265,27 @@ intern_commit_meddelande <- function(st) {
   paste(bitar, collapse = ". ")
 }
 
+# Har aktuell branch lokala commits som inte finns på origin/<branch> än? (T.ex. efter att en
+# tidigare push avbrutits, eller en annan process committat lokalt utan att pusha.) Skiljer sig
+# lokal och upstream-SHA alls - oavsett om det beror på att vi ligger FÖRE (opushat) eller bara
+# framom på ett annat sätt (divergerat) - finns det något kvar att göra här.
+intern_har_opushade_commits <- function(repo) {
+  if (!intern_har_upstream(repo)) return(FALSE)
+  branch <- intern_gh_branch(repo)
+  ab <- tryCatch(
+    gert::git_ahead_behind(upstream = paste0("origin/", branch), repo = repo),
+    error = function(e) NULL
+  )
+  if (is.null(ab)) return(FALSE)
+  !identical(ab$local, ab$upstream)
+}
+
 #' Committa och pusha alla ändringar i ett lokalt repo
+#'
+#' Pushar även om det inte finns något nytt att COMMITTA, så länge det redan
+#' finns lokala commits som inte kommit iväg än (t.ex. efter att en tidigare
+#' push misslyckats pga. att remoten hunnit ändras under tiden) - annars
+#' skulle ett sådant läge kräva ett extra, manuellt pull+push för att reda ut.
 #'
 #' @param repo Reponamn.
 #' @param commit_txt Commit-meddelande. `NULL` = genereras ur git-status.
@@ -292,28 +312,35 @@ github_commit_push <- function(repo,
   on.exit(unlink(lockfil), add = TRUE)
 
   st <- gert::git_status(repo = repo_sokvag)
-  if (nrow(st) == 0) {
-    cli::cli_alert_info("Inga nya eller ändrade filer att ladda upp.")
+  har_andringar <- nrow(st) > 0
+
+  if (!har_andringar && !intern_har_opushade_commits(repo_sokvag)) {
+    cli::cli_alert_info("Inga nya eller ändrade filer, och inget opushat sedan tidigare - inget att göra.")
     return(invisible(FALSE))
   }
 
-  cli::cli_h3("Filer som committas i {.path {repo_sokvag}}")
-  intern_skriv_filstatus(st)
-
-  if (is.null(commit_txt) || is.na(commit_txt)) {
-    commit_txt <- intern_commit_meddelande(st)
+  if (har_andringar) {
+    cli::cli_h3("Filer som committas i {.path {repo_sokvag}}")
+    intern_skriv_filstatus(st)
+    if (is.null(commit_txt) || is.na(commit_txt)) {
+      commit_txt <- intern_commit_meddelande(st)
+    }
+  } else {
+    cli::cli_alert_info("Inget nytt att committa - pushar redan gjorda, opushade commits.")
   }
 
   if (pull_forst && intern_har_upstream(repo_sokvag)) {
     gert::git_pull(repo = repo_sokvag)
   }
 
-  gert::git_add(".", repo = repo_sokvag)
-  gert::git_commit(commit_txt, repo = repo_sokvag)
+  if (har_andringar) {
+    gert::git_add(".", repo = repo_sokvag)
+    gert::git_commit(commit_txt, repo = repo_sokvag)
+  }
   intern_gh_push(repo_sokvag, branch = intern_gh_branch(repo_sokvag))
 
   cli::cli_alert_success("Commit och push till {.val {repo}} klar.")
-  cli::cli_text(commit_txt)
+  if (har_andringar) cli::cli_text(commit_txt)
   invisible(TRUE)
 }
 
