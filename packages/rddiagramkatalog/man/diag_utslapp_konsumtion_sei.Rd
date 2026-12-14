@@ -2,53 +2,74 @@
 % Please edit documentation in R/diag_utslapp_konsumtion_sei.R
 \name{diag_utslapp_konsumtion_sei}
 \alias{diag_utslapp_konsumtion_sei}
-\title{Diagram: hushållens konsumtionsbaserade utsläpp}
+\title{Diagram: hushållens konsumtionsbaserade utsläpp (SEI)}
 \usage{
 diag_utslapp_konsumtion_sei(
+  utmapp = rdverktyg::utskriftsmapp(),
   region_vekt = rdverktyg::hamtaAllaLan(),
+  skriv_diagramfil = TRUE,
+  diag_lan = TRUE,
+  diag_kommun = TRUE,
+  returnera_data = FALSE,
+  returnera_figur = TRUE,
+  diag_fargvekt = rddiagram::diagramfarger("rus_sex"),
+  diag_fargvekt_fokus = rddiagram::diagramfarger("rus_tre_fokus"),
   jmf = c("00", "20"),
   lan_kommun = "20",
   fokus_region = "20",
-  diag_lan = TRUE,
-  diag_kommun = TRUE,
-  utmapp = rdverktyg::utskriftsmapp(),
-  returnera_data = FALSE,
   ggobjektfilnamn_utan_tid = TRUE,
-  skriv_diagramfil = TRUE
+  data_namm_lan = "konsumtionskompassen_lan_df",
+  data_namm_kommun = "konsumtionskompassen_kommun_df"
 )
 }
 \arguments{
-\item{region_vekt}{Regioner att visa i länsjämförelsen. Finns län,
-riket och kommuner. \code{"*"} ger alla.}
-
-\item{jmf}{Vilka län som ska jämföras i tidsserien. Måste vara en
-delmängd av \code{region_vekt}.}
-
-\item{lan_kommun}{För vilket län som kommuner ska jämföras.}
-
-\item{fokus_region}{Vilken region som ska fokuseras på i det jämförande
-läns-diagrammet (förutom Sverige).}
-
-\item{diag_lan}{Skapa diagram: länsjämförelse (senaste år och tidsserie).}
-
-\item{diag_kommun}{Skapa diagram: kommunjämförelse för valt län.}
-
 \item{utmapp}{Mapp där figurerna sparas. Måste finnas om
 \code{skriv_diagramfil = TRUE}.}
 
-\item{returnera_data}{Skall data returneras till global environment.}
+\item{region_vekt}{Vilka regioner (regionkoder) som ska visas i
+länsjämförelsen. \code{"*"} ger alla regioner i tabellen.}
 
-\item{ggobjektfilnamn_utan_tid}{Objektnamnet sparas utan tid i namnet.
-Fördelaktigt att använda i rapporter.}
+\item{skriv_diagramfil}{Skall figurerna sparas.}
 
-\item{skriv_diagramfil}{Skall figurerna sparas till \code{utmapp}.}
+\item{diag_lan}{Skapa diagram: länsjämförelse senaste år och tidsserie.}
+
+\item{diag_kommun}{Skapa diagram: kommunjämförelse för valt län senaste år.}
+
+\item{returnera_data}{Skall data läggas i R-studios globala miljö.}
+
+\item{returnera_figur}{Skall en lista med figurer returneras.}
+
+\item{diag_fargvekt}{Vilka färger som ska användas i tidsserien (en per
+region i \code{jmf}).}
+
+\item{diag_fargvekt_fokus}{Vilka färger som ska användas i
+jämförelsediagrammen (tre färger: övriga, fokusregion, Sverige).}
+
+\item{jmf}{Vilka regioner (regionkoder) som ska jämföras i tidsserien.}
+
+\item{lan_kommun}{Vilket län (länskod) vars kommuner ska jämföras.}
+
+\item{fokus_region}{Vilken region (regionkod) som ska markeras i
+länsjämförelsen (utöver Sverige).}
+
+\item{ggobjektfilnamn_utan_tid}{Om \code{TRUE} tas årtalen bort ur namnen på
+ggplot-objekten i den returnerade listan (för t.ex. R-markdownrapporter).}
+
+\item{data_namm_lan}{Namn på dataobjektet för länsjämförelsen som läggs i
+globala miljön om \code{returnera_data = TRUE}.}
+
+\item{data_namm_kommun}{Namn på dataobjektet för kommunjämförelsen som
+läggs i globala miljön om \code{returnera_data = TRUE}.}
 }
 \value{
 En namngiven lista med \code{ggplot}-objekt.
 }
 \description{
-Tre diagram: jämförelse mellan län för senaste år, en tidsserie där
-utvalda län jämförs (indexerat), och jämförelse mellan ett läns
-kommuner för senaste år. Data hämtas från en lokal, manuellt underhållen
-källa (webbskrapning av konsumtionskompassen.se).
+Tre diagram över hushållens konsumtionsbaserade utsläpp av växthusgaser
+(kg koldioxidekvivalenter per person): jämförelse mellan län senaste år,
+en tidsserie där utvalda regioner jämförs (index, första år = 100), samt
+jämförelse mellan ett läns kommuner senaste år. Data kommer från
+Konsumtionskompassen (Stockholm Environment Institute, SEI) och hämtas
+från Region Dalarnas databas (tabellen \code{sei.konsumtionskompassen}) med
+\code{\link[rdpostgres:oppnadata_hamta]{rdpostgres::oppnadata_hamta()}}.
 }
