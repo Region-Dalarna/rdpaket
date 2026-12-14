@@ -1,3 +1,13 @@
+# rddeploy 0.0.0.9045
+
+- Ny `github_synka()` (och `github_synka_analytikernatverket()`) för när lokalt repo och GitHub hamnat i
+  otakt (push avvisas med "fetch first"): hämtar, visar nya respektive opushade commits, och snabbspolar,
+  rebasar (standard) eller mergar ihop historikerna och pushar. Sätter en lokal backup-tagg först, stannar
+  vid osparade ändringar, avbryter en konfliktad rebase och provar merge så att konflikten kan lösas med
+  `github_los_konflikt()`, och använder aldrig `--force`. `bara_visa = TRUE` visar bara läget.
+- `github_commit_push()`: avvisas pushen för att GitHub fått nya commits under tiden körs `github_synka()`
+  en gång och pushen görs om.
+
 # rddeploy 0.0.0.9034
 
 - Nya Shiny-appar får nu `sasongspynt(app_namn = ...)` inbakat i `ui.R` direkt

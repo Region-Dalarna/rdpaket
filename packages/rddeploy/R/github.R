@@ -286,6 +286,8 @@ intern_har_opushade_commits <- function(repo) {
 #' finns lokala commits som inte kommit iväg än (t.ex. efter att en tidigare
 #' push misslyckats pga. att remoten hunnit ändras under tiden) - annars
 #' skulle ett sådant läge kräva ett extra, manuellt pull+push för att reda ut.
+#' Avvisas pushen för att GitHub fått nya commits under tiden körs
+#' [github_synka()] en gång och pushen görs om.
 #'
 #' @param repo Reponamn.
 #' @param commit_txt Commit-meddelande. `NULL` = genereras ur git-status.
@@ -337,7 +339,17 @@ github_commit_push <- function(repo,
     gert::git_add(".", repo = repo_sokvag)
     gert::git_commit(commit_txt, repo = repo_sokvag)
   }
-  intern_gh_push(repo_sokvag, branch = intern_gh_branch(repo_sokvag))
+  branch <- intern_gh_branch(repo_sokvag)
+  push_fel <- tryCatch({ intern_gh_push(repo_sokvag, branch = branch); NULL },
+                       error = function(e) e)
+  if (!is.null(push_fel)) {
+    # Avvisad push: har GitHub fått nya commits sedan vår pull? Då synkar vi en gång och
+    # pushar igen (github_synka() stannar själv vid konflikt). Annat fel kastas vidare.
+    lage <- tryCatch(intern_synk_lage(repo_sokvag, branch), error = function(e) NULL)
+    if (is.null(lage) || lage$behind == 0) stop(push_fel)
+    cli::cli_alert_warning("Pushen avvisades: GitHub har nya commits. Synkar och försöker igen.")
+    if (!isTRUE(github_synka(repo, grundsokvag = grundsokvag))) return(invisible(FALSE))
+  }
 
   cli::cli_alert_success("Commit och push till {.val {repo}} klar.")
   if (har_andringar) cli::cli_text(commit_txt)

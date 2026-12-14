@@ -36,4 +36,6 @@ Pushar även om det inte finns något nytt att COMMITTA, så länge det redan
 finns lokala commits som inte kommit iväg än (t.ex. efter att en tidigare
 push misslyckats pga. att remoten hunnit ändras under tiden) - annars
 skulle ett sådant läge kräva ett extra, manuellt pull+push för att reda ut.
+Avvisas pushen för att GitHub fått nya commits under tiden körs
+\code{\link[=github_synka]{github_synka()}} en gång och pushen görs om.
 }
