@@ -41,12 +41,47 @@ schema_logga_forsiktigt <- function(text, statuslogg) {
   invisible(NULL)
 }
 
+# Hämtar en URL till en lokal fil med curl. (Base R:s libcurl-anslutningar, som
+# source() använder för URL:er, ger SSL-fel i vissa miljöer; paketet curl fungerar.)
+schema_hamta_url <- function(url, mal) {
+  curl::curl_download(url, mal, quiet = TRUE)
+}
+
+# source() som klarar URL:er: en URL hämtas med curl till en tillfällig fil som
+# körs och sedan städas bort. Allt annat går till base::source() som vanligt.
+schema_source <- function(fil, encoding = "UTF-8", ...) {
+  if (is.character(fil) && length(fil) == 1 && grepl("^https?://", fil)) {
+    tmp <- tempfile(fileext = ".R")
+    on.exit(unlink(tmp), add = TRUE)
+    tryCatch(
+      schema_hamta_url(fil, tmp),
+      error = function(e) {
+        stop("Kunde inte h\u00e4mta ", fil, ": ", conditionMessage(e), call. = FALSE)
+      }
+    )
+    fil <- tmp
+  }
+  base::source(fil, encoding = encoding, ...)
+}
+
+# Skapar den source() som skripten ser i sin miljö, så att även deras egna
+# source()-anrop mot URL:er fungerar oberoende av .Rprofile. local = TRUE betyder
+# anroparens miljö (inte denna funktions), som i base::source().
+schema_skapa_source <- function() {
+  function(file, encoding = "UTF-8", local = FALSE, ...) {
+    if (isTRUE(local)) local <- parent.frame()
+    schema_source(file, encoding = encoding, local = local, ...)
+  }
+}
+
 #' Kör skript från en textfil
 #'
 #' Läser en textfil där varje rad är en sökväg till ett R-skript (lokalt eller
 #' en URL, t.ex. på GitHub), följd av valfria argument separerade med
 #' blanksteg. Varje skript körs med [source()] i en egen miljö där argumenten
-#' finns i objektet `argv` (en teckenvektor, tom om inga argument anges).
+#' finns i objektet `argv` (en teckenvektor, tom om inga argument anges). URL:er
+#' hämtas med curl (base R:s `source()` ger SSL-fel i vissa miljöer), och skripten
+#' får en egen `source()` med samma stöd för URL:er, oberoende av `.Rprofile`.
 #' Kommentarer (`#` och allt efter) och tomma rader ignoreras. Ett fel i ett
 #' skript stoppar inte körningen utan registreras, och nästa rad körs.
 #'
@@ -93,9 +128,9 @@ schema_kor_textfil <- function(txtfil, statuslogg = NULL) {
     sek_sedan_start <- function() round(as.numeric(difftime(Sys.time(), start_tid, units = "secs")), 1)
 
     tryCatch({
-      local_env <- list2env(list(argv = argv), parent = globalenv())
+      local_env <- list2env(list(argv = argv, source = schema_skapa_source()), parent = globalenv())
       schema_logga_forsiktigt(paste("STARTAR", paste0("[", grupp, "]"), fil), statuslogg)
-      source(fil, encoding = "UTF-8", local = local_env)
+      schema_source(fil, encoding = "UTF-8", local = local_env)
       schema_logga_forsiktigt(paste("KLAR", paste0("[", grupp, "]"), fil), statuslogg)
       tid <- sek_sedan_start()
       message("\u2705 Klar: ", basename(fil), " (", tid, " sek)")

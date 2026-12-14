@@ -152,3 +152,51 @@ test_that("schema_skriv_statuslogg lägger till rader sist", {
   expect_match(rader[1], " \\| första$")
   expect_match(rader[2], " \\| andra$")
 })
+
+test_that("schema_source hämtar URL:er med curl och kör dem; lokala filer som vanligt", {
+  s <- skapa_skriptmapp()
+  skript <- s$skriv("hamtad.R", 'url_kord <- TRUE')
+  env <- new.env()
+  schema_source(paste0("file://", skript), local = env)
+  expect_true(env$url_kord)
+
+  testthat::local_mocked_bindings(
+    schema_hamta_url = function(url, mal) writeLines("fran_url <- TRUE", mal)
+  )
+  env2 <- new.env()
+  schema_source("https://example.org/skript.R", local = env2)
+  expect_true(env2$fran_url)
+
+  env3 <- new.env()
+  schema_source(skript, local = env3)
+  expect_true(env3$url_kord)
+})
+
+test_that("schema_source ger tydligt fel när nedladdningen misslyckas", {
+  testthat::local_mocked_bindings(
+    schema_hamta_url = function(url, mal) stop("SSL connect error")
+  )
+  expect_error(schema_source("https://example.org/x.R"), "Kunde inte h.mta https://example.org/x.R: SSL connect error")
+})
+
+test_that("schema_kor_textfil: URL-rader och source() i skriptet klarar URL:er", {
+  s <- skapa_skriptmapp()
+  inre <- s$skriv("inre.R", 'inre_kord <- TRUE')
+  utdata <- file.path(s$mapp, "ut.txt")
+  # Skriptet anropar source() mot en URL (mockad) och skriver ut resultatet
+  yttre <- s$skriv("yttre.R", c(
+    'source("https://example.org/inre.R", local = TRUE)',
+    sprintf('writeLines(as.character(exists("inre_kord")), "%s")', utdata)
+  ))
+  txt <- s$skriv("grupp.txt", c("https://example.org/yttre.R"))
+
+  testthat::local_mocked_bindings(
+    schema_hamta_url = function(url, mal) {
+      file.copy(if (grepl("inre", url)) inre else yttre, mal, overwrite = TRUE)
+    }
+  )
+  res <- suppressMessages(schema_kor_textfil(txt))
+  expect_equal(res$antal_ok, 1)
+  expect_equal(res$antal_fel, 0)
+  expect_equal(readLines(utdata), "TRUE")
+})

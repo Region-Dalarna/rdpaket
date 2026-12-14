@@ -1,3 +1,7 @@
+# rdverktyg 0.0.0.9012
+
+* `schema_kor_textfil()` klarar nu rader som är URL:er (t.ex. `https://raw.githubusercontent.com/...`) även när base R:s `source()` ger SSL-fel: URL:en hämtas med `curl` till en tillfällig fil som körs. Skripten får också en egen `source()` i sin miljö med samma stöd, så att deras egna `source()`-anrop mot URL:er fungerar oberoende av `.Rprofile`.
+
 # rdverktyg 0.0.0.9011
 
 * Nya funktioner för schemalagda körningar, flyttade från den lokala filen `func_schemalagda_korningar.R` och omskrivna så att de tar emot allt som parametrar (inga globala variabler): `schema_kor_textfil()`, `schema_kor_grupp()`, `schema_sammanfatta()`, `schema_formatera_lograd()` och `schema_skriv_statuslogg()`. Ett fel i statusloggen (t.ex. saknad mapp) stoppar inte längre en körning utan ger bara ett meddelande.

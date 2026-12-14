@@ -24,7 +24,9 @@ resultat.
 Läser en textfil där varje rad är en sökväg till ett R-skript (lokalt eller
 en URL, t.ex. på GitHub), följd av valfria argument separerade med
 blanksteg. Varje skript körs med \code{\link[=source]{source()}} i en egen miljö där argumenten
-finns i objektet \code{argv} (en teckenvektor, tom om inga argument anges).
+finns i objektet \code{argv} (en teckenvektor, tom om inga argument anges). URL:er
+hämtas med curl (base R:s \code{source()} ger SSL-fel i vissa miljöer), och skripten
+får en egen \code{source()} med samma stöd för URL:er, oberoende av \code{.Rprofile}.
 Kommentarer (\verb{#} och allt efter) och tomma rader ignoreras. Ett fel i ett
 skript stoppar inte körningen utan registreras, och nästa rad körs.
 }
