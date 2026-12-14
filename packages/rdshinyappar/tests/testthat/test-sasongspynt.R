@@ -26,3 +26,48 @@ test_that("intern_periodfonster_aktiv: enstaka dag (start = slut)", {
 test_that("sasongspynt_aktiv: FALSE om perioden inte går att hämta (ingen DB i test)", {
   expect_false(sasongspynt_aktiv("jul"))
 })
+
+test_that("intern_sasong_prioritetsordning: säsongen först i kodordningen vinner", {
+  kodordning <- c("jul", "pask", "sommar")
+  expect_equal(intern_sasong_prioritetsordning(c("sommar", "jul"), kodordning), c("jul", "sommar"))
+  expect_equal(intern_sasong_prioritetsordning(c("pask", "sommar"), kodordning), c("pask", "sommar"))
+  expect_equal(intern_sasong_prioritetsordning("jul", kodordning), "jul")
+})
+
+test_that("intern_valj_aktiv_sasong: ingen rad -> NULL", {
+  installningar <- data.frame(sasong = character(0), figur = character(0),
+                              ljusslinga_tema = character(0), standard_pa = logical(0),
+                              stringsAsFactors = FALSE)
+  expect_null(intern_valj_aktiv_sasong(installningar, "testapp"))
+})
+
+test_that("intern_valj_aktiv_sasong: väljer den enda aktiva säsongen", {
+  installningar <- data.frame(sasong = c("jul", "pask"), figur = c("cykel", "bil"),
+                              ljusslinga_tema = NA_character_, standard_pa = FALSE,
+                              stringsAsFactors = FALSE)
+  testthat::local_mocked_bindings(
+    sasongspynt_aktiv = function(sasong, ...) identical(sasong, "jul")
+  )
+  resultat <- intern_valj_aktiv_sasong(installningar, "testapp")
+  expect_equal(resultat$sasong, "jul")
+  expect_equal(resultat$figur, "cykel")
+})
+
+test_that("intern_valj_aktiv_sasong: skyddsnät - kodordningen vinner vid (ej avsedd) överlappning", {
+  installningar <- data.frame(sasong = c("pask", "jul"), figur = c("bil", "cykel"),
+                              ljusslinga_tema = NA_character_, standard_pa = FALSE,
+                              stringsAsFactors = FALSE)
+  testthat::local_mocked_bindings(
+    sasongspynt_aktiv = function(sasong, ...) TRUE,   # båda "aktiva" samtidigt - ska inte kunna hända
+    sasongspynt_giltiga_sasonger = function() {
+      data.frame(sasong = c("jul", "pask"), namn = c("Jul", "Påsk"), stringsAsFactors = FALSE)
+    }
+  )
+  expect_warning(
+    resultat <- intern_valj_aktiv_sasong(installningar, "testapp"),
+    "flera säsonger aktiva samtidigt"
+  )
+  # "jul" står först i den (mockade) kodordningen och ska vinna, trots att "pask" kom
+  # först i installningar-data.framen.
+  expect_equal(resultat$sasong, "jul")
+})

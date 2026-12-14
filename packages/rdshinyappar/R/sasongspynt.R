@@ -12,12 +12,13 @@
 # och allt övrigt (vilken säsong, vilken figur, vilket ljusslinge-tema, om
 # den ska vara på från start) läses då från databasen.
 #
-# Databastabell (sekretess-databasen, schema adminshiny), en rad per app OCH
-# SERVER (samma uppdelning som Ikon/Beskrivning/Exkludering i rdadminportal) -
-# se adminportal/setup/skapa_sasongspynt_tabell.sql för den faktiska DDL:n.
-# sasongspynt() känner av vilken server den körs på själv (precis som
-# skapa_telemetry() redan gör), så anropet i ui.R behöver aldrig ange servern.
-# Läsningen här (hamta_sasongsinstallning(), och sasongspynt() som appen
+# Databastabell (sekretess-databasen, schema adminshiny), en rad per app, SERVER
+# OCH SÄSONG (en app kan vara kopplad till flera säsonger samtidigt, t.ex. jul
+# OCH påsk - datumfönstren avgör vilken som faktiskt syns) - se
+# adminportal/setup/skapa_sasongspynt_tabell.sql och migrera_sasongspynt_flera_sasonger.sql
+# för den faktiska DDL:n. sasongspynt() känner av vilken server den körs på själv
+# (precis som skapa_telemetry() redan gör), så anropet i ui.R behöver aldrig ange servern.
+# Läsningen här (hamta_sasongsinstallningar(), och sasongspynt() som appen
 # anropar) är avsiktligt fristående från rdadminportal - en app ska aldrig
 # behöva paketet som kör Adminportalen bara för att visa sitt eget pynt.
 # Skrivsidan (sasongspynt_koppla() m.fl., som Adminportalen använder för att
@@ -142,32 +143,35 @@ intern_sasongspynt_server <- function() {
   NA_character_
 }
 
-#' Hämta en apps säsongsinställning
+#' Hämta en apps säsongsinställningar
+#'
+#' En app kan vara kopplad till FLERA säsonger samtidigt (t.ex. jul OCH påsk,
+#' var och en med sin egen figur) - det är datumfönstren ([sasongspynt_aktiv()])
+#' som avgör vilken av dem som faktiskt visas just nu, inte den här funktionen.
 #'
 #' @param app_namn Appens eget namn, utan server-suffix (t.ex. `"brott"`).
 #' @param server `"intern"` eller `"publik"`. Standard: avgörs automatiskt
 #'   från värdnamnet (samma som [skapa_telemetry()] använder) - behöver i
 #'   praktiken bara anges uttryckligen vid test.
 #'
-#' @return En lista med `sasong`, `figur`, `ljusslinga_tema`, `standard_pa`,
-#'   eller `NULL` om appen saknar en inställning, servern inte kunde avgöras,
-#'   eller databasen inte går att nå.
+#' @return En `data.frame` med `sasong`, `figur`, `ljusslinga_tema`,
+#'   `standard_pa` - en rad per säsong appen är kopplad till. Noll rader
+#'   (INTE `NULL`) om appen inte är kopplad till någon säsong. `NULL` bara om
+#'   servern inte kunde avgöras, eller databasen inte går att nå.
 #' @export
-hamta_sasongsinstallning <- function(app_namn, server = intern_sasongspynt_server()) {
+hamta_sasongsinstallningar <- function(app_namn, server = intern_sasongspynt_server()) {
   if (is.na(server)) return(NULL)
   tryCatch({
     con <- shiny_uppkoppling_las(db_name = "sekretess", db_user = "shiny_las_sekretess")
     if (is.null(con)) return(NULL)
     on.exit(DBI::dbDisconnect(con), add = TRUE)
-    rad <- DBI::dbGetQuery(con, "
+    DBI::dbGetQuery(con, "
       SELECT sasong, figur, ljusslinga_tema, standard_pa
       FROM adminshiny.sasongspynt
       WHERE app_namn = $1 AND server = $2
     ", params = list(app_namn, server))
-    if (nrow(rad) == 0) return(NULL)
-    as.list(rad[1, ])
   }, error = function(e) {
-    warning("hamta_sasongsinstallning: kunde inte läsa inställning för '", app_namn,
+    warning("hamta_sasongsinstallningar: kunde inte läsa inställningar för '", app_namn,
             "' (", server, "): ", conditionMessage(e))
     NULL
   })
@@ -240,27 +244,55 @@ sasongspynt_aktiv <- function(sasong, datum = Sys.Date()) {
                              period$slut_manad, period$slut_dag, datum)
 }
 
+# Ren logik (ingen DB) - testbar för sig. Flera samtidigt aktiva säsonger (ska inte kunna hända -
+# Adminportalen förhindrar överlappande datumfönster, se
+# rdadminportal::sasongspynt_period_overlapp() - men om det ändå sker): vinnaren är den som
+# står FÖRST i kodordningen (sasongspynt_giltiga_sasonger()s radordning), tyst och
+# förutsägbart, så appen aldrig kraschar av en administrationsmiss.
+intern_sasong_prioritetsordning <- function(sasonger_som_ar_aktiva, kodordning) {
+  sasonger_som_ar_aktiva[order(match(sasonger_som_ar_aktiva, kodordning))]
+}
+
+# Av appens kopplade säsonger (en rad per säsong, se hamta_sasongsinstallningar()): vilken, om
+# någon, är aktiv just nu?
+intern_valj_aktiv_sasong <- function(installningar, app_namn) {
+  if (nrow(installningar) == 0) return(NULL)
+  ar_aktiv <- vapply(installningar$sasong, sasongspynt_aktiv, logical(1))
+  aktiva <- installningar[ar_aktiv, , drop = FALSE]
+  if (nrow(aktiva) == 0) return(NULL)
+  if (nrow(aktiva) == 1) return(as.list(aktiva[1, ]))
+
+  ordning <- intern_sasong_prioritetsordning(aktiva$sasong, sasongspynt_giltiga_sasonger()$sasong)
+  warning("sasongspynt: flera säsonger aktiva samtidigt för '", app_namn, "' (",
+          paste(aktiva$sasong, collapse = ", "), ") - visar '", ordning[1], "'.")
+  as.list(aktiva[aktiva$sasong == ordning[1], , drop = FALSE][1, ])
+}
+
 #' Säsongspynt för en Shiny-app, styrt från Adminportalen
 #'
 #' Ersätter ett direkt anrop till [julspecial()] (eller en framtida
-#' säsongsmotor): läser appens inställning från databasen och dispatchar till
-#' rätt motor. Lägg till i `ui.R`, inuti `fluidPage(...)`:
-#' `sasongspynt(app_namn = "befolkning")` - inga fler argument, allt styrs
-#' från Adminportalen.
+#' säsongsmotor): läser appens kopplade säsonger från databasen, väljer den
+#' vars datumfönster är aktivt just nu, och dispatchar till rätt motor. Lägg
+#' till i `ui.R`, inuti `fluidPage(...)`: `sasongspynt(app_namn = "befolkning")`
+#' - inga fler argument, allt styrs från Adminportalen.
 #'
-#' Saknas en inställning, är säsongen `"ingen"`, eller går databasen inte att
-#' nå, visas inget alls - appen fungerar som vanligt.
+#' En app kan vara kopplad till flera säsonger (t.ex. jul och påsk, var och en
+#' med sin egen figur) - det är bara den vars datumfönster faktiskt är aktivt
+#' som visas, se [sasongspynt_aktiv()].
+#'
+#' Saknas en koppling, inget av appens kopplade säsongers datumfönster är
+#' aktivt just nu, eller databasen inte går att nå, visas inget alls - appen
+#' fungerar som vanligt.
 #'
 #' @param app_namn Appens eget namn, utan server-suffix (t.ex. `"brott"`).
 #'
 #' @return UI-taggar, eller `NULL`.
 #' @export
 sasongspynt <- function(app_namn) {
-  installning <- hamta_sasongsinstallning(app_namn)
-  if (is.null(installning) || is.null(installning$sasong) ||
-      !nzchar(installning$sasong) || installning$sasong == "ingen") {
-    return(invisible(NULL))
-  }
+  installningar <- hamta_sasongsinstallningar(app_namn)
+  if (is.null(installningar)) return(invisible(NULL))
+  installning <- intern_valj_aktiv_sasong(installningar, app_namn)
+  if (is.null(installning)) return(invisible(NULL))
 
   farger <- NULL
   if (!is.null(installning$ljusslinga_tema) && !is.na(installning$ljusslinga_tema) &&
@@ -270,7 +302,7 @@ sasongspynt <- function(app_namn) {
   }
 
   if (installning$sasong == "jul") {
-    args <- list(figur = installning$figur, aktiv = sasongspynt_aktiv(installning$sasong),
+    args <- list(figur = installning$figur, aktiv = TRUE,
                  startar_pa = isTRUE(installning$standard_pa))
     if (!is.null(farger)) args$ljus_farger <- farger
     return(do.call(julspecial, args))

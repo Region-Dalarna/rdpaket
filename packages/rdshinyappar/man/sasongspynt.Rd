@@ -14,12 +14,19 @@ UI-taggar, eller \code{NULL}.
 }
 \description{
 Ersätter ett direkt anrop till \code{\link[=julspecial]{julspecial()}} (eller en framtida
-säsongsmotor): läser appens inställning från databasen och dispatchar till
-rätt motor. Lägg till i \code{ui.R}, inuti \code{fluidPage(...)}:
-\code{sasongspynt(app_namn = "befolkning")} - inga fler argument, allt styrs
-från Adminportalen.
+säsongsmotor): läser appens kopplade säsonger från databasen, väljer den
+vars datumfönster är aktivt just nu, och dispatchar till rätt motor. Lägg
+till i \code{ui.R}, inuti \code{fluidPage(...)}: \code{sasongspynt(app_namn = "befolkning")}
+\itemize{
+\item inga fler argument, allt styrs från Adminportalen.
+}
 }
 \details{
-Saknas en inställning, är säsongen \code{"ingen"}, eller går databasen inte att
-nå, visas inget alls - appen fungerar som vanligt.
+En app kan vara kopplad till flera säsonger (t.ex. jul och påsk, var och en
+med sin egen figur) - det är bara den vars datumfönster faktiskt är aktivt
+som visas, se \code{\link[=sasongspynt_aktiv]{sasongspynt_aktiv()}}.
+
+Saknas en koppling, inget av appens kopplade säsongers datumfönster är
+aktivt just nu, eller databasen inte går att nå, visas inget alls - appen
+fungerar som vanligt.
 }
