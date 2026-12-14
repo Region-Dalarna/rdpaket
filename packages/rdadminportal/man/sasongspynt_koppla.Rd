@@ -2,7 +2,7 @@
 % Please edit documentation in R/sasongspynt.R
 \name{sasongspynt_koppla}
 \alias{sasongspynt_koppla}
-\title{Sätt (eller ändra) en apps säsongspynt}
+\title{Koppla (eller ändra) en apps säsongspynt för EN säsong}
 \usage{
 sasongspynt_koppla(
   target = c("publik", "intern"),
@@ -20,9 +20,9 @@ sasongspynt_koppla(
 \item{app_namn}{Appens eget namn, utan server-suffix (t.ex. \code{"brott"}).}
 
 \item{sasong}{En giltig säsongsnyckel (se
-\code{\link[rdshinyappar:sasongspynt_giltiga_sasonger]{rdshinyappar::sasongspynt_giltiga_sasonger()}}), eller \code{"ingen"} för att
-stänga av. \code{figur}/\code{ljusslinga_tema} ignoreras (sparas som \code{NA}) när
-\code{sasong = "ingen"}.}
+\code{\link[rdshinyappar:sasongspynt_giltiga_sasonger]{rdshinyappar::sasongspynt_giltiga_sasonger()}}). Vill du koppla bort
+appen från en säsong, använd \code{\link[=sasongspynt_koppla_bort]{sasongspynt_koppla_bort()}} istället -
+det finns ingen \code{"ingen"}-sentinel längre.}
 
 \item{figur}{En giltig figurnyckel för den säsongen (se
 \code{\link[rdshinyappar:sasongspynt_figurer]{rdshinyappar::sasongspynt_figurer()}}).}
@@ -41,7 +41,10 @@ på knappen nere i hörnet).}
 Osynligt \code{TRUE}.
 }
 \description{
-Validerar \code{sasong}/\code{figur}/\code{ljusslinga_tema} mot rdshinyappars kataloger
-innan den skriver - en ogiltig kombination ger ett tydligt fel direkt i
-Adminportalen istället för att tyst strula när appen sedan startar om.
+En app kan vara kopplad till flera säsonger samtidigt - det här anropet
+sätter/ändrar bara den namngivna säsongens koppling, och rör inte appens
+övriga säsonger. Validerar \code{sasong}/\code{figur}/\code{ljusslinga_tema} mot
+rdshinyappars kataloger innan den skriver - en ogiltig kombination ger
+ett tydligt fel direkt i Adminportalen istället för att tyst strula när
+appen sedan startar om.
 }

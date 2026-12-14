@@ -14,5 +14,5 @@ En \code{data.frame} med \code{app_namn}, \code{sasong}, \code{figur},
 \code{ljusslinga_tema}, \code{standard_pa}, \code{andrad_av}, \code{andrad_tid}.
 }
 \description{
-Lista aktuella säsongspynt-inställningar för en server
+En app kan ha flera rader (en per säsong den är kopplad till).
 }
