@@ -116,11 +116,19 @@ intern_uppdatera_paket_i_app <- function(app, paket, grundsokvag, pusha, github_
   }
 
   version_efter <- intern_renv_lock_version(lock_fil, paket)
-  gert::git_add("renv.lock", repo = repo_sokvag)
-  gert::git_commit(
-    paste0("Uppdaterar ", paket, " ", version_fore, " -> ", version_efter, " (renv.lock)"),
-    repo = repo_sokvag
+  # git_add(".") - INTE bara "renv.lock": renv::update()/snapshot() kan också skriva om
+  # renv/activate.R (synkar den inbäddade bootstrap-koden mot den renv-version som faktiskt
+  # kördes) - lämnas den okommitterad blockerar den nästa steg (t.ex. shinyapp_publicera()s
+  # "ohanterade ändringar"-koll). Säkert att lägga till allt här eftersom repot bevisligen var
+  # rent innan renv::update() kördes (se st-kollen ovan) - allt som är smutsigt nu kommer
+  # därför garanterat från den operationen, inget annat.
+  gert::git_add(".", repo = repo_sokvag)
+  andra_filer <- setdiff(st_efter$file, "renv.lock")
+  meddelande <- paste0(
+    "Uppdaterar ", paket, " ", version_fore, " -> ", version_efter, " (renv.lock)",
+    if (length(andra_filer) > 0) paste0(" + ", paste(andra_filer, collapse = ", "))
   )
+  gert::git_commit(meddelande, repo = repo_sokvag)
   if (isTRUE(pusha)) intern_gh_push(repo_sokvag, branch = intern_gh_branch(repo_sokvag))
 
   status <- if (isTRUE(pusha)) "uppdaterad_och_pushad" else "uppdaterad_ej_pushad"
