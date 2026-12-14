@@ -173,6 +173,73 @@ hamta_sasongsinstallning <- function(app_namn, server = intern_sasongspynt_serve
   })
 }
 
+#' Hämta en säsongs aktiva datumfönster
+#'
+#' Datumfönstret (dag+månad, återkommande varje år - inget årtal) sätts från
+#' Adminportalen och gäller samma för alla appar - det är samma svar på "är
+#' det jul?" oavsett vilken app som frågar.
+#'
+#' @param sasong En säsongsnyckel (se [sasongspynt_giltiga_sasonger()]).
+#'
+#' @return En lista med `start_manad`, `start_dag`, `slut_manad`, `slut_dag`,
+#'   eller `NULL` om säsongen saknar ett inställt fönster, eller databasen
+#'   inte går att nå.
+#' @export
+hamta_sasongsperiod <- function(sasong) {
+  tryCatch({
+    con <- shiny_uppkoppling_las(db_name = "sekretess", db_user = "shiny_las_sekretess")
+    if (is.null(con)) return(NULL)
+    on.exit(DBI::dbDisconnect(con), add = TRUE)
+    rad <- DBI::dbGetQuery(con, "
+      SELECT start_manad, start_dag, slut_manad, slut_dag
+      FROM adminshiny.sasongspynt_perioder
+      WHERE sasong = $1
+    ", params = list(sasong))
+    if (nrow(rad) == 0) return(NULL)
+    as.list(rad[1, ])
+  }, error = function(e) {
+    warning("hamta_sasongsperiod: kunde inte läsa period för '", sasong, "': ", conditionMessage(e))
+    NULL
+  })
+}
+
+# Ren datumlogik (ingen DB) - testbar för sig. Hanterar fönster som går över
+# årsskiftet (t.ex. 1 dec - 6 jan: start > slut som "dag-på-året"-tal).
+intern_periodfonster_aktiv <- function(start_manad, start_dag, slut_manad, slut_dag, datum) {
+  md <- function(m, d) as.integer(m) * 100L + as.integer(d)
+  idag  <- md(format(datum, "%m"), format(datum, "%d"))
+  start <- md(start_manad, start_dag)
+  slut  <- md(slut_manad, slut_dag)
+
+  if (start <= slut) {
+    idag >= start && idag <= slut
+  } else {
+    idag >= start || idag <= slut
+  }
+}
+
+#' Är en säsong aktiv just nu?
+#'
+#' Generisk ersättning för säsongsspecifika `*_period()`-funktioner (som
+#' [jul_period()]): läser datumfönstret från Adminportalen (se
+#' [hamta_sasongsperiod()]) istället för att ha det hårdkodat, så ett nytt
+#' fönster - eller en helt ny säsong - kan ställas in utan kodändring eller
+#' omdeploy. Det är den här funktionen [sasongspynt()] använder internt.
+#'
+#' @param sasong En säsongsnyckel.
+#' @param datum Datum att testa. Standard: dagens datum.
+#'
+#' @return `TRUE`/`FALSE`. `FALSE` om säsongen saknar ett inställt fönster,
+#'   eller databasen inte går att nå - samma feltoleranta mönster som resten
+#'   av säsongspyntet.
+#' @export
+sasongspynt_aktiv <- function(sasong, datum = Sys.Date()) {
+  period <- hamta_sasongsperiod(sasong)
+  if (is.null(period)) return(FALSE)
+  intern_periodfonster_aktiv(period$start_manad, period$start_dag,
+                             period$slut_manad, period$slut_dag, datum)
+}
+
 #' Säsongspynt för en Shiny-app, styrt från Adminportalen
 #'
 #' Ersätter ett direkt anrop till [julspecial()] (eller en framtida
@@ -203,7 +270,7 @@ sasongspynt <- function(app_namn) {
   }
 
   if (installning$sasong == "jul") {
-    args <- list(figur = installning$figur, aktiv = jul_period(),
+    args <- list(figur = installning$figur, aktiv = sasongspynt_aktiv(installning$sasong),
                  startar_pa = isTRUE(installning$standard_pa))
     if (!is.null(farger)) args$ljus_farger <- farger
     return(do.call(julspecial, args))
