@@ -7,7 +7,7 @@ test_that("jul_period: 1 december - 6 januari", {
 })
 
 test_that("julspecial: genererar giltiga UI-taggar för alla figurer utan att kasta fel", {
-  alla <- c("cykel", "buss", "lastbil", "bil", "raket",
+  alla <- c("cykel", "buss", "lastbil", "bil", "raket", "foretag",
            "gang_knyte", "gang_sack", "gang_lykta", "gang_portfolj",
            "gang_bok", "gang_platta", "gang_pepparkakshus", "gang_ingen")
   for (f in alla) {
@@ -27,4 +27,20 @@ test_that("julspecial: ogiltig figur ger ett tydligt fel", {
 
 test_that("julspecial: aktiv = FALSE ger NULL (inget pynt)", {
   expect_null(julspecial(figur = "cykel", aktiv = FALSE))
+})
+
+test_that("katalogen i sasongspynt_figurer() och julspecial()s giltiga figurer stämmer överens", {
+  katalog <- sasongspynt_figurer("jul")$figur
+  # julspecial() avslöjar inte sin giltiga-figurer-lista direkt, men ett fel på en ogiltig
+  # figur nämner dem alla - testar istället att katalogens figurer funkar OCH att det inte
+  # finns fler figurer i julspecial() som saknas i katalogen (annars syns de aldrig i
+  # Adminportalens figurväljare).
+  fel <- tryCatch(julspecial(figur = "definitivt_ingen_giltig_figur"), error = function(e) e)
+  giltiga_i_julspecial <- trimws(strsplit(sub(".*should be one of ", "", conditionMessage(fel)), ",")[[1]])
+  giltiga_i_julspecial <- gsub('["“”]', "", giltiga_i_julspecial)
+
+  expect_setequal(katalog, giltiga_i_julspecial)
+  for (f in katalog) {
+    expect_no_error(julspecial(figur = f, aktiv = TRUE))
+  }
 })

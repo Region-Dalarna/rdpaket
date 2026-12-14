@@ -61,12 +61,13 @@ sasongspynt_giltiga_sasonger <- function() {
 #' @export
 sasongspynt_figurer <- function(sasong = NULL) {
   figurer <- data.frame(
-    figur = c("cykel", "buss", "lastbil", "bil", "raket",
+    figur = c("cykel", "buss", "lastbil", "bil", "raket", "foretag",
              "gang_knyte", "gang_sack", "gang_lykta", "gang_portfolj",
              "gang_bok", "gang_platta", "gang_pepparkakshus", "gang_ingen"),
-    namn = c("Cyklande tomte", "Tomte i kollektivtrafiken", "Lastbil", "Bil", "Raket",
+    namn = c("Cyklande tomte", "Tomte i kollektivtrafiken", "Lastbil", "Tomte lokala ekonomier",
+            "Tomte BRP+", "Tomte företag",
             "Tomte med barnvagn", "Tomte med pengasäck", "Tomtepolis med ficklampa",
-            "Tomte med portfölj", "Tomten tar studenten", "Tomte med pekplatta",
+            "Tomte med portfölj", "Tomten tar studenten", "Tomte digital",
             "Tomte med pepparkakshus", "Tomte utan rekvisita"),
     stringsAsFactors = FALSE
   )

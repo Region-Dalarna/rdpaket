@@ -44,16 +44,19 @@ jul_period <- function(datum = Sys.Date()) {
 #'
 #' @param figur Vilken karaktär som vandrar/kör förbi, eller vilken scen som
 #'   spelas upp. En av `"cykel"` (cyklande tomte, som i Cykelpotential),
-#'   `"lastbil"`, `"bil"`, `"raket"`, eller en gående tomte med en rekvisita:
-#'   `"gang_portfolj"`, `"gang_platta"` (med wifi-symbol), `"gang_ingen"`
-#'   (bara tomten, ingen rekvisita) - eller en egen liten scen med ett eget
-#'   händelseförlopp: `"buss"` (tomte i kollektivtrafiken, en renskjuts som
-#'   stannar vid en hållplats), `"gang_knyte"` (en stork släpper en nisse i
-#'   barnvagnen), `"gang_sack"` (mynt studsar ur en pengasäck),
-#'   `"gang_lykta"` (en tomtepolis svepande med en ficklampa),
+#'   `"lastbil"`, eller en gående tomte med en rekvisita: `"gang_portfolj"`,
+#'   `"gang_ingen"` (bara tomten, ingen rekvisita) - eller en egen liten scen
+#'   med ett eget händelseförlopp: `"buss"` (tomte i kollektivtrafiken, en
+#'   renskjuts som stannar vid en hållplats), `"bil"` (tomte lokala
+#'   ekonomier - säljer nallar i ett stånd), `"raket"` (tomte BRP+ - sätter
+#'   fast ett plustecken på raketen och flyger iväg), `"foretag"` (en
+#'   julpyntad företagsgata som tänds när tomten går förbi), `"gang_knyte"`
+#'   (en stork släpper en nisse i barnvagnen), `"gang_sack"` (mynt studsar ur
+#'   en pengasäck), `"gang_lykta"` (en tomtepolis svepande med en ficklampa),
 #'   `"gang_bok"` (tomten tar studenten - hoppar och kastar mössan bland
-#'   konfetti), eller `"gang_pepparkakshus"` (ett pepparkakshus tomten går in
-#'   i och tittar ut genom fönstret på).
+#'   konfetti), `"gang_pepparkakshus"` (ett pepparkakshus tomten går in i och
+#'   tittar ut genom fönstret på), eller `"gang_platta"` (tomte digital -
+#'   skriver ut ett julkort och går iväg med det).
 #' @param ljus_farger Färger (hex) i ljusslingan, som cyklas i tur och
 #'   ordning. Variera gärna per app för lite omväxling, t.ex.
 #'   `c("#c8102e", "#158daf")` för en polisapp (blinkande rött/blått).
@@ -84,7 +87,7 @@ julspecial <- function(figur = "cykel",
                        forhandsgranskning = FALSE) {
   if (!isTRUE(aktiv)) return(NULL)
 
-  giltiga_figurer <- c("cykel", "buss", "lastbil", "bil", "raket",
+  giltiga_figurer <- c("cykel", "buss", "lastbil", "bil", "raket", "foretag",
                        "gang_knyte", "gang_sack", "gang_lykta", "gang_portfolj",
                        "gang_bok", "gang_platta", "gang_pepparkakshus", "gang_ingen")
   figur <- match.arg(figur, giltiga_figurer)
@@ -329,19 +332,9 @@ julspecial <- function(figur = "cykel",
   }
 
   // ---- Rekvisita (ritas in i gångfigurens rutnät) -----------------------
-  // knyte/sack/lykta/portfolj/bok/pepparkakshus ersattes av egna scenfigurer (se
-  // avsnittet Scenfigurer längre ner) - platta och ingen rekvisita är kvar som enkel rekvisita på gångcykeln.
-  function propPlatta(g, fas, BR, HJ) {   // pekplatta med blinkande wifi-symbol
-    fyllRad(g, 8, 19, 24, 'N', BR, HJ);
-    fyllRad(g, 9, 20, 23, 'H', BR, HJ);
-    fyllRad(g, 10, 20, 23, 'H', BR, HJ);
-    var fas8 = Math.floor(fas * 8) % 4;
-    if (fas8 < 3) sattPx(g, 21, 3, 'H', BR, HJ);
-    if (fas8 < 2) { sattPx(g, 20, 4, 'H', BR, HJ); sattPx(g, 22, 4, 'H', BR, HJ); }
-    if (fas8 < 1) { sattPx(g, 19, 5, 'H', BR, HJ); sattPx(g, 23, 5, 'H', BR, HJ); }
-    dragLinje(g, 14, 10, 19, 9, 'R', 1, BR, HJ);
-  }
-  var PROPFN = { platta: propPlatta, ingen: null };
+  // knyte/sack/lykta/portfolj/bok/pepparkakshus/platta ersattes av egna scenfigurer (se
+  // avsnittet Scenfigurer längre ner) - ingen rekvisita är det enda som är kvar på gångcykeln.
+  var PROPFN = { ingen: null };
 
   // ========================================================================
   // Fordon (eget skal, huvudet bakat in direkt i varje bildruta i stället
@@ -381,46 +374,9 @@ julspecial <- function(figur = "cykel",
       stampla(g, ['..RRR..', '.RRRRR.', 'WWWWWWW'], 5, 3, BR, HJ);
     }, BR, HJ, [[9, 17, 4], [33, 17, 4]], skala);
   }
-  function byggBil() {
-    var BR = 32, HJ = 20, skala = 4;
-    return byggFordon(function (g) {
-      fyllRad(g, 7, 6, 24, 'D', BR, HJ);
-      for (var y = 8; y <= 12; y++) fyllRad(g, y, 3, 27, 'D', BR, HJ);
-      fyllRad(g, 8, 9, 20, 'H', BR, HJ);
-      sattPx(g, 25, 11, 'Y', BR, HJ); sattPx(g, 26, 11, 'Y', BR, HJ);
-      fyllRad(g, 5, 13, 18, 'R', BR, HJ);
-      sattPx(g, 14, 4, 'R', BR, HJ); sattPx(g, 17, 4, 'R', BR, HJ);
-      sattPx(g, 15, 5, 'W', BR, HJ); sattPx(g, 16, 5, 'W', BR, HJ);
-      stampla(g, ['..RRR..', '.RRRRR.', 'WWWWWWW'], 10, 4, BR, HJ);
-    }, BR, HJ, [[9, 15, 3], [23, 15, 3]], skala);
-  }
-  function byggRaket() {
-    var BR = 26, HJ = 26, skala = 4;
-    var rutor = [];
-    for (var f = 0; f < 8; f++) {
-      var g = nyttRutnat(BR, HJ);
-      fyllRad(g, 6, 11, 16, 'P', BR, HJ);
-      for (var y = 7; y <= 15; y++) fyllRad(g, y, 10, 17, 'P', BR, HJ);
-      fyllRad(g, 16, 8, 19, 'F', BR, HJ);
-      fyllRad(g, 10, 12, 15, 'H', BR, HJ); fyllRad(g, 11, 12, 15, 'H', BR, HJ);
-      stampla(g, ['..RRR..', '.RRRRR.', 'WWWWWWW'], 10, 2, BR, HJ);
-      var flamfarg = (f % 2 === 0) ? 'Y' : 'R';
-      fyllRad(g, 17, 11, 16, flamfarg, BR, HJ);
-      fyllRad(g, 18, 12, 15, flamfarg, BR, HJ);
-      if (f % 2 === 0) fyllRad(g, 19, 13, 14, 'Y', BR, HJ);
-      rutor.push(rita(g.map(function (r) { return r.join(''); }), skala, false));
-    }
-    var br = rutor[0].width, hj = rutor[0].height;
-    var blad = document.createElement('canvas'); blad.width = br * rutor.length; blad.height = hj;
-    var x = blad.getContext('2d'); rutor.forEach(function (c, i) { x.drawImage(c, i * br, 0); });
-    return { blad: blad, br: br, hj: hj, antal: rutor.length, huvud: null };
-  }
-
   function byggFigur(namn) {
     if (namn === 'cykel') return byggCykel();
     if (namn === 'lastbil') return byggLastbil();
-    if (namn === 'bil') return byggBil();
-    if (namn === 'raket') return byggRaket();
     var rekvisita = namn.replace(/^gang_/, '');
     return byggGangare(PROPFN[rekvisita] || null, 16);
   }
@@ -901,10 +857,309 @@ julspecial <- function(figur = "cykel",
     };
   }
 
+  // ---- Tomte digital (ersätter \"platta\"): sätter sig vid datorn, skriver ut ett julkort
+  // och går iväg med det. ----
+  function byggScenDigital() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var HUV = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSKHKK.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..','.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..'];
+    var SITT = spr(HUV.concat(['.RRRRRRRR.','.......RR.','.......RR.','.......BBB'])),
+        GA = spr(HUV.concat(['.RRRRRRR..','.RR...RR..','RR.....RR.','BB.....BBB'])),
+        GB = spr(HUV.concat(['.RRRRRRR..','...RRR....','...RRR....','...BBBB...']));
+    var M = 132;
+    function bild(x, t) {
+      var r = function (f, a, b, w, h) { ruta(x, f, a, b, w, h); };
+      function kort(a, b) {
+        a = Math.round(a); b = Math.round(b);
+        r('#424242',a,b,30,36); r('#ffffff',a+2,b+2,26,32); r('#ffd378',a+13,b+4,4,4);
+        r('#2e7d32',a+12,b+8,6,6); r('#2e7d32',a+9,b+14,12,6); r('#2e7d32',a+6,b+20,18,6); r('#5a3a1e',a+13,b+26,4,4);
+        r('#c8102e',a+5,b+31,20,2); r('#c8102e',a+11,b+16,3,3); r('#ffd378',a+17,b+21,3,3);
+      }
+      var sy = M - 72, sitter = t >= 40 && t < 180, skrivut = t >= 100 && t < 135;
+      r('#5a3a1e',226,M-22,26,6); r('#5a3a1e',226,M-44,6,28); r('#5a3a1e',228,M-16,4,16);
+      r('#424242',308,46,76,52); r('#16202c',312,50,68,44); r('#424242',342,98,8,10); r('#424242',330,104,32,4);
+      if (t >= 55) {
+        x.save(); x.beginPath(); x.rect(312,50,68,Math.min(44,(t-55)*2)); x.clip(); kort(331,54); x.restore();
+      } else if (t >= 45) {
+        for (var i = 0; i < 4; i++) r('#8edded', 318, 58 + i*8, 20 + (i*17 + t) % 30, 3);
+      }
+      if (skrivut) { x.save(); x.beginPath(); x.rect(390,0,60,90); x.clip(); kort(398, 90 - (t-100)*1.15); x.restore(); }
+      r('#424242',262,108,180,6); r('#8a5a2e',264,109,176,4); r('#424242',266,114,5,18); r('#424242',434,114,5,18);
+      r('#424242',392,88,44,20); r('#aab4bb',395,91,38,14); r('#424242',398,90,30,3);
+      r(skrivut && t % 6 < 3 ? '#5ee07a' : '#2e7d32', 426,97,4,4);
+      r('#424242',272,102,28,6);
+      var sx = -50 + t / 40 * 278;
+      if (t < 40) x.drawImage(t % 8 < 4 ? GB : GA, sx, sy);
+      else if (sitter) {
+        var ryck = t >= 45 && t < 100 && t % 6 < 3 ? 2 : 0;
+        x.drawImage(SITT, 228, sy); r('#f1c9a5', 272, sy + 48 + ryck, 4, 4);
+      } else {
+        sx = 228 - (t - 180) * 5;
+        x.save(); x.translate(sx + GA.width, sy); x.scale(-1, 1); x.drawImage(t % 8 < 4 ? GB : GA, 0, 0); x.restore();
+        kort(sx - 18, M - 48); r('#f1c9a5', sx + 6, M - 28, 8, 8);
+      }
+      if (t >= 135 && t < 180) {
+        var u = Math.min(1, (t - 135) / 20);
+        kort(398 - 130 * u, 50 + 12 * u - Math.sin(u * Math.PI) * 30);
+      }
+      return sx;
+    }
+    return {
+      hojd: 136, mark: M, kvar: false, nollstall: function () {},
+      rita: function (x, t) { return bild(x, t) > -60 || t < 180; },
+      stilla: function (x) { bild(x, 170); }
+    };
+  }
+
+  // ---- Tomte företag (ny figur): en julpyntad företagsgata som tänds när tomten går förbi. ----
+  function byggScenForetag() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var T = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..','.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..','.RRRRRRR..'];
+    var GA = spr(T.concat(['.RR...RR..','RR.....RR.','BB.....BBB']), 3), GB = spr(T.concat(['...RRR....','...RRR....','...BBBB...']), 3);
+    var M = 152, FARG = ['#c8102e','#ffd378','#158daf','#2e7d32'];
+    var a, tid = 0;
+    function r(f, x, y, w, h) { ruta(a, f, x, y, w, h); }
+    function hus(x, y, w, f) { r('#424242', x - 3, y - 3, w + 6, M - y + 3); r(f, x, y, w, M - y); }
+    function snotak(x, y, w) {
+      r('#424242', x - 6, y - 9, w + 12, 9); r('#ffffff', x - 4, y - 7, w + 8, 7);
+      for (var i = 4; i < w - 6; i += 17) { var l = 4 + (i * 7) % 8; r('#ffffff', x + i, y, 6, l); r('#ffffff', x + i + 1, y + l, 4, 2); }
+    }
+    function slinga(x, y, w, p) {
+      for (var i = 4, n = 0; i < w; i += 12, n++) {
+        r('#2f4f2f', x + i - 4, y, 12, 2);
+        r(p && (Math.floor(tid / 8) + n) % 3 ? FARG[n % 4] : '#8a8f94', x + i, y + 2, 4, 6);
+      }
+    }
+    function krans(x, y) { r('#2e7d32',x+2,y,8,12); r('#2e7d32',x,y+2,12,8); r('#5a3a1e',x+4,y+4,4,4); r('#c8102e',x+3,y+9,6,4); }
+    function fonster(x, y, w, h, p) { r('#ffffff',x-3,y-3,w+6,h+6); r(p ? '#ffd378' : '#4a6272',x,y,w,h); r('#ffffff',x+w/2-1,y,2,h); r('#ffffff',x-3,y+h+2,w+6,4); }
+    function dorr(x, p) { r('#424242',x-2,M-40,24,40); r(p ? '#a0693a' : '#5a3a1e',x,M-38,20,38); krans(x+4,M-32); }
+    function skylt(x, y, w, s) {
+      r('#424242',x,y,w,16); r('#fff5cc',x+2,y+2,w-4,12);
+      a.fillStyle = '#424242'; a.font = 'bold 10px monospace'; a.textAlign = 'center'; a.fillText(s, x + w / 2, y + 11);
+    }
+    function markis(x, y, w, f) {
+      for (var i = 0; i < w; i += 12) { var c = (i / 12) % 2 ? '#ffffff' : f; r(c,x+i,y,Math.min(12,w-i),10); r(c,x+i+3,y+10,6,4); }
+      r('#424242',x,y-3,w,3);
+    }
+    function bageri(x, p, namn) {
+      hus(x,78,104,'#b5713a'); r('#8a4f24',x-3,69,110,9); snotak(x-2,70,108); skylt(x+14,50,76,namn); markis(x,82,104,'#c8102e');
+      slinga(x,96,104,p); fonster(x+10,110,42,24,p); if (p) { r('#a0693a',x+16,124,12,8); r('#a0693a',x+36,122,10,10); } dorr(x+72,p);
+    }
+    function verkstad(x, p) {
+      r('#424242',x+108,26,18,56); r('#8a5a2e',x+111,29,12,52); r('#ffffff',x+106,22,22,7);
+      if (p) for (var i = 0; i < 3; i++) { var u = (tid + i * 9) % 27; r('#aab4bb', x + 113 + Math.sin(u / 6) * 5, 18 - u * 0.6, 7, 7); }
+      for (var k = 0; k < 3; k++) for (var i = 0; i < 16; i += 4) {
+        var w = 44 - i * 2.5, bx = x + k * 44;
+        r('#424242',bx-2,80-i-6,w+4,6); r('#7d8a93',bx,80-i-4,w,4);
+        r('#ffffff',bx + (i === 12 ? 0 : w - 10),80-i-4,i === 12 ? w : 10,3);
+      }
+      hus(x,80,132,'#aab4bb'); slinga(x,81,132,p); skylt(x+34,92,64,'VERKSTAD'); fonster(x+10,116,22,18,p); fonster(x+40,116,22,18,p);
+      r('#424242',x+76,M-40,46,40); r(p ? '#ffd378' : '#5e6a72',x+79,M-37,40,37);
+      if (!p) for (var i = 0; i < 5; i++) r('#424242',x+79,M-30+i*7,40,2);
+      krans(x+93,M-52);
+    }
+    function butik(x, p) {
+      hus(x,74,94,'#7fb8a4'); snotak(x,74,94); skylt(x+20,80,54,'BUTIK'); slinga(x,97,94,p); markis(x,108,94,'#158daf');
+      fonster(x+8,126,44,20,p); if (p) { r('#c8102e',x+14,136,10,10); r('#2e7d32',x+32,134,10,12); } dorr(x+64,p);
+    }
+    function kontor(x, p) {
+      hus(x,30,86,'#c9d3da'); snotak(x,30,86); skylt(x+14,38,58,'KONTOR'); slinga(x,55,86,p);
+      for (var j = 0; j < 3; j++) for (var i = 0; i < 3; i++) fonster(x+10+i*26,66+j*22,14,11,p && (i+j*2)%7 !== 5);
+      dorr(x+33,p);
+    }
+    // Husen sprids jämnt över bredden. På smala skärmar förminskas hela gatan.
+    function bild(x, W, tomtX, t) {
+      a = x; tid = t;
+      var k = Math.min(1, W / 580), bredd = W / k;
+      var B = [104, 132, 94, 86, 104], luft = (bredd - 520) / 6, plats = [], px = luft;
+      for (var i = 0; i < 5; i++) { plats.push(Math.round(px)); px += B[i] + luft; }
+      x.save(); x.translate(0, SCEN.hojd * (1 - k)); x.scale(k, k);
+      var tand = plats.map(function (p, i) { return tomtX === null || tomtX + 18 > p + B[i] / 2; });
+      bageri(plats[0], tand[0], 'BAGERI'); verkstad(plats[1], tand[1]); butik(plats[2], tand[2]);
+      kontor(plats[3], tand[3]); bageri(plats[4], tand[4], 'FILIAL');
+      if (tomtX !== null) x.drawImage(t % 8 < 4 ? GB : GA, tomtX, M + 3 - GA.height);
+      x.restore();
+      return bredd;
+    }
+    var SCEN = {
+      hojd: 157, mark: M, kvar: true, nollstall: function () {},
+      rita: function (x, t, W) { var tomtX = -40 + t * 3.2; return tomtX < bild(x, W, tomtX, t) + 20; },
+      stilla: function (x, W) { bild(x, W, null, 0); }
+    };
+    return SCEN;
+  }
+
+  // ---- Tomte lokala ekonomier (ersätter \"bil\"): säljer nallar i ett stånd - en nisse
+  // betalar, får en nalle och går ur bild. ----
+  function byggScenLokalaEkonomier() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    PAL.U = '#a0693a'; PAL.C = '#f1d9b5';             // nallens päls och nos
+    var TOM = spr(['...RRRR...','..RRRRRR..','.RRRRRRRRW','.WWWWWWWW.','.WSSSSSSW.','.WSKSSKSW.','.WWWSSWWW.','.WWWWWWWW.','..WWWWWW..','.RRWWWWRR.','RRRRRRRRRR','SNNNYYNNNS','..RRRRRR..','..RR..RR..','.BBB..BBB.']);
+    var NIS = spr(['....Y..','..GG...','.GGGG..','.LLLLL.','SSKSKSS','.PSSSP.','GGGLGGG','SKKYKKS','.GGGGG.','.BB.BB.']);
+    var NALLE = spr(['UU.....UU','UCUUUUUCU','.UUUUUUU.','.UKUUUKU.','.UUCKCUU.','..UCCCU..','..RRRRR..','UUUCCCUUU','..UCCCU..','.UUU.UUU.'], 3);
+    var MYNT = spr(['.YY.','YYYY','YYYY','.YY.'], 3);
+    var M = 132;
+    function bild(x, t) {
+      var r = function (f, a, b, w, h) { ruta(x, f, a, b, w, h); };
+      function andel(a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+      // En sak som flyger i en båge mellan två punkter
+      function flyg(img, u, x0, y0, x1, y1) {
+        if (u > 0 && u < 1) x.drawImage(img, x0 + (x1 - x0) * u - img.width / 2, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 36);
+      }
+      r('#5a3a1e',170,34,6,M-34); r('#5a3a1e',344,34,6,M-34); r('#424242',162,22,196,20);
+      for (var i = 0; i < 15; i++) { var c = i % 2 ? '#ffffff' : '#c8102e'; r(c,165+i*12.6,25,13,14); r(c,168+i*12.6,39,7,6); }
+      x.drawImage(TOM, 236, M + 4 - TOM.height);
+      r('#424242',166,M-22,188,8); r('#8a5a2e',169,M-20,182,4); r('#424242',176,M-14,8,14); r('#424242',336,M-14,8,14);
+      var y = M - 19 - NALLE.height;
+      x.drawImage(NALLE, 174, y); x.drawImage(NALLE, 208, y); if (t < 88) x.drawImage(NALLE, 308, y);
+      var nx;
+      if (t < 60) nx = 700 - andel(0, 60) * 340; else if (t < 115) nx = 360; else nx = 360 + (t - 115) * 4;
+      var hopp = (t < 60 || t >= 115) && t % 8 < 4 ? 4 : 0;
+      x.drawImage(NIS, nx, M + 4 - NIS.height - hopp);
+      flyg(MYNT, andel(68, 86), 366, 100, 272, 108); flyg(NALLE, andel(88, 108), 324, y + 18, 366, 104);
+      if (t >= 108) x.drawImage(NALLE, nx - 20, M - 46 - hopp);
+      return nx;
+    }
+    return {
+      hojd: 136, mark: M, kvar: false, nollstall: function () {},
+      rita: function (x, t, W) { return bild(x, t) < W + 40; },
+      stilla: function (x) { bild(x, 78); }
+    };
+  }
+
+  // ---- Tomte BRP+ (ersätter \"raket\"): bär ett plustecken till raketen, sätter fast det,
+  // kliver in och flyger iväg. ----
+  function byggScenBrpPlus() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var HUV = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..'];
+    var T = HUV.concat(['.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..','.RRRRRRR..']);
+    var BEN_A = ['.RR...RR..','RR.....RR.','BB.....BBB'], BEN_B = ['...RRR....','...RRR....','...BBBB...'];
+    var GA = spr(T.concat(BEN_A)), GB = spr(T.concat(BEN_B));
+    var U = T.slice(); U[11] = 'RRRRRRRR..';          // utan framsträckt hand, armen ritas runt plustecknet
+    var BA = spr(U.concat(BEN_A)), BB = spr(U.concat(BEN_B));
+    var ANS = spr(['..RRRR..','.RRRRRRW','.WWWWWW.','.SKSSKS.','.WWSSWW.','.WWWWWW.'], 3);
+    var GRA = '#eef1f4', ROD = '#c8102e', M = 140;
+    function bild(x, t) {
+      var r = function (f, a, b, w, h) { ruta(x, f, a, b, w, h); };
+      function plus(cx, cy, blink) {
+        cx = Math.round(cx); cy = Math.round(cy);
+        r('#424242',cx-16,cy-8,32,16); r('#424242',cx-8,cy-16,16,32);
+        var f = blink ? '#7ed957' : '#2e7d32'; r(f,cx-13,cy-5,26,10); r(f,cx-5,cy-13,10,26);
+      }
+      function raket(px, y, eld, fonster, harPlus) {
+        var i;
+        if (eld) { var f = t % 6 < 3 ? 34 : 52; r('#e8741e',px-f,y+17,f,24); r('#ffd378',px-f*0.6,y+23,f*0.6,12); }
+        for (i = 0; i < 24; i += 4) {
+          r('#424242',px-2+i,y-22+i,28,6); r(ROD,px+i,y-20+i,24,4);
+          r('#424242',px-2+i,y+72-i,28,6); r(ROD,px+i,y+74-i,24,4);
+        }
+        r('#424242',px,y,178,58); r(GRA,px+4,y+4,170,50);
+        for (i = 0; i < 40; i += 4) { var h = 58 - i*1.3; r('#424242',px+178+i,y+29-h/2-2,6,h+4); r(ROD,px+178+i,y+29-h/2,4,h); }
+        x.fillStyle = '#424242'; x.font = 'bold 30px monospace'; x.textAlign = 'left'; x.fillText('BRP', px+12, y+40);
+        r('#424242',px+134,y+11,38,36); r('#8edded',px+138,y+15,30,28);
+        if (fonster) { x.save(); x.beginPath(); x.rect(px+138,y+15,30,28); x.clip(); x.drawImage(ANS,px+138,y+18); x.restore(); }
+        if (harPlus) { var s = t - 75; plus(px+92, y+29, s < 12 && s % 4 < 2); }
+      }
+      var lyft = Math.min(1, Math.max(0, (t-125)/30)) * 34, fart = t > 140 ? Math.pow(t-140, 2) * 0.12 : 0;
+      var rx = 240 + fart, ry = M - 72 - lyft + (t > 110 && t < 125 ? (t % 2 ? 2 : -2) : 0);
+      r('#424242',264,M-16,10,16); r('#424242',384,M-16,10,16);
+      raket(rx, ry, t > 110, t >= 100, t >= 75);
+      if (t < 95) {
+        var sx = -50 + Math.min(t, 55)/55 * 226, gar = t < 55 || t >= 80, bar = t < 58;
+        if (t >= 80) sx = 176 + (t-80) * 6;
+        var steg = gar && t % 8 < 4;
+        x.drawImage(bar ? (steg ? BB : BA) : (steg ? GB : GA), sx, M + 4 - GA.height);
+        if (bar) {
+          plus(sx+50, M-24);
+          r('#424242',sx+18,M-19,34,13); r(ROD,sx+21,M-16,24,7); r('#f1c9a5',sx+45,M-16,5,7);
+        } else if (t < 75) { var v = (t-58)/17; plus(sx+50 + (332-sx-50)*v, M-24 - 19*v); }
+      }
+      return rx - 60;
+    }
+    return {
+      hojd: 146, mark: M, kvar: false, nollstall: function () {},
+      rita: function (x, t, W) { return bild(x, t) < W; },
+      stilla: function (x) { bild(x, 105); }
+    };
+  }
+
   var SCENFN = {
     gang_knyte: byggScenBarnvagn, gang_bok: byggScenStudenten, gang_portfolj: byggScenPortfolj,
     gang_pepparkakshus: byggScenPepparkakshus, gang_lykta: byggScenFicklampa,
-    gang_sack: byggScenPengasack, buss: byggScenKollektivtrafik
+    gang_sack: byggScenPengasack, buss: byggScenKollektivtrafik,
+    gang_platta: byggScenDigital, bil: byggScenLokalaEkonomier, raket: byggScenBrpPlus,
+    foretag: byggScenForetag
   };
 
   // Dispatchar till en scenfigur (eget förlopp) om figuren har en, annars den vanliga
