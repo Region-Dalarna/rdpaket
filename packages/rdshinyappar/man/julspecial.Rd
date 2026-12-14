@@ -11,7 +11,8 @@ julspecial(
   snoflingor = 70,
   ljusslinga = TRUE,
   gran = TRUE,
-  startar_pa = FALSE
+  startar_pa = FALSE,
+  forhandsgranskning = FALSE
 )
 }
 \arguments{
@@ -44,6 +45,12 @@ ordning. Variera gärna per app för lite omväxling, t.ex.
 \item{startar_pa}{Om julpyntet är på redan vid sidladdning för en
 besökare som inte gjort något val än. \code{FALSE} (standard) låter
 besökaren själv slå på det med knappen.}
+
+\item{forhandsgranskning}{Internt - används av
+\code{\link[=sasongspynt_generera_forhandsgranskning]{sasongspynt_generera_forhandsgranskning()}} för att rendera EN
+stillbild av figuren till en dedikerad canvas (\code{id="rd-forhandsgranskning"})
+istället för att starta hela julpyntet. Vanlig kod ska aldrig sätta
+den här till \code{TRUE}.}
 }
 \value{
 UI-taggar (CSS + JavaScript) att lägga in i \code{fluidPage(...)}.

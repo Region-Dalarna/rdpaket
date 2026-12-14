@@ -66,6 +66,12 @@ jul_period <- function(datum = Sys.Date()) {
 #'   besökare som inte gjort något val än. `FALSE` (standard) låter
 #'   besökaren själv slå på det med knappen.
 #'
+#' @param forhandsgranskning Internt - används av
+#'   [sasongspynt_generera_forhandsgranskning()] för att rendera EN
+#'   stillbild av figuren till en dedikerad canvas (`id="rd-forhandsgranskning"`)
+#'   istället för att starta hela julpyntet. Vanlig kod ska aldrig sätta
+#'   den här till `TRUE`.
+#'
 #' @return UI-taggar (CSS + JavaScript) att lägga in i `fluidPage(...)`.
 #' @export
 julspecial <- function(figur = "cykel",
@@ -74,7 +80,8 @@ julspecial <- function(figur = "cykel",
                        snoflingor = 70,
                        ljusslinga = TRUE,
                        gran = TRUE,
-                       startar_pa = FALSE) {
+                       startar_pa = FALSE,
+                       forhandsgranskning = FALSE) {
   if (!isTRUE(aktiv)) return(NULL)
 
   giltiga_figurer <- c("cykel", "buss", "lastbil", "bil", "raket",
@@ -83,9 +90,10 @@ julspecial <- function(figur = "cykel",
   figur <- match.arg(figur, giltiga_figurer)
 
   inst <- sprintf(
-    "{figur: %s, snoflingor: %d, ljusslinga: %s, gran: %s, startarPa: %s, ljusFarger: %s}",
+    "{figur: %s, snoflingor: %d, ljusslinga: %s, gran: %s, startarPa: %s, ljusFarger: %s, forhandsgranskning: %s}",
     jsonlite::toJSON(figur, auto_unbox = TRUE), as.integer(snoflingor), tolower(isTRUE(ljusslinga)),
-    tolower(isTRUE(gran)), tolower(isTRUE(startar_pa)), jsonlite::toJSON(ljus_farger)
+    tolower(isTRUE(gran)), tolower(isTRUE(startar_pa)), jsonlite::toJSON(ljus_farger),
+    tolower(isTRUE(forhandsgranskning))
   )
 
   css <- "
@@ -1067,7 +1075,33 @@ julspecial <- function(figur = "cykel",
     }, 15000);
   }
 
+  // Renderar EN stillbild av figuren till en dedikerad, exakt anpassad canvas
+  // (id=rd-forhandsgranskning) istället för att starta julpyntet - bara till för
+  // sasongspynt_generera_forhandsgranskning(), aldrig den riktiga sidan.
+  function visaForhandsgranskning() {
+    var byggScen = SCENFN[INST.figur];
+    var c = document.createElement('canvas');
+    c.id = 'rd-forhandsgranskning';
+    if (byggScen) {
+      // Scenfigur: ingen fast sprite-storlek - en bred canvas (beskärs till innehållet
+      // i efterhand på R-sidan) och scenens egen stillbild (samma som visas vid
+      // minska rörelse).
+      var scen = byggScen();
+      c.width = 480; c.height = scen.hojd;
+      document.body.appendChild(c);
+      if (scen.stilla) scen.stilla(c.getContext('2d'), c.width);
+    } else {
+      // Vanlig figur: canvasen är exakt en sprite-ruta stor, så ingen beskärning behövs -
+      // bara den första bildrutan (stillastående, huvudet rakt fram).
+      var data = byggFigur(INST.figur);
+      c.width = data.br; c.height = data.hj;
+      document.body.appendChild(c);
+      c.getContext('2d').drawImage(data.blad, 0, 0, data.br, data.hj, 0, 0, data.br, data.hj);
+    }
+  }
+
   function start() {
+    if (INST.forhandsgranskning) { visaForhandsgranskning(); return; }
     var sparat = lasa();
     document.body.classList.toggle('jul-pa', sparat === null ? !!INST.startarPa : sparat === '0');
     function sakert(namn, f) { try { f(); } catch (e) { if (window.console) console.warn('julspecial: ' + namn + ' misslyckades', e); } }

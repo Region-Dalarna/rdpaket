@@ -130,6 +130,79 @@ sasongspynt_forhandsgranskning <- function(figur) {
   sokvag
 }
 
+#' Generera en förhandsgranskningsbild för en figur
+#'
+#' Utvecklarverktyg - körs ALDRIG i en Shiny-app, bara av dig när en figur
+#' läggs till eller ritas om. Kör [julspecial()]s egen ritkod i en headless
+#' Chrome (via `chromote`) och sparar en stillbild av figuren som en
+#' genomskinlig PNG, till samma mapp [sasongspynt_forhandsgranskning()]
+#' läser ifrån - så bilden garanterat visar exakt vad motorn faktiskt ritar,
+#' inte en handgjord approximation.
+#'
+#' Kräver en lokalt installerad Chrome eller Chromium, samt paketen
+#' `chromote` och `magick`.
+#'
+#' @param figur En giltig figurnyckel (se [sasongspynt_figurer()]).
+#' @param mapp Mapp att spara PNG:n i. Standard: paketets egna
+#'   `inst/sasongspynt-forhandsgranskning/` - källträdet om paketet är laddat
+#'   med `pkgload::load_all()`/`devtools::load_all()`, annars den redan
+#'   installerade kopian (skriv då till källträdet istället och installera
+#'   om paketet för att få med den nya bilden).
+#'
+#' @return Osynligt sökvägen till den sparade PNG:n.
+#' @export
+sasongspynt_generera_forhandsgranskning <- function(figur,
+                                                     mapp = system.file("sasongspynt-forhandsgranskning",
+                                                                        package = "rdshinyappar")) {
+  if (!requireNamespace("chromote", quietly = TRUE) || !requireNamespace("magick", quietly = TRUE)) {
+    cli::cli_abort(c(
+      "Paketen {.pkg chromote} och {.pkg magick} krävs.",
+      "i" = "Kräver dessutom en lokalt installerad Chrome eller Chromium."
+    ))
+  }
+  stopifnot(is.character(figur), length(figur) == 1, nzchar(figur))
+  if (!nzchar(mapp) || !dir.exists(mapp)) {
+    cli::cli_abort("Hittar inte mappen {.path {mapp}}.")
+  }
+
+  html <- as.character(julspecial(figur = figur, aktiv = TRUE, forhandsgranskning = TRUE))
+  sida <- paste0("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>", html, "</body></html>")
+  fil_html <- tempfile(fileext = ".html")
+  writeLines(sida, fil_html)
+  on.exit(unlink(fil_html), add = TRUE)
+
+  b <- chromote::ChromoteSession$new()
+  on.exit(b$close(), add = TRUE)
+  # Genomskinlig bakgrund i skärmdumpen - annars komponeras sidan mot vitt.
+  b$Emulation$setDefaultBackgroundColorOverride(color = list(r = 0, g = 0, b = 0, a = 0))
+  b$Page$navigate(paste0("file://", fil_html), wait_ = TRUE)
+
+  finns <- FALSE
+  for (i in 1:20) {
+    finns <- tryCatch(
+      isTRUE(b$Runtime$evaluate("!!document.getElementById('rd-forhandsgranskning')")$result$value),
+      error = function(e) FALSE
+    )
+    if (finns) break
+    Sys.sleep(0.1)
+  }
+  if (!isTRUE(finns)) {
+    cli::cli_abort("Canvasen renderades aldrig för {.val {figur}} - kontrollera att figuren finns.")
+  }
+
+  fil_png <- file.path(mapp, paste0(figur, ".png"))
+  b$screenshot(filename = fil_png, selector = "#rd-forhandsgranskning", show = FALSE)
+
+  # Scenfigurer ritas på en bred canvas (innehållets position varierar per scen) - beskär
+  # bort den genomskinliga marginalen. Vanliga figurer är redan exakt en sprite-ruta stora,
+  # så beskärningen gör då ingenting.
+  bild <- magick::image_trim(magick::image_read(fil_png))
+  magick::image_write(bild, fil_png)
+
+  cli::cli_alert_success("Förhandsgranskning för {.val {figur}} sparad: {.path {fil_png}}")
+  invisible(fil_png)
+}
+
 #' Vilken server kör vi på? ("intern"/"publik"), utifrån värdnamnet - samma
 #' knep som [skapa_telemetry()] redan använder. `NA` och en varning om
 #' värdnamnet inte känns igen.

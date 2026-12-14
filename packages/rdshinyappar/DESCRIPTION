@@ -1,6 +1,6 @@
 Package: rdshinyappar
 Title: Runtime-hjälpare för Region Dalarnas Shiny-appar
-Version: 0.0.0.9017
+Version: 0.0.0.9018
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -25,7 +25,9 @@ Imports:
     RPostgres,
     stats
 Suggests:
+    chromote,
     leaflet,
+    magick,
     sf,
     shiny.telemetry,
     testthat (>= 3.0.0),
