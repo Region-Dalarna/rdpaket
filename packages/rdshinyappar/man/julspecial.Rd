@@ -15,14 +15,18 @@ julspecial(
 )
 }
 \arguments{
-\item{figur}{Vilken karaktär som vandrar/kör förbi. En av \code{"cykel"}
-(cyklande tomte, som i Cykelpotential), \code{"buss"}, \code{"lastbil"}, \code{"bil"},
-\code{"raket"}, eller en gående tomte med en rekvisita:
-\code{"gang_knyte"} (en bebis inslagen i en filt), \code{"gang_sack"} (gåvosäck),
-\code{"gang_lykta"} (blinkande lykta - bra till poliskopplade appar),
-\code{"gang_portfolj"}, \code{"gang_bok"}, \code{"gang_platta"} (med wifi-symbol),
-\code{"gang_pepparkakshus"} eller \code{"gang_ingen"} (bara tomten, ingen
-rekvisita).}
+\item{figur}{Vilken karaktär som vandrar/kör förbi, eller vilken scen som
+spelas upp. En av \code{"cykel"} (cyklande tomte, som i Cykelpotential),
+\code{"lastbil"}, \code{"bil"}, \code{"raket"}, eller en gående tomte med en rekvisita:
+\code{"gang_portfolj"}, \code{"gang_platta"} (med wifi-symbol), \code{"gang_ingen"}
+(bara tomten, ingen rekvisita) - eller en egen liten scen med ett eget
+händelseförlopp: \code{"buss"} (tomte i kollektivtrafiken, en renskjuts som
+stannar vid en hållplats), \code{"gang_knyte"} (en stork släpper en nisse i
+barnvagnen), \code{"gang_sack"} (mynt studsar ur en pengasäck),
+\code{"gang_lykta"} (en tomtepolis svepande med en ficklampa),
+\code{"gang_bok"} (tomten tar studenten - hoppar och kastar mössan bland
+konfetti), eller \code{"gang_pepparkakshus"} (ett pepparkakshus tomten går in
+i och tittar ut genom fönstret på).}
 
 \item{ljus_farger}{Färger (hex) i ljusslingan, som cyklas i tur och
 ordning. Variera gärna per app för lite omväxling, t.ex.

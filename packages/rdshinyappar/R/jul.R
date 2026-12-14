@@ -42,14 +42,18 @@ jul_period <- function(datum = Sys.Date()) {
 #' `aktiv`, eller låt besökaren själv styra med knappen "Julspecial" i
 #' sidans hörn (valet sparas i webbläsaren).
 #'
-#' @param figur Vilken karaktär som vandrar/kör förbi. En av `"cykel"`
-#'   (cyklande tomte, som i Cykelpotential), `"buss"`, `"lastbil"`, `"bil"`,
-#'   `"raket"`, eller en gående tomte med en rekvisita:
-#'   `"gang_knyte"` (en bebis inslagen i en filt), `"gang_sack"` (gåvosäck),
-#'   `"gang_lykta"` (blinkande lykta - bra till poliskopplade appar),
-#'   `"gang_portfolj"`, `"gang_bok"`, `"gang_platta"` (med wifi-symbol),
-#'   `"gang_pepparkakshus"` eller `"gang_ingen"` (bara tomten, ingen
-#'   rekvisita).
+#' @param figur Vilken karaktär som vandrar/kör förbi, eller vilken scen som
+#'   spelas upp. En av `"cykel"` (cyklande tomte, som i Cykelpotential),
+#'   `"lastbil"`, `"bil"`, `"raket"`, eller en gående tomte med en rekvisita:
+#'   `"gang_portfolj"`, `"gang_platta"` (med wifi-symbol), `"gang_ingen"`
+#'   (bara tomten, ingen rekvisita) - eller en egen liten scen med ett eget
+#'   händelseförlopp: `"buss"` (tomte i kollektivtrafiken, en renskjuts som
+#'   stannar vid en hållplats), `"gang_knyte"` (en stork släpper en nisse i
+#'   barnvagnen), `"gang_sack"` (mynt studsar ur en pengasäck),
+#'   `"gang_lykta"` (en tomtepolis svepande med en ficklampa),
+#'   `"gang_bok"` (tomten tar studenten - hoppar och kastar mössan bland
+#'   konfetti), eller `"gang_pepparkakshus"` (ett pepparkakshus tomten går in
+#'   i och tittar ut genom fönstret på).
 #' @param ljus_farger Färger (hex) i ljusslingan, som cyklas i tur och
 #'   ordning. Variera gärna per app för lite omväxling, t.ex.
 #'   `c("#c8102e", "#158daf")` för en polisapp (blinkande rött/blått).
@@ -317,38 +321,8 @@ julspecial <- function(figur = "cykel",
   }
 
   // ---- Rekvisita (ritas in i gångfigurens rutnät) -----------------------
-  function propKnyte(g, fas, BR, HJ) {   // en bebis inslagen i en filt, buren i famnen
-    stampla(g, [
-      '....WW....', '...WWWW...', '..PPPPPP..', '.PPPPPPPP.', '.PPSSSSPP.',
-      '.PPSKSKPP.', '..PPPPPP..', '...PPPP...', '....PP....'
-    ], 20, 2, BR, HJ);
-    dragLinje(g, 14, 10, 20, 10, 'R', 2, BR, HJ);
-  }
-  function propSack(g, fas, BR, HJ) {   // gåvosäck på ryggen med ett guldglimt
-    stampla(g, ['.MMMMM..','MMMMMMM.','MMMMMMMM','MMMMMMMM','.MMMMMMM','..MMMMM.'], 3, 4, BR, HJ);
-    sattPx(g, 6, 6, 'J', BR, HJ); sattPx(g, 7, 7, 'J', BR, HJ);
-    dragLinje(g, 8, 9, 12, 8, 'N', 0, BR, HJ);
-  }
-  function propLykta(g, fas, BR, HJ) {   // lykta som blinkar blått/rött
-    var blink = (Math.floor(fas * 8) % 2 === 0) ? 'R' : 'D';
-    fyllRad(g, 9, 20, 21, 'N', BR, HJ);
-    sattPx(g, 20, 8, blink, BR, HJ); sattPx(g, 21, 8, blink, BR, HJ);
-    dragLinje(g, 14, 10, 20, 10, 'R', 2, BR, HJ);
-  }
-  function propPortfolj(g, fas, BR, HJ) {   // portfölj i handen
-    fyllRad(g, 10, 19, 24, 'N', BR, HJ);
-    fyllRad(g, 11, 19, 24, 'N', BR, HJ);
-    fyllRad(g, 12, 19, 24, 'N', BR, HJ);
-    sattPx(g, 21, 9, 'J', BR, HJ); sattPx(g, 22, 9, 'J', BR, HJ);
-    dragLinje(g, 14, 10, 20, 11, 'R', 1, BR, HJ);
-  }
-  function propBok(g, fas, BR, HJ) {   // bok + hoprullat betygsdokument
-    fyllRad(g, 9, 19, 24, 'D', BR, HJ);
-    fyllRad(g, 10, 19, 24, 'W', BR, HJ);
-    sattPx(g, 21, 10, 'K', BR, HJ); sattPx(g, 22, 10, 'K', BR, HJ);
-    fyllRad(g, 8, 25, 26, 'A', BR, HJ);
-    dragLinje(g, 14, 10, 19, 10, 'R', 1, BR, HJ);
-  }
+  // knyte/sack/lykta/portfolj/bok/pepparkakshus ersattes av egna scenfigurer (se
+  // avsnittet Scenfigurer längre ner) - platta och ingen rekvisita är kvar som enkel rekvisita på gångcykeln.
   function propPlatta(g, fas, BR, HJ) {   // pekplatta med blinkande wifi-symbol
     fyllRad(g, 8, 19, 24, 'N', BR, HJ);
     fyllRad(g, 9, 20, 23, 'H', BR, HJ);
@@ -359,15 +333,7 @@ julspecial <- function(figur = "cykel",
     if (fas8 < 1) { sattPx(g, 19, 5, 'H', BR, HJ); sattPx(g, 23, 5, 'H', BR, HJ); }
     dragLinje(g, 14, 10, 19, 9, 'R', 1, BR, HJ);
   }
-  function propPepparkakshus(g, fas, BR, HJ) {   // pepparkakshus i famnen
-    fyllRad(g, 7, 20, 23, 'R', BR, HJ);
-    sattPx(g, 19, 7, 'R', BR, HJ); sattPx(g, 24, 7, 'R', BR, HJ);
-    fyllRad(g, 8, 19, 24, 'M', BR, HJ); fyllRad(g, 9, 19, 24, 'M', BR, HJ); fyllRad(g, 10, 19, 24, 'M', BR, HJ);
-    sattPx(g, 20, 9, 'W', BR, HJ); sattPx(g, 22, 8, 'W', BR, HJ); sattPx(g, 23, 9, 'W', BR, HJ);
-    dragLinje(g, 14, 10, 19, 10, 'R', 1, BR, HJ);
-  }
-  var PROPFN = { knyte: propKnyte, sack: propSack, lykta: propLykta, portfolj: propPortfolj,
-                bok: propBok, platta: propPlatta, pepparkakshus: propPepparkakshus, ingen: null };
+  var PROPFN = { platta: propPlatta, ingen: null };
 
   // ========================================================================
   // Fordon (eget skal, huvudet bakat in direkt i varje bildruta i stället
@@ -393,17 +359,6 @@ julspecial <- function(figur = "cykel",
     var blad = document.createElement('canvas'); blad.width = br * rutor.length; blad.height = hj;
     var x = blad.getContext('2d'); rutor.forEach(function (c, i) { x.drawImage(c, i * br, 0); });
     return { blad: blad, br: br, hj: hj, antal: rutor.length, huvud: null };
-  }
-  function byggBuss() {
-    var BR = 40, HJ = 24, skala = 4;
-    return byggFordon(function (g) {
-      fyllRad(g, 6, 3, 36, 'O', BR, HJ);
-      for (var y = 7; y <= 14; y++) fyllRad(g, y, 3, 36, 'Y', BR, HJ);
-      fyllRad(g, 15, 3, 36, 'N', BR, HJ);
-      [8, 16, 24, 32].forEach(function (x) { for (var yy = 8; yy <= 12; yy++) fyllRad(g, yy, x, x + 4, 'H', BR, HJ); });
-      sattPx(g, 35, 13, 'Y', BR, HJ); sattPx(g, 36, 13, 'Y', BR, HJ);
-      stampla(g, ['..RRR..', '.RRRRR.', 'WWWWWWW'], 27, 2, BR, HJ);
-    }, BR, HJ, [[10, 17, 4], [29, 17, 4]], skala);
   }
   function byggLastbil() {
     var BR = 40, HJ = 24, skala = 4;
@@ -455,12 +410,500 @@ julspecial <- function(figur = "cykel",
 
   function byggFigur(namn) {
     if (namn === 'cykel') return byggCykel();
-    if (namn === 'buss') return byggBuss();
     if (namn === 'lastbil') return byggLastbil();
     if (namn === 'bil') return byggBil();
     if (namn === 'raket') return byggRaket();
     var rekvisita = namn.replace(/^gang_/, '');
     return byggGangare(PROPFN[rekvisita] || null, 16);
+  }
+
+  // ========================================================================
+  // Scenfigurer: egna, skriptade händelseförlopp (en stork, mösskast, en dörr
+  // som öppnas osv.) i stället för en upprepande gångcykel med rekvisita.
+  // Varje scen bygger sina egna sprites (egen lokal palett, ingen krock med
+  // PAL/rita() ovan eller andra scener - allt är funktionsscopeat) och
+  // levererar bara EN sak: hur en bildruta ritas (rita(x,t,W), sant så länge
+  // förloppet pågår, falskt när det är slut). Resten - visa/dölja, paus
+  // mellan varven, minska rörelse, storleksändring - sköts gemensamt av
+  // korScen() nedan, oavsett vilken scen det gäller.
+  // ========================================================================
+
+  // Generell spelare för scenfigurer. scen: { hojd, mark, kvar (behåll sista
+  // bilden under pausen - annars tomt), nollstall(), rita(x,t,W), stilla(x,W) }.
+  function korScen(scen) {
+    var c = document.createElement('canvas');
+    c.className = 'jul-tomte'; c.setAttribute('aria-hidden', 'true');
+    c.height = scen.hojd;
+    c.style.cssText = 'width:100%; image-rendering:pixelated;';
+    document.body.appendChild(c);
+    var x = c.getContext('2d'), t = 0, vantar = 10, timer = null;
+
+    function bredd() { return document.documentElement.clientWidth || 640; }
+    c.width = bredd();
+
+    function bakgrund() {
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = '#aab4bb'; x.fillRect(0, scen.mark, c.width, 2);
+    }
+    function visaStilla() {
+      bakgrund();
+      if (scen.stilla) scen.stilla(x, c.width);
+    }
+
+    window.addEventListener('resize', function () {
+      if (bredd() === c.width) return;
+      c.width = bredd();
+      if (!timer) visaStilla();
+    });
+
+    if (minskaRorelse) { visaStilla(); return; }   // stillbild, ingen animering
+
+    function steg() {
+      if (document.hidden) return;
+      if (vantar > 0) { vantar--; return; }
+      if (t === 0 && scen.nollstall) scen.nollstall();
+      bakgrund();
+      if (scen.rita(x, t, c.width)) { t++; }
+      else { t = 0; vantar = 40; if (!scen.kvar) x.clearRect(0, 0, c.width, c.height); }
+    }
+    function starta() {
+      if (timer) return;
+      t = 0; vantar = 10;
+      timer = setInterval(steg, 50);
+    }
+    function stoppa() {
+      if (timer) { clearInterval(timer); timer = null; }
+      x.clearRect(0, 0, c.width, c.height);
+    }
+
+    var paAnda = document.body.classList.contains('jul-pa');
+    if (paAnda) starta();
+    new MutationObserver(function () {
+      var nu = document.body.classList.contains('jul-pa');
+      if (nu === paAnda) return;
+      paAnda = nu;
+      if (nu) starta(); else stoppa();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // ---- Tomte med barnvagn (ersätter \"knyte\"): en stork flyger in och släpper en nisse i vagnen. ----
+  function byggScenBarnvagn() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var HUV = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..'];
+    var KR = ['.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..','.RRRRRRR..'];
+    var GA = spr(HUV.concat(KR, ['.RR...RR..','RR.....RR.','BB.....BBB'])),
+        GB = spr(HUV.concat(KR, ['...RRR....','...RRR....','...BBBB...']));
+    var NISSE = spr(['....Y..','..GG...','.GGGG..','.LLLLL.','SSKSKSS','.PSSSP.','GGGLGGG','SKKYKKS','.GGGGG.','.BB.BB.']);
+
+    function stork(v) {
+      var W = 46, H = 28, g = [];
+      for (var y = 0; y < H; y++) g.push(new Array(W).fill('.'));
+      function px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; }
+      function ln(a, b, c, d, f) { var n = Math.max(Math.abs(c - a), Math.abs(d - b), 1);
+        for (var i = 0; i <= n; i++) px(a + (c - a) * i / n, b + (d - b) * i / n, f); }
+      ln(11,15,1,17,'E'); ln(12,17,3,19,'E');
+      for (var y = 10; y <= 18; y++) for (var x = 9; x <= 27; x++)
+        if (Math.pow((x - 18) / 8.5, 2) + Math.pow((y - 14) / 3.6, 2) <= 1) px(x, y, 'W');
+      ln(10,13,7,12,'K'); ln(10,14,7,13,'K'); ln(24,13,31,9,'W'); ln(24,14,31,10,'W'); ln(25,13,31,10,'W');
+      for (var y2 = 7; y2 <= 11; y2++) for (var x2 = 30; x2 <= 34; x2++) if ((x2-32)*(x2-32) + (y2-9)*(y2-9) <= 5) px(x2, y2, 'W');
+      px(33,8,'K'); ln(35,9,42,11,'E'); ln(35,10,39,11,'E');
+      var t = [[10,1],[5,9],[10,25],[5,9]][v];
+      for (var i2 = 0; i2 < 9; i2++) for (var k = 0; k <= 30; k++) {
+        var u = k / 30, bx = 14 + i2, ex = t[0] + i2 * 0.6, ey = t[1] + i2 / 8;
+        px(bx + (ex - bx) * u, 14 + (ey - 14) * u, u > 0.6 ? 'K' : (i2 > 5 ? 'A' : 'W'));
+      }
+      return spr(g.map(function (r) { return r.join(''); }));
+    }
+    var ST = [0, 1, 2, 3].map(stork);
+    var VY = 138, LIGG = 126;
+    var sx, pxx, by, fas, vant;
+    function nollstall() { sx = -140; pxx = -500; by = 56; fas = 0; vant = 0; }
+    function vagn(x, v) {
+      function r(f, i, j, w, h) { ruta(x, f, v + i * 4, VY + j * 4, w * 4, h * 4); }
+      r('#424242',-1,3,16,7); r('#158daf',0,4,14,5); r('#424242',10,-3,6,7); r('#158daf',11,-2,4,6); r('#8edded',0,4,14,1);
+      r('#424242',1,10,3,3); r('#424242',10,10,3,3); r('#aab4bb',2,11,1,1); r('#aab4bb',11,11,1,1);
+    }
+    function figurer(x, g) {
+      x.drawImage(g, sx, 190 - g.height);
+      if (fas === 2) x.drawImage(NISSE, sx + 62, LIGG);
+      if (fas === 1) {
+        [[8,0],[20,4],[28,8]].forEach(function (r, i) { ruta(x, '#c8102e', 320 - r[0], by - 28 + i * 4, r[0] * 2, 4); });
+        x.strokeStyle = '#424242'; x.lineWidth = 1; x.beginPath(); x.moveTo(294, by - 16); x.lineTo(320, by + 2);
+        x.lineTo(346, by - 16); x.stroke(); x.drawImage(NISSE, 302, by);
+      }
+      vagn(x, sx + 58);
+      ruta(x, '#424242', sx + 40, 162, 12, 4); ruta(x, '#424242', sx + 48, 158, 8, 4); ruta(x, '#424242', sx + 52, 154, 8, 4);
+    }
+    return {
+      hojd: 194, mark: 190, kvar: false, nollstall: nollstall,
+      rita: function (x, t, W) {
+        var gar = false;
+        if (fas === 0 && sx < 240) { sx += 3; gar = true; }
+        pxx += 5;
+        if (fas === 0 && sx >= 240 && pxx + 154 >= 302) fas = 1;
+        if (fas === 1) { by += 2; if (by >= LIGG) { by = LIGG; fas = 2; } }
+        if (fas === 2) { vant++; if (vant > 30) { sx += 3; gar = true; } }
+        figurer(x, gar && t % 12 < 6 ? GA : GB);
+        if (pxx < W) {
+          x.drawImage(ST[Math.floor(t / 3) % 4], pxx, 0);
+          if (fas === 0) { ruta(x, '#424242', pxx + 170, 48, 2, 12); x.drawImage(NISSE, pxx + 154, 56); }
+        }
+        return sx < W;
+      },
+      stilla: function (x) { nollstall(); sx = 240; fas = 2; figurer(x, GB); }
+    };
+  }
+
+  // ---- Tomten tar studenten (ersätter \"bok\"): hoppar och kastar mössan bland konfetti. ----
+  function byggScenStudenten() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var TOPP = ['..WWWWWW..','.WWSSSSWW.','.WSSSSSSW.','.WSKSSKSW.','.WWWSSWWW.','.WWWWWWWW.','..WWWWWW..','.RRWWWWRR.','RRRRRRRRRR','SNNNYYNNNS','..RRRRRR..'];
+    var GA = spr(TOPP.concat(['..RR..RR..','.BBB..BBB.'])), GB = spr(TOPP.concat(['...RRRR...','..BBBBBB..']));
+    var MOSSA = spr(['...WWWWWW...','.WWWWWWWWWW.','.KKKKYDKKKK.','..KKKKKKKK..']);   // studentmössa
+    var konf = [], FARG = ['#c8102e','#ffd378','#158daf','#2e7d32','#f8aab6'];
+    function figur(x, sx, g, t) {
+      var hopp = t >= 85 && t < 105 ? Math.sin((t - 85) / 20 * Math.PI) * 24 : 0;
+      var sy = 196 - g.height - hopp, m = MOSSA, mx = sx + (g.width - m.width) / 2, my = sy - 12;
+      x.drawImage(g, sx, sy);
+      if (t >= 90 && t < 145) {
+        var u = (t - 90) / 55; my = 192 - g.height - 8 - Math.sin(u * Math.PI) * 110;
+        x.save(); x.translate(mx + m.width / 2, my + m.height / 2); x.rotate(u * Math.PI * 4);
+        x.drawImage(m, -m.width / 2, -m.height / 2); x.restore();
+      } else x.drawImage(m, mx, my);
+    }
+    return {
+      hojd: 196, mark: 192, kvar: false,
+      nollstall: function () { konf = []; },
+      rita: function (x, t, W) {
+        var sx = t < 75 ? -60 + t * 4.8 : 300, gar = t < 75;
+        if (t > 170) { sx = 300 + (t - 170) * 5; gar = true; }
+        figur(x, sx, gar && t % 8 < 4 ? GB : GA, t);
+        if (t === 92) for (var i = 0; i < 60; i++)
+          konf.push({ x: 324, y: 120, vx: (Math.random() - 0.5) * 9, vy: -3 - Math.random() * 6, f: FARG[i % 5] });
+        konf.forEach(function (k) {
+          k.x += k.vx; k.y += k.vy; k.vy += 0.3; k.vx *= 0.97; if (k.vy > 2) k.vy = 2;
+          if (k.y < 188) ruta(x, k.f, k.x, k.y, 4, 4);
+        });
+        return sx < W;
+      },
+      stilla: function (x) { figur(x, 300, GA, 0); }
+    };
+  }
+
+  // ---- Tomte med portfölj (ny teckning, samma figur-nyckel): går förbi, stannar till, fortsätter. ----
+  function byggScenPortfolj() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+
+    var TOPP = ['..RRRR','.RRRRRR','WRRRRRRR','.WWWWWWWW','.WWSSSSS','.WWSSSKSS','.WWWWWWWW','..WWWWWWW','...WWWWW','.CCJJCWW','CCCJJCWRC','CCCSSCCRC','CCCCCCCCC','.CCCCCCC'];
+    var GA = spr(TOPP.concat(['.JJ...JJ','JJ.....JJ','KK.....KKK'])), GB = spr(TOPP.concat(['...JJJ','...JJJ','...KKKK']));
+    var PORT = spr(['..NNN..','QQQQQQQ','QQQYQQQ','QQQQQQQ']);
+    function figur(x, sx, g) { x.drawImage(g, sx, 20); x.drawImage(PORT, sx + 2, 68); }
+    return {
+      hojd: 96, mark: 92, kvar: false, nollstall: function () {},
+      rita: function (x, t, W) {
+        var sx, gar = true;
+        if (t < 90) sx = -70 + t * 3.6; else if (t < 130) { sx = 254; gar = false; } else sx = 254 + (t - 130) * 3.6;
+        figur(x, sx, gar && t % 8 < 4 ? GB : GA);
+        return sx < W;
+      },
+      stilla: function (x) { figur(x, 24, GA); }
+    };
+  }
+
+  // ---- Tomte med pepparkakshus (ny teckning, samma figur-nyckel): huset står kvar, tomten går in,
+  // tittar ut genom fönstret och går ut igen. ----
+  function byggScenPepparkakshus() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var HUV = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..'];
+    var T = HUV.concat(['.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..','.RRRRRRR..']);
+    var GA = spr(T.concat(['.RR...RR..','RR.....RR.','BB.....BBB']), 3), GB = spr(T.concat(['...RRR....','...RRR....','...BBBB...']), 3);
+    var NED = ['.RRWWWWRR.','RRRRRRRRRR','SNNNYYNNNS','..RRRRRR..','..RR..RR..','.BBB..BBB.'];
+    var FRAM = spr(['...RRRR...','..RRRRRR..','.RRRRRRRRW','.WWWWWWWW.','.WSSSSSSW.','.WSKSSKSW.','.WWWSSWWW.','.WWWWWWWW.','..WWWWWW..'].concat(NED), 3);
+    var BAK = spr(['...RRRR...','..RRRRRR..','.RRRRRRRRW','.WWWWWWWW.','.WWWWWWWW.','.WWWWWWWW.','..WWWWWW..'].concat(NED), 3);
+    var DX = 326, M = 142;                           // dörrens läge (i husets egna koordinater) och marken
+    // u är scenens tidslinje: 0-58 går fram, 58-86 går in, 86-140 inne, 140-170 ut, därefter går han vidare
+    function hus(x, u, t) {
+      var r = function (f, a, b, w, h) { ruta(x, f, a, b, w, h); };
+      var oppen = (u >= 58 && u < 86) || (u >= 140 && u < 168), inne = u >= 86 && u < 140;
+      r('#424242',346,28,18,32); r('#8a4f24',349,31,12,29);
+      if (u >= 86 && u < 200) for (var i = 0; i < 3; i++) { var p = (t + i * 11) % 33; r('#aab4bb', 352 + Math.sin(p / 7) * 5, 24 - p * 0.7, 6, 6); }
+      r('#424242',256,70,128,72); r('#b5713a',260,70,120,72);
+      for (var i2 = 0; i2 < 40; i2 += 4) { var bw = Math.round(144 * (i2 + 4) / 40 / 8) * 8; r('#424242', 320 - bw / 2 - 4, 34 + i2 - 4, bw + 8, 8); }
+      for (var i3 = 0; i3 < 40; i3 += 4) { var bw2 = Math.round(144 * (i3 + 4) / 40 / 8) * 8;
+        r('#8a4f24', 320 - bw2 / 2, 34 + i3, bw2, 4); r('#ffffff', 320 - bw2 / 2, 34 + i3, 8, 4); r('#ffffff', 320 + bw2 / 2 - 8, 34 + i3, 8, 4); }
+      for (var i4 = -72; i4 < 72; i4 += 16) { r('#ffffff', 320 + i4, 70, 16, 6); r('#ffffff', 320 + i4 + 4, 76, 8, 4); }
+      r('#c8102e',304,54,8,8); r('#2e7d32',316,54,8,8); r('#f8aab6',328,54,8,8);
+      r('#ffffff',266,86,38,34); r(inne ? '#ffd378' : '#4a6272',270,90,30,26);
+      if (inne && u > 100 && u < 128) { x.save(); x.beginPath(); x.rect(270,90,30,26); x.clip(); x.drawImage(FRAM,267,90); x.restore(); }
+      r('#ffffff',283,90,3,26); r('#ffffff',270,101,30,3);
+      r('#ffffff',DX-4,82,44,60);
+      if (oppen) { r('#ffd378',DX,86,36,56); r('#424242',DX+36,86,12,56); r('#5a3a1e',DX+38,89,8,50); }
+      else { r('#5a3a1e',DX,86,36,56); r('#ffd378',DX+26,114,5,5); r('#2e7d32',DX+10,95,16,5); r('#c8102e',DX+16,100,5,5); }
+      r('#ffffff',248,M,144,4); r('#aab4bb',248,M+4,144,2);
+    }
+    function idorr(x, img, k0) {
+      var k = 1 - k0 * 0.15; x.save(); x.beginPath(); x.rect(DX,86,36,56); x.clip();
+      x.drawImage(img, DX + 18 - img.width * k / 2, M + 2 - img.height * k - k0 * 3, img.width * k, img.height * k); x.restore();
+    }
+    function lage(W) { return Math.max(-240, W - 40 - 392); }   // 40 = husets avstånd från högerkanten
+    return {
+      hojd: 150, mark: 142, kvar: true, nollstall: function () {},
+      rita: function (x, t, W) {
+        var ox = lage(W), start = -ox - 50, T1 = Math.max(1, Math.ceil((DX - start) / 5.5));
+        var u = t < T1 ? 58 * t / T1 : t - T1 + 58, gang = t % 8 < 4 ? GB : GA, slut = false;
+        x.save(); x.translate(ox, 0); hus(x, u, t);
+        if (u < 58) x.drawImage(gang, start + t * (DX - start) / T1, M + 3 - gang.height);
+        else if (u < 64) x.drawImage(BAK, DX, M + 3 - BAK.height);
+        else if (u < 84) idorr(x, BAK, (u - 64) / 20);
+        else if (u >= 142 && u < 162) idorr(x, FRAM, 1 - (u - 142) / 20);
+        else if (u >= 162 && u < 170) x.drawImage(FRAM, DX, M + 3 - FRAM.height);
+        else if (u >= 170) { var sx = DX + (u - 170) * 5.5; x.drawImage(gang, sx, M + 3 - gang.height); slut = sx > W - ox && u > 200; }
+        x.restore();
+        return !slut;
+      },
+      stilla: function (x, W) { x.save(); x.translate(lage(W), 0); hus(x, 0, 0); x.restore(); }
+    };
+  }
+
+  // ---- Tomtepolis med ficklampa (ersätter \"lykta\"): lyser runt med en svepande ljuskägla. ----
+  function byggScenFicklampa() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var TOPP = ['..RRRR....','.RRRRYR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..','.MMMMMMM..','MMMMMYMMMM','MMMMMMMMMS','NNNNNNYN..','.YYYYYYY..'];
+    var GA = spr(TOPP.concat(['.MM...MM..','MM.....MM.','KK.....KKK'])), GB = spr(TOPP.concat(['...MMM....','...MMM....','...KKKK...']));
+    function figur(x, sx, g, v) {
+      var sy = 166 - g.height, hx = sx + 64, hy = sy + 50, L = 250, br = 0.17;
+      x.save(); x.beginPath(); x.rect(0, 0, x.canvas.width, 162); x.clip(); x.globalAlpha = 0.5; x.fillStyle = '#ffd378';
+      x.beginPath(); x.moveTo(hx, hy - 4); x.lineTo(hx + L * Math.cos(v - br), hy + L * Math.sin(v - br));
+      x.lineTo(hx + L * Math.cos(v + br), hy + L * Math.sin(v + br)); x.lineTo(hx, hy + 4); x.fill(); x.restore();
+      x.drawImage(g, sx, sy);
+      ruta(x, '#424242', sx + 42, sy + 46, 18, 8); ruta(x, '#424242', sx + 58, sy + 42, 6, 16); ruta(x, '#ffd378', sx + 64, sy + 46, 4, 8);
+    }
+    return {
+      hojd: 166, mark: 162, kvar: false, nollstall: function () {},
+      rita: function (x, t, W) {
+        var sx, gar = true;
+        if (t < 60) sx = -50 + t * 3.5; else if (t < 200) { sx = 160; gar = false; } else sx = 160 + (t - 200) * 3.5;
+        figur(x, sx, gar && t % 8 < 4 ? GB : GA, gar ? 0.2 : 0.05 + Math.sin((t - 60) / 22) * 0.38);
+        return sx < W;
+      },
+      stilla: function (x) { figur(x, 24, GA, 0.2); }
+    };
+  }
+
+  // ---- Tomte med pengasäck (ersätter \"sack\"): mynt studsar ur säcken och blir liggande. ----
+  function byggScenPengasack() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    var HUV = ['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..'];
+    var T = HUV.concat(['.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..','.RRRRRRR..']);
+    var GA = spr(T.concat(['.RR...RR..','RR.....RR.','BB.....BBB'])), GB = spr(T.concat(['...RRR....','...RRR....','...BBBB...']));
+    PAL.T = '#c49a62';                               // säckens färg
+    var SACK = spr(['..TT.Y.TT..','...TYYYT...','....BBB....','...TTTTT...','.TTTTTTTTT.','TTTTYYYTTTT',
+                    'TTTYYTYYTTT','TTTYTYTYTTT','TTTYYTYYTTT','TTTTYYYTTTT','.TTTTTTTTT.','..TTTTTTT..']);
+    var MYNT = spr(['YY','YY']);
+    var mynt = [];
+    function steg(x, t, sx) {
+      var sy = 50 - (t % 8 < 4 ? 2 : 0);
+      x.drawImage(SACK, sx - 30, sy + 14);
+      x.drawImage(t % 8 < 4 ? GB : GA, sx, sy);
+      ruta(x, '#424242', sx + 2, sy + 26, 14, 12); ruta(x, '#424242', sx + 8, sy + 32, 16, 12);
+      ruta(x, '#c8102e', sx + 12, sy + 32, 4, 8); ruta(x, '#c8102e', sx + 12, sy + 36, 12, 4);
+      ruta(x, '#f1c9a5', sx + 4, sy + 28, 8, 8);
+      if (t % 11 === 0) mynt.push({ x: sx - 10, y: sy + 10, vx: -1 - Math.random() * 1.8, vy: -4 - Math.random() * 2 });
+      mynt.forEach(function (m) {
+        m.vy += 0.7; m.x += m.vx; m.y += m.vy;
+        if (m.y > 110) { m.y = 110; m.vx *= 0.6; m.vy = Math.abs(m.vy) > 2 ? -m.vy * 0.4 : 0; }
+        x.drawImage(MYNT, m.x, m.y);
+      });
+    }
+    return {
+      hojd: 126, mark: 122, kvar: false,
+      nollstall: function () { mynt = []; },
+      rita: function (x, t, W) { var sx = -80 + t * 3; steg(x, t, sx); return sx < W + 60; },
+      stilla: function (x) { mynt = []; steg(x, 0, 80); }
+    };
+  }
+
+  // ---- Tomte i kollektivtrafiken (ersätter \"buss\"): renskjuts som stannar vid en hållplats
+  // och plockar upp en nisse. ----
+  function byggScenKollektivtrafik() {
+    var PAL = { R:'#c8102e', W:'#ffffff', S:'#f1c9a5', K:'#2b2b2b', B:'#5a3a1e', N:'#424242', Y:'#ffd378', D:'#158daf',
+               H:'#8edded', E:'#e8641e', A:'#d5dbdf', G:'#2e7d32', L:'#1b5e20', P:'#f8aab6', C:'#4a5568', J:'#2d3544',
+               M:'#1f2f5a', F:'#aab4bb', Q:'#8a5a2e' };
+    function spr(g, s) {
+      s = s || 4;
+      var h = g.length, w = Math.max.apply(null, g.map(function (r) { return r.length; }));
+      var c = document.createElement('canvas'); c.width = (w + 2) * s; c.height = (h + 2) * s;
+      var q = c.getContext('2d');
+      function f(r, i) { return r >= 0 && r < h && !!PAL[g[r].charAt(i)]; }
+      for (var r = -1; r <= h; r++) for (var i = -1; i <= w; i++) {
+        if (f(r, i)) q.fillStyle = PAL[g[r].charAt(i)];
+        else if (f(r - 1, i) || f(r + 1, i) || f(r, i - 1) || f(r, i + 1)) q.fillStyle = '#424242';
+        else continue;
+        q.fillRect((i + 1) * s, (r + 1) * s, s, s);
+      }
+      return c;
+    }
+    function ruta(x, farg, a, b, w, h) { x.fillStyle = farg; x.fillRect(a, b, w, h); }
+
+    PAL.U = '#8a5a2e';                               // renens päls
+    var TOM = spr(['..RRRR....','.RRRRRR...','WRRRRRRR..','.WWWWWWWW.','.WWSSSSS..','.WWSSSKSS.','.WWWWWWWW.','..WWWWWWW.','...WWWWW..','.RRRRRRR..','RRRRRRRR..','RRRRRRRRRS','NNNNNNYN..']);
+    var NIS = spr(['....Y..','..GG...','.GGGG..','.LLLLL.','SSKSKSS','.PSSSP.','GGGLGGG','SKKYKKS','.GGGGG.','.BB.BB.']);
+    var KR = ['..........B..B..','...........BB.B.','............BB..','...........UUU..','...........UUKU.','...........UUUUR','..........UUU...','W.UUUUUUUUUU....','.UUUUUUUUUUU....','..UUUUUUUUU.....'];
+    var REN = [spr(KR.concat(['..U.U...U.U.....','.U...U.U...U....','.B...B.B...B....'])), spr(KR.concat(['...UU....UU.....','...UU....UU.....','...BB....BB.....']))];
+    var M = 122, STOPP = 220;
+    function skylt(x, sx) {
+      ruta(x,'#424242',sx,40,6,82); ruta(x,'#424242',sx-14,14,34,34); ruta(x,'#1f5fbf',sx-11,17,28,28);
+      ruta(x,'#ffffff',sx-6,23,18,13); ruta(x,'#1f5fbf',sx-4,25,6,5); ruta(x,'#1f5fbf',sx+4,25,6,5);
+      ruta(x,'#ffffff',sx-4,36,4,4); ruta(x,'#ffffff',sx+6,36,4,4);
+    }
+    function slade(x, sx) {
+      ruta(x,'#424242',sx-4,M-42,20,34); ruta(x,'#c8102e',sx,M-38,12,26); ruta(x,'#424242',sx+8,M-32,92,24);
+      ruta(x,'#c8102e',sx+12,M-28,84,16); ruta(x,'#ffd378',sx+12,M-28,84,4); ruta(x,'#424242',sx+20,M-10,6,8);
+      ruta(x,'#424242',sx+76,M-10,6,8); ruta(x,'#424242',sx,M-4,108,4); ruta(x,'#424242',sx+104,M-10,4,6); ruta(x,'#424242',sx+108,M-16,4,6);
+    }
+    function bild(x, t) {
+      var sx, gar = true;
+      if (t < 80) sx = -230 + (STOPP + 230) * (1 - Math.pow(1 - t / 80, 2));
+      else if (t < 140) { sx = STOPP; gar = false; }
+      else sx = STOPP + Math.pow((t - 140) / 8, 2) * 3 + (t - 140) * 2;
+      skylt(x, STOPP - 22);
+      x.drawImage(TOM, sx + 40, M - 84);
+      var hopp = Math.min(1, Math.max(0, (t - 98) / 22)), satt = hopp >= 1;
+      if (satt) x.drawImage(NIS, sx + 10, M - 68);
+      slade(x, sx);
+      var ren = REN[gar && t % 8 < 4 ? 0 : 1]; x.drawImage(ren, sx + 122, M + 4 - ren.height);
+      x.strokeStyle = '#5a3a1e'; x.lineWidth = 2; x.beginPath(); x.moveTo(sx + 84, M - 36); x.lineTo(sx + 166, M - 30); x.stroke();
+      if (!satt) {
+        var nx = STOPP - 62, ny = M - 44;
+        if (t > 84 && t < 98) ny -= (t % 6 < 3 ? 3 : 0);
+        x.drawImage(NIS, nx + (STOPP + 10 - nx) * hopp, ny + (M - 68 - ny) * hopp - Math.sin(hopp * Math.PI) * 34);
+      }
+      return sx;
+    }
+    return {
+      hojd: 126, mark: M, kvar: false, nollstall: function () {},
+      rita: function (x, t, W) { return bild(x, t) < W + 20; },
+      stilla: function (x) { bild(x, 130); }
+    };
+  }
+
+  var SCENFN = {
+    gang_knyte: byggScenBarnvagn, gang_bok: byggScenStudenten, gang_portfolj: byggScenPortfolj,
+    gang_pepparkakshus: byggScenPepparkakshus, gang_lykta: byggScenFicklampa,
+    gang_sack: byggScenPengasack, buss: byggScenKollektivtrafik
+  };
+
+  // Dispatchar till en scenfigur (eget förlopp) om figuren har en, annars den vanliga
+  // gångcykel-/fordonsmotorn.
+  function visaFigur() {
+    var byggScen = SCENFN[INST.figur];
+    if (byggScen) { korScen(byggScen()); } else { figurVandrar(); }
   }
 
   function skapaKnapp() {
@@ -628,7 +1071,7 @@ julspecial <- function(figur = "cykel",
     var sparat = lasa();
     document.body.classList.toggle('jul-pa', sparat === null ? !!INST.startarPa : sparat === '0');
     function sakert(namn, f) { try { f(); } catch (e) { if (window.console) console.warn('julspecial: ' + namn + ' misslyckades', e); } }
-    sakert('knapp', skapaKnapp); sakert('snö', snow); sakert('figur', figurVandrar);
+    sakert('knapp', skapaKnapp); sakert('snö', snow); sakert('figur', visaFigur);
     if (INST.ljusslinga) sakert('ljusslinga', ljusslinga);
     sakert('luva', luva); sakert('gran', granIFoten); sakert('notis', notis);
   }

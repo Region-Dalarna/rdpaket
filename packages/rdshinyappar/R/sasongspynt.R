@@ -64,9 +64,9 @@ sasongspynt_figurer <- function(sasong = NULL) {
     figur = c("cykel", "buss", "lastbil", "bil", "raket",
              "gang_knyte", "gang_sack", "gang_lykta", "gang_portfolj",
              "gang_bok", "gang_platta", "gang_pepparkakshus", "gang_ingen"),
-    namn = c("Cyklande tomte", "Buss", "Lastbil", "Bil", "Raket",
-            "Tomte med knyte (bebis)", "Tomte med gåvosäck", "Tomte med lykta",
-            "Tomte med portfölj", "Tomte med bok", "Tomte med pekplatta",
+    namn = c("Cyklande tomte", "Tomte i kollektivtrafiken", "Lastbil", "Bil", "Raket",
+            "Tomte med barnvagn", "Tomte med pengasäck", "Tomtepolis med ficklampa",
+            "Tomte med portfölj", "Tomten tar studenten", "Tomte med pekplatta",
             "Tomte med pepparkakshus", "Tomte utan rekvisita"),
     stringsAsFactors = FALSE
   )
