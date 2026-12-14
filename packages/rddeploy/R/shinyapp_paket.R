@@ -28,12 +28,12 @@
 #' @return En `data.frame` med `app`, `status`, `fran_version`,
 #'   `till_version` - en rad per app.
 #' @export
-shinyappar_uppdatera_paket <- function(paket, appar = "*",
+shinyapp_uppdatera_paket <- function(paket, appar = "*",
                                        grundsokvag = intern_gh_mapp(),
                                        pusha = TRUE) {
   stopifnot(is.character(paket), length(paket) == 1, nzchar(paket))
   if (!requireNamespace("renv", quietly = TRUE) || !requireNamespace("callr", quietly = TRUE)) {
-    cli::cli_abort("Paketen {.pkg renv} och {.pkg callr} krävs för {.fn shinyappar_uppdatera_paket}.")
+    cli::cli_abort("Paketen {.pkg renv} och {.pkg callr} krävs för {.fn shinyapp_uppdatera_paket}.")
   }
   github_pat <- intern_pat_for_rdshinyappar()
 
