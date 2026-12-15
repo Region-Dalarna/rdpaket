@@ -1,0 +1,71 @@
+diff --git a/packages/rdgis/DESCRIPTION b/packages/rdgis/DESCRIPTION
+index f7cb3cd..98fdf8e 100644
+--- a/packages/rdgis/DESCRIPTION
++++ b/packages/rdgis/DESCRIPTION
+@@ -1,6 +1,6 @@
+ Package: rdgis
+ Title: GIS-verktyg för Region Dalarnas Analysarbete
+-Version: 0.0.0.9013
++Version: 0.0.0.9014
+ Authors@R: c(
+     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
+     person("Region Dalarna", role = "cph")
+diff --git a/packages/rdgis/NEWS.md b/packages/rdgis/NEWS.md
+index 599600f..254a851 100644
+--- a/packages/rdgis/NEWS.md
++++ b/packages/rdgis/NEWS.md
+@@ -1,3 +1,7 @@
++# rdgis 0.0.0.9014
++
++* `hamta_karta()` har nytt argument `kontrollera = TRUE`. Ett helt tomt kartlager ger nu felet "Kartlagret karta.<tabell> är tomt", ett urval utan träffar ger en varning, och saknas koordinatreferens (SRID 0) sätts EPSG:3006 med en varning. Tidigare gav ett tomt lager ett sf-objekt utan CRS, och `st_join()` mot andra lager föll med "st_crs(x) == st_crs(y) is not TRUE".
++
+ # rdgis 0.0.0.9013
+ 
+ * `skapa_grannlander()` använder `rnaturalearth`/`rnaturalearthhires` om nedladdningen från Natural Earth misslyckas (till exempel när `naturalearth.s3.amazonaws.com` är spärrad i nätverket). Paketen ligger i Suggests.
+diff --git a/packages/rdgis/R/kartdata.R b/packages/rdgis/R/kartdata.R
+index 95cb840..2b5c501 100644
+--- a/packages/rdgis/R/kartdata.R
++++ b/packages/rdgis/R/kartdata.R
+@@ -53,10 +53,15 @@ postgis_postgistabell_till_sf <- function(con = "default", schema, tabell, query
+ #'   `"lan"`, `"deso"`, `"tatorter"`.
+ #' @param regionkoder Vektor av läns- och/eller kommunkoder att begränsa till
+ #'   (`NA` = hela landet).
++#' @param kontrollera Om `TRUE` (standard) stoppar funktionen med ett tydligt
++#'   felmeddelande när hela kartlagret i databasen är tomt, och ett urval utan
++#'   träffar ger en varning. Saknas koordinatreferens (SRID 0 i databasen)
++#'   sätts EPSG:3006 med en varning, så att `sf::st_join()` mot andra lager
++#'   inte felar med "st_crs(x) == st_crs(y) is not TRUE".
+ #'
+ #' @return Ett `sf`-objekt, eller `NULL` med en varning om karttypen inte finns.
+ #' @export
+-hamta_karta <- function(karttyp = "kommuner", regionkoder = NA) {
++hamta_karta <- function(karttyp = "kommuner", regionkoder = NA, kontrollera = TRUE) {
+   tab <- hamta_karttabell()
+   rad <- suppressWarnings(which(vapply(tab$sokord, function(s) karttyp %in% s, logical(1))))
+   if (length(rad) == 0) {
+@@ -83,7 +88,24 @@ hamta_karta <- function(karttyp = "kommuner", regionkoder = NA) {
+     if (length(villkor) > 0) skickad_query <- paste0("WHERE ", paste(villkor, collapse = " OR "))
+   }
+ 
+-  postgis_postgistabell_till_sf(schema = "karta", tabell = pg_tabell, query = skickad_query)
++  kartlager <- postgis_postgistabell_till_sf(schema = "karta", tabell = pg_tabell, query = skickad_query)
++
++  if (kontrollera) {
++    if (nrow(kartlager) == 0) {
++      if (is.na(skickad_query)) {
++        stop("Kartlagret karta.", pg_tabell, " är tomt. Kontrollera att uppdateringsskriptet för lagret har körts.",
++             call. = FALSE)
++      }
++      warning("Inga rader i karta.", pg_tabell, " för regionkoder: ", paste(regionkoder, collapse = ", "),
++              call. = FALSE)
++    }
++    if (is.na(sf::st_crs(kartlager))) {
++      warning("Kartlagret karta.", pg_tabell, " saknar koordinatreferens (SRID 0). Sätter EPSG:3006.",
++              call. = FALSE)
++      kartlager <- sf::st_set_crs(kartlager, 3006)
++    }
++  }
++  kartlager
+ }
+ 
+ #' Koppla ett dataset till rätt kartlager utifrån regionkodernas längd
