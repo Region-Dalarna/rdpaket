@@ -49,7 +49,16 @@ github_backa_commit <- function(repo,
     cli::cli_abort("Repot har ohanterade ändringar - committa eller stasha först.")
   }
 
-  gadget_ok <- forhandsgranska && is.null(commit) && interactive() && intern_gadget_tillganglig()
+  gadget_mojlig <- forhandsgranska && is.null(commit) && interactive()
+  gadget_ok <- gadget_mojlig && intern_gadget_tillganglig()
+
+  if (gadget_mojlig && !gadget_ok) {
+    cli::cli_alert_warning(c(
+      "Gadget-fönstret kräver paketen {.pkg shiny}, {.pkg miniUI}, {.pkg diffr} ",
+      "och {.pkg DT} - minst ett saknas, så backar senaste commiten direkt utan ",
+      "att fråga."
+    ))
+  }
 
   if (gadget_ok) {
     val <- intern_backa_gadget(repo_sokvag, max_lista = max_lista)

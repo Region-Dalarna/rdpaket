@@ -44,10 +44,19 @@ github_los_konflikt <- function(repo,
   cli::cli_h3("Konflikt i {.path {repo_sokvag}}")
   cli::cli_alert_warning("{nrow(konflikter)} fil(er) i konflikt: {.file {konflikter$our}}")
 
+  gadget_mojlig <- forhandsgranska && interactive()
+  gadget_ok <- gadget_mojlig && intern_gadget_tillganglig()
+  if (gadget_mojlig && !gadget_ok) {
+    cli::cli_alert_warning(c(
+      "Gadget-fönstret kräver paketen {.pkg shiny}, {.pkg miniUI}, {.pkg diffr} ",
+      "och {.pkg DT} - minst ett saknas, så frågar i konsolen istället."
+    ))
+  }
+
   for (fil in konflikter$our) {
     val <- strategi
     if (identical(val, "fraga")) {
-      val <- if (forhandsgranska && interactive() && intern_gadget_tillganglig()) {
+      val <- if (gadget_ok) {
         intern_konflikt_gadget(repo_sokvag, fil)
       } else {
         intern_konflikt_fraga_konsol(repo_sokvag, fil)
