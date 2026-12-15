@@ -7,6 +7,7 @@
 diag_varsel_lan_af(
   diagram = c("lan_manad", "lan_12manader", "tidsserie", "bransch_manad",
     "bransch_12manader"),
+  matt = "antal",
   region_vekt = "20",
   tid_koder = "9999",
   tidsserie_fran = "2010-01",
@@ -26,6 +27,10 @@ diag_varsel_lan_af(
 \arguments{
 \item{diagram}{Vilka diagram som ska skapas, en eller flera av \code{"lan_manad"}, \code{"lan_12manader"},
 \code{"tidsserie"}, \code{"bransch_manad"} och \code{"bransch_12manader"}. Standard är alla.}
+
+\item{matt}{\code{"antal"} (standard) och/eller \code{"per_1000"} (antal per 1 000 sysselsatta). Bägge anges som
+\code{c("antal", "per_1000")}. Gäller \code{"lan_manad"}, \code{"lan_12manader"} och \code{"tidsserie"}; näringsgrensdiagrammen
+visas alltid som antal.}
 
 \item{region_vekt}{Län (tvåsiffrig länskod, t.ex. \code{"20"} för Dalarna) eller \code{"00"} för riket. I
 länsjämförelserna markeras valda län; tidsserien och näringsgrensdiagrammen skapas ett per region.}
@@ -75,6 +80,13 @@ Statistikverktyg. Vilka diagram som skapas väljs med \code{diagram}:
 Varsel räknas i det län där arbetsgivaren har sitt huvudkontor, inte där de berörda arbetar.
 }
 \details{
+Länsdiagrammen och tidsserien kan visas som antal personer (\code{matt = "antal"}), som antal per 1 000
+sysselsatta (\code{"per_1000"}) eller båda. Nämnaren är SCB:s sysselsatta efter arbetsställets belägenhet
+(dagbefolkning) per län och år (\code{\link[rdhamtadata:hamta_sysselsatta_lan_ar_scb]{rdhamtadata::hamta_sysselsatta_lan_ar_scb()}}); för månader i ett år som
+SCB ännu inte publicerat används det senaste året, och diagrammets text anger vilket år som använts.
+Serien har ett litet nivåskifte mellan 2019 och 2020 (RAMS respektive BAS). Näringsgrensdiagrammen
+visas bara som antal, eftersom SCB:s sysselsatta per näringsgren följer en annan SNI-version än varselstatistiken.
+
 Datat hämtas med \code{\link[rdhamtadata:hamta_varsel_lan_af]{rdhamtadata::hamta_varsel_lan_af()}}, som kräver webbläsaren Edge eller Chrome och
 paketen skrapa och selenider, eller en nedladdad CSV-fil (\code{fil}). Första anropet i en session
 tar en stund.

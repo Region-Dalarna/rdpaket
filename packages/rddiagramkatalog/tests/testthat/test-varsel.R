@@ -42,6 +42,22 @@ mocka_varsel <- function(env = parent.frame()) {
   )
 }
 
+# Sysselsatta (nämnare): Stockholm 2 000 000 och Dalarna 100 000, åren 2024 och 2025 (inget 2026)
+mocka_sysselsatta <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    hamta_sysselsatta_lan_ar_scb = function(...) {
+      tibble::tibble(
+        ar = rep(c(2024L, 2025L), each = 2),
+        regionkod = rep(c("01", "20"), 2),
+        region = rep(c("Stockholms län", "Dalarnas län"), 2),
+        sysselsatta = c(1900000L, 95000L, 2000000L, 100000L),
+        kalla = "RAMS"
+      )
+    },
+    .package = "rdhamtadata", .env = env
+  )
+}
+
 bygg <- function(...) diag_varsel_lan_af(skriv_diagramfil = FALSE, ...)
 
 test_that("standard ger alla fem diagram med förväntade namn", {
@@ -149,4 +165,52 @@ test_that("intern_varsel_tolka_manad och textfunktionerna", {
   expect_equal(rddiagramkatalog:::intern_varsel_manadtext(as.Date("2026-03-01"), kort = TRUE), "mar 2026")
   expect_equal(rddiagramkatalog:::intern_varsel_intervalltext(manader), "jan 2026 till mar 2026")
   expect_equal(rddiagramkatalog:::intern_varsel_filnamnsdel("Västra Götaland"), "vastragotaland")
+})
+
+test_that("matt = 'antal' (standard) hämtar inga sysselsatta från SCB", {
+  mocka_varsel()
+  testthat::local_mocked_bindings(
+    hamta_sysselsatta_lan_ar_scb = function(...) stop("ska inte anropas"),
+    .package = "rdhamtadata"
+  )
+  expect_no_error(bygg(diagram = c("lan_manad", "tidsserie")))
+})
+
+test_that("per_1000: länsjämförelse delar med årets sysselsatta, med senaste publicerade år för 2026", {
+  mocka_varsel(); mocka_sysselsatta()
+  res <- bygg(diagram = "lan_manad", matt = "per_1000")
+  expect_named(res, "varsel_lan_2026-05_per1000")
+  d <- res[[1]]$data
+  # maj 2026 finns inte i SCB:s serie: 2025 används. Dalarna 136 / 100 000, Stockholm 1 360 / 2 000 000
+  expect_equal(d$total[d$lan == "Dalarna"], 136 / 100000 * 1000)
+  expect_equal(d$total[d$lan == "Stockholm"], 1360 / 2000000 * 1000)
+  expect_match(res[[1]]$labels$title, "per 1 000 sysselsatta och län i maj 2026")
+  expect_match(res[[1]]$labels$caption, "dagbefolkning 2025")
+})
+
+test_that("per_1000 för tolv månader: summa av månaderna delat med årets (senaste) sysselsatta", {
+  mocka_varsel(); mocka_sysselsatta()
+  d <- bygg(diagram = "lan_12manader", matt = "per_1000")[[1]]$data
+  antal_dalarna <- (sum(6:12) * 3 + sum(13:17) * 4) * 1 * 2
+  expect_equal(d$total[d$lan == "Dalarna"], antal_dalarna / 100000 * 1000)
+})
+
+test_that("per_1000 i tidsserien: varje månad delas med sin egen års sysselsatta (2025 för 2026)", {
+  mocka_varsel(); mocka_sysselsatta()
+  res <- bygg(diagram = "tidsserie", matt = "per_1000")
+  expect_named(res, "varsel_tidsserie_dalarna_per1000")
+  d <- res[[1]]$data
+  # 2025-06 = månad 6 (A+J = 3 * 6 * 2 = 36), 2026-03 = månad 15 (A+K = 4 * 15 * 2 = 120)
+  expect_equal(d$total[d$manad_ar == "jun 2025"], 36 / 100000 * 1000)
+  expect_equal(d$total[d$manad_ar == "mar 2026"], 120 / 100000 * 1000)
+})
+
+test_that("matt = c('antal', 'per_1000') ger båda, och näringsgrensdiagrammen bara som antal med ett meddelande", {
+  mocka_varsel(); mocka_sysselsatta()
+  expect_message(
+    res <- bygg(diagram = c("lan_manad", "bransch_manad"), matt = c("antal", "per_1000")),
+    "bara som antal"
+  )
+  expect_named(res, c("varsel_lan_2026-05", "varsel_lan_2026-05_per1000", "varsel_bransch_dalarna_2026-05"))
+  expect_error(bygg(matt = "procent"))
 })

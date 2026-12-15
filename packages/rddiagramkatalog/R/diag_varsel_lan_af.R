@@ -11,6 +11,13 @@
 #' }
 #' Varsel räknas i det län där arbetsgivaren har sitt huvudkontor, inte där de berörda arbetar.
 #'
+#' Länsdiagrammen och tidsserien kan visas som antal personer (`matt = "antal"`), som antal per 1 000
+#' sysselsatta (`"per_1000"`) eller båda. Nämnaren är SCB:s sysselsatta efter arbetsställets belägenhet
+#' (dagbefolkning) per län och år ([rdhamtadata::hamta_sysselsatta_lan_ar_scb()]); för månader i ett år som
+#' SCB ännu inte publicerat används det senaste året, och diagrammets text anger vilket år som använts.
+#' Serien har ett litet nivåskifte mellan 2019 och 2020 (RAMS respektive BAS). Näringsgrensdiagrammen
+#' visas bara som antal, eftersom SCB:s sysselsatta per näringsgren följer en annan SNI-version än varselstatistiken.
+#'
 #' Datat hämtas med [rdhamtadata::hamta_varsel_lan_af()], som kräver webbläsaren Edge eller Chrome och
 #' paketen skrapa och selenider, eller en nedladdad CSV-fil (`fil`). Första anropet i en session
 #' tar en stund.
@@ -22,6 +29,9 @@
 #'
 #' @param diagram Vilka diagram som ska skapas, en eller flera av `"lan_manad"`, `"lan_12manader"`,
 #'   `"tidsserie"`, `"bransch_manad"` och `"bransch_12manader"`. Standard är alla.
+#' @param matt `"antal"` (standard) och/eller `"per_1000"` (antal per 1 000 sysselsatta). Bägge anges som
+#'   `c("antal", "per_1000")`. Gäller `"lan_manad"`, `"lan_12manader"` och `"tidsserie"`; näringsgrensdiagrammen
+#'   visas alltid som antal.
 #' @param region_vekt Län (tvåsiffrig länskod, t.ex. `"20"` för Dalarna) eller `"00"` för riket. I
 #'   länsjämförelserna markeras valda län; tidsserien och näringsgrensdiagrammen skapas ett per region.
 #' @param tid_koder Månad som diagrammen gäller (för tolvmånadersdiagrammen den sista månaden). `"9999"` =
@@ -45,6 +55,7 @@
 #' @export
 diag_varsel_lan_af <- function(
     diagram = c("lan_manad", "lan_12manader", "tidsserie", "bransch_manad", "bransch_12manader"),
+    matt = "antal",
     region_vekt = "20",
     tid_koder = "9999",
     tidsserie_fran = "2010-01",
@@ -61,11 +72,19 @@ diag_varsel_lan_af <- function(
     returnera_figur = TRUE) {
 
   diagram <- match.arg(diagram, several.ok = TRUE)
+  matt <- match.arg(matt, choices = c("antal", "per_1000"), several.ok = TRUE)
   utmapp <- intern_sakerstall_utmapp(utmapp, skriv_diagramfil)
   region_vekt <- unique(sprintf("%02d", as.integer(region_vekt)))
 
   varsel <- rdhamtadata::hamta_varsel_lan_af(fil = fil)
   if (isTRUE(returnera_data)) assign("varsel_df", varsel, envir = .GlobalEnv)
+
+  # nämnare till "per 1 000 sysselsatta" (bara om det efterfrågas och något diagram använder det)
+  behover_per_1000 <- "per_1000" %in% matt && any(c("lan_manad", "lan_12manader", "tidsserie") %in% diagram)
+  sysselsatta <- if (behover_per_1000) rdhamtadata::hamta_sysselsatta_lan_ar_scb() else NULL
+  if ("per_1000" %in% matt && any(c("bransch_manad", "bransch_12manader") %in% diagram)) {
+    message("Näringsgrensdiagrammen visas bara som antal (SCB:s sysselsatta per näringsgren följer en annan SNI-version).")
+  }
 
   manader <- sort(unique(varsel$manad))
   senaste <- intern_varsel_tolka_manad(tid_koder, manader)
@@ -92,6 +111,20 @@ diag_varsel_lan_af <- function(
     invisible(NULL)
   }
 
+  # Nämnare till "per 1 000 sysselsatta": årets sysselsatta, men högst det senaste år SCB publicerat
+  nyaste_ss_ar <- if (!is.null(sysselsatta)) max(sysselsatta$ar) else NA_integer_
+  ss_ar <- function(manad) pmin(as.integer(format(manad, "%Y")), nyaste_ss_ar)
+  per_1000_tillagg <- function(df, ar_per_rad) {
+    df |>
+      dplyr::mutate(ss_ar = ar_per_rad) |>
+      dplyr::left_join(
+        dplyr::select(sysselsatta, regionkod, ss_ar = ar, sysselsatta),
+        by = c("regionkod", "ss_ar")
+      ) |>
+      dplyr::mutate(varde = antal / sysselsatta * 1000)
+  }
+  tagg_per1000 <- function(typ) if (typ == "per_1000") "_per1000" else ""
+
   # ================================================ Länsjämförelser ==========================================
   if (any(c("lan_manad", "lan_12manader") %in% diagram)) {
     lan_df <- varsel |>
@@ -99,22 +132,32 @@ diag_varsel_lan_af <- function(
       dplyr::group_by(regionkod, region, manad) |>
       dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop")
 
-    skapa_lan <- function(manader_valda, titel, extra_capt, filnamn_del) {
+    skapa_lan <- function(typ, manader_valda, tid_txt, extra_capt, filnamn_del) {
       df <- lan_df |>
         dplyr::filter(manad %in% manader_valda) |>
         dplyr::group_by(regionkod, region) |>
-        dplyr::summarise(antal = sum(antal), .groups = "drop") |>
+        dplyr::summarise(antal = sum(antal), .groups = "drop")
+      per1000 <- typ == "per_1000"
+      if (per1000) {
+        df <- per_1000_tillagg(df, ss_ar(senaste))
+        titel <- paste0("Personer berörda av varsel per 1 000 sysselsatta och län", tid_txt)
+        extra_capt <- paste0("Per 1 000 sysselsatta (SCB, dagbefolkning ", ss_ar(senaste), "). ", extra_capt)
+      } else {
+        titel <- paste0("Personer berörda av varsel per län", tid_txt)
+        df$varde <- df$antal
+      }
+      df <- df |>
         dplyr::mutate(
           lan = rdverktyg::skapa_kortnamn_lan(region),
           markering = factor(ifelse(regionkod %in% region_vekt, "Valt län", "Övriga län"),
                              levels = c("Övriga län", "Valt län"))
         )
       farger <- diag_fargvekt %||% c(rddiagram::diagramfarger("rd_gra")[1], rddiagram::diagramfarger("rd_gron")[1])
-      filnamn <- paste0("varsel_lan_", filnamn_del, ".png")
+      filnamn <- paste0("varsel_lan_", filnamn_del, tagg_per1000(typ), ".png")
       gg <- rddiagram::SkapaStapelDiagram(
         skickad_df = df,
         skickad_x_var = "lan",
-        skickad_y_var = "antal",
+        skickad_y_var = "varde",
         skickad_x_grupp = "markering",
         x_axis_sort_value = TRUE,
         diagram_liggande = TRUE,
@@ -122,11 +165,12 @@ diag_varsel_lan_af <- function(
         diagram_capt = capt(extra_capt),
         dataetiketter = visa_dataetiketter,
         dataetikett_storlek = 3,
+        dataetiketter_antal_dec = if (per1000) 1 else 0,
         legend_tabort = TRUE,
         manual_color = farger,
         manual_y_axis_title = "",
         x_axis_lutning = 0,
-        stodlinjer_avrunda_fem = stodlinjer_avrunda_fem,
+        stodlinjer_avrunda_fem = stodlinjer_avrunda_fem && !per1000,
         output_mapp = utmapp,
         filnamn_diagram = filnamn,
         lagg_pa_logga = visa_logga_i_diagram,
@@ -136,53 +180,65 @@ diag_varsel_lan_af <- function(
       lagg_till(gg, sub("\\.png$", "", filnamn))
     }
 
-    if ("lan_manad" %in% diagram) {
-      skapa_lan(
-        senaste,
-        paste0("Personer berörda av varsel per län i ", intern_varsel_manadtext(senaste)),
-        paste0(huvudkontor_txt, " Alla näringsgrenar."),
-        format(senaste, "%Y-%m")
-      )
-    }
-    if ("lan_12manader" %in% diagram) {
-      skapa_lan(
-        fonster12,
-        paste0("Personer berörda av varsel per län, tolv månader till och med ", intern_varsel_manadtext(senaste)),
-        paste0(huvudkontor_txt, " Alla näringsgrenar, ", intern_varsel_intervalltext(fonster12), "."),
-        paste0("12man_", format(senaste, "%Y-%m"))
-      )
+    for (typ in matt) {
+      if ("lan_manad" %in% diagram) {
+        skapa_lan(
+          typ, senaste,
+          paste0(" i ", intern_varsel_manadtext(senaste)),
+          paste0(huvudkontor_txt, " Alla näringsgrenar."),
+          format(senaste, "%Y-%m")
+        )
+      }
+      if ("lan_12manader" %in% diagram) {
+        skapa_lan(
+          typ, fonster12,
+          paste0(", tolv månader till och med ", intern_varsel_manadtext(senaste)),
+          paste0(huvudkontor_txt, " Alla näringsgrenar, ", intern_varsel_intervalltext(fonster12), "."),
+          paste0("12man_", format(senaste, "%Y-%m"))
+        )
+      }
     }
   }
 
   # ================================================ Tidsserie ================================================
   if ("tidsserie" %in% diagram) {
     fran <- intern_varsel_tolka_manad(tidsserie_fran, manader, maste_finnas = FALSE)
-    for (kod in region_vekt) {
-      df <- varsel |>
-        dplyr::filter(regionkod == kod, manad >= fran, manad <= senaste) |>
-        dplyr::group_by(manad) |>
-        dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop") |>
-        dplyr::arrange(manad) |>
-        dplyr::mutate(manad_ar = factor(intern_varsel_manadtext(manad, kort = TRUE),
-                                        levels = intern_varsel_manadtext(manad, kort = TRUE)))
-      filnamn <- paste0("varsel_tidsserie_", intern_varsel_filnamnsdel(kortnamn(kod)), ".png")
-      gg <- rddiagram::SkapaLinjeDiagram(
-        skickad_df = df,
-        skickad_x_var = "manad_ar",
-        skickad_y_var = "antal",
-        diagram_titel = paste0("Personer berörda av varsel per månad", intern_varsel_i_region(kod, kortnamn(kod))),
-        diagram_capt = capt(paste0(huvudkontor_txt, " Alla näringsgrenar.")),
-        manual_color = diag_fargvekt %||% rddiagram::diagramfarger("rd_gron")[1],
-        manual_y_axis_title = "",
-        x_axis_visa_var_xe_etikett = 12,
-        stodlinjer_avrunda_fem = stodlinjer_avrunda_fem,
-        output_mapp = utmapp,
-        filnamn_diagram = filnamn,
-        lagg_pa_logga = visa_logga_i_diagram,
-        logga_path = logga_sokvag,
-        skriv_till_diagramfil = skriv_diagramfil
-      )
-      lagg_till(gg, sub("\\.png$", "", filnamn))
+    for (typ in matt) {
+      per1000 <- typ == "per_1000"
+      for (kod in region_vekt) {
+        df <- varsel |>
+          dplyr::filter(regionkod == kod, manad >= fran, manad <= senaste) |>
+          dplyr::group_by(regionkod, manad) |>
+          dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop") |>
+          dplyr::arrange(manad)
+        if (per1000) df <- per_1000_tillagg(df, ss_ar(df$manad)) else df$varde <- df$antal
+        df <- dplyr::mutate(df, manad_ar = factor(intern_varsel_manadtext(manad, kort = TRUE),
+                                                  levels = intern_varsel_manadtext(manad, kort = TRUE)))
+        filnamn <- paste0("varsel_tidsserie_", intern_varsel_filnamnsdel(kortnamn(kod)), tagg_per1000(typ), ".png")
+        gg <- rddiagram::SkapaLinjeDiagram(
+          skickad_df = df,
+          skickad_x_var = "manad_ar",
+          skickad_y_var = "varde",
+          diagram_titel = paste0(
+            if (per1000) "Personer berörda av varsel per 1 000 sysselsatta och månad" else "Personer berörda av varsel per månad",
+            intern_varsel_i_region(kod, kortnamn(kod))
+          ),
+          diagram_capt = capt(paste0(
+            if (per1000) "Per 1 000 sysselsatta (SCB, dagbefolkning, årets nivå). " else "",
+            huvudkontor_txt, " Alla näringsgrenar."
+          )),
+          manual_color = diag_fargvekt %||% rddiagram::diagramfarger("rd_gron")[1],
+          manual_y_axis_title = "",
+          x_axis_visa_var_xe_etikett = 12,
+          stodlinjer_avrunda_fem = stodlinjer_avrunda_fem && !per1000,
+          output_mapp = utmapp,
+          filnamn_diagram = filnamn,
+          lagg_pa_logga = visa_logga_i_diagram,
+          logga_path = logga_sokvag,
+          skriv_till_diagramfil = skriv_diagramfil
+        )
+        lagg_till(gg, sub("\\.png$", "", filnamn))
+      }
     }
   }
 
