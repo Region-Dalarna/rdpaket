@@ -234,10 +234,12 @@ SkapaStapelDiagram <- function(
     plot_df <- intern_sortera_stapel_x(plot_df, skickad_x_var, skickad_x_grupp,
                                        sortera_x_intern, vand_sortering, diagram_liggande)
   } else if (diagram_liggande) {
-    plot_df[[skickad_x_var]] <- stats::reorder(
-      factor(plot_df[[skickad_x_var]]),
-      if (vand_sortering) dplyr::desc(plot_df[[skickad_x_var]]) else plot_df[[skickad_x_var]]
-    )
+    # Ingen värdesortering: kategorierna behåller sin nivåordning (bokstavsordning för text, annars
+    # faktorns egna nivåer), vänd om vand_sortering = TRUE. (Tidigare gjordes det med reorder() på
+    # kategorierna själva, som gav 16 varningar "argument is not numeric or logical: returning NA".)
+    nivaer <- levels(factor(plot_df[[skickad_x_var]]))
+    if (vand_sortering) nivaer <- rev(nivaer)
+    plot_df[[skickad_x_var]] <- factor(plot_df[[skickad_x_var]], levels = nivaer)
   }
 
   # facet-sortering (kräver tidytext)
@@ -284,19 +286,33 @@ SkapaStapelDiagram <- function(
   # dataetiketter
   if (dataetiketter) {
     pos <- if (stacked) ggplot2::position_stack(vjust = 0.5) else if (overlapp) ggplot2::position_identity() else ggplot2::position_dodge(width = stapel_bredd)
-    label_expr <- if (dataetikett_noll_visa_ej) {
-      ggplot2::aes(y = .data$total + sign(.data$total), x = .data[[skickad_x_var]],
-                   label = ifelse(.data$total == 0, "", round(.data$total, dataetiketter_antal_dec)))
+    etikett_text <- if (dataetikett_noll_visa_ej) {
+      ifelse(plot_df$total == 0, "", round(plot_df$total, dataetiketter_antal_dec))
     } else {
-      ggplot2::aes(y = .data$total + sign(.data$total), x = .data[[skickad_x_var]],
-                   label = round(.data$total, dataetiketter_antal_dec))
+      round(plot_df$total, dataetiketter_antal_dec)
     }
-    p <- p + ggplot2::geom_text(
-      label_expr,
-      vjust = ifelse(plot_df$total >= 0, -0.5 - dataetiketter_justering_hojdled,
-                     1 + dataetiketter_justering_hojdled),
-      color = dataetiketter_farg, size = dataetikett_storlek, position = pos
-    )
+    if (diagram_liggande && !stacked && !overlapp) {
+      # Liggande diagram: etiketten ska ligga vid stapelns ände, åt samma håll som stapeln pekar (höger
+      # om positiva staplar, vänster om negativa). Det görs med hjust (vågrätt i det vridna diagrammet)
+      # i stället för vjust och en förskjutning av värdet. Tidigare lades etiketten ett datavärde bort,
+      # vilket blev fel avstånd beroende på axelns skala, och vjust flyttade den uppåt/nedåt.
+      p <- p + ggplot2::geom_text(
+        ggplot2::aes(y = .data$total, x = .data[[skickad_x_var]],
+                     label = etikett_text),
+        hjust = ifelse(plot_df$total >= 0, -0.15 - dataetiketter_justering_hojdled,
+                       1.15 + dataetiketter_justering_hojdled),
+        vjust = 0.5,
+        color = dataetiketter_farg, size = dataetikett_storlek, position = pos
+      )
+    } else {
+      p <- p + ggplot2::geom_text(
+        ggplot2::aes(y = .data$total + sign(.data$total), x = .data[[skickad_x_var]],
+                     label = etikett_text),
+        vjust = ifelse(plot_df$total >= 0, -0.5 - dataetiketter_justering_hojdled,
+                       1 + dataetiketter_justering_hojdled),
+        color = dataetiketter_farg, size = dataetikett_storlek, position = pos
+      )
+    }
   }
 
   if (diagram_liggande) p <- p + ggplot2::coord_flip()
@@ -361,7 +377,11 @@ SkapaStapelDiagram <- function(
       breaks = seq(st$min_yvar, st$max_yvar, by = st$maj_by_yvar),
       minor_breaks = if (stodlinjer_minor_tabort) NULL else seq(st$min_yvar, st$max_yvar, by = st$min_by_yvar),
       labels = intern_etikett_format(manual_y_axis_title),
-      limits = c(st$min_yvar, st$max_yvar), expand = c(0, 0)
+      limits = c(st$min_yvar, st$max_yvar),
+      # med dataetiketter får axeln lite luft i båda ändar, och etiketter som hamnar utanför axelns gräns
+      # behålls (annars tas de bort med varningen "Removed rows containing missing values")
+      expand = if (dataetiketter) ggplot2::expansion(mult = 0.07) else c(0, 0),
+      oob = if (dataetiketter) scales::oob_keep else scales::censor
     )
   } else {
     ggplot2::scale_y_continuous(labels = intern_etikett_format(manual_y_axis_title),

@@ -273,3 +273,44 @@ test_that("SkapaStapelDiagram: stapel_overlapp lägger grupperna över varandra 
 
   expect_error(bygg(stapel_overlapp = TRUE, geom_position_stack = TRUE), "samtidigt")
 })
+
+test_that("SkapaStapelDiagram: dataetiketter i liggande diagram ligger vid stapelns ände och tas inte bort", {
+  df <- data.frame(x = c("a", "b", "c"), y = c(-30, 12, 250))
+  bygg <- function(liggande) {
+    SkapaStapelDiagram(df, "x", "y", dataetiketter = TRUE, diagram_liggande = liggande,
+                       skriv_till_diagramfil = FALSE, output_mapp = tempdir(),
+                       filnamn_diagram = "test.png")
+  }
+
+  hamta_etiketter <- function(b) {
+    lager <- which(vapply(b$plot$layers, function(l) inherits(l$geom, "GeomText"), logical(1)))
+    b$data[[lager]]
+  }
+
+  # inga etiketter bortplockade (tidigare "Removed rows containing missing values") i något läge
+  for (liggande in c(TRUE, FALSE)) {
+    expect_no_warning(b <- ggplot2::ggplot_build(bygg(liggande)))
+    etiketter <- hamta_etiketter(b)
+    expect_equal(nrow(etiketter), 3)
+    expect_false(anyNA(etiketter$y))
+  }
+
+  # liggande: etiketten sitter på stapelns värde (inte förskjuten ett datavärde), åt samma håll som
+  # stapeln pekar: positiva staplar -> hjust < 0 (etiketten till höger), negativa -> hjust > 1 (till vänster)
+  etiketter <- hamta_etiketter(ggplot2::ggplot_build(bygg(TRUE)))
+  expect_setequal(etiketter$y, df$y)
+  expect_true(all(etiketter$hjust[etiketter$y > 0] < 0))
+  expect_true(all(etiketter$hjust[etiketter$y < 0] > 1))
+})
+
+test_that("SkapaStapelDiagram: liggande diagram ger inga varningar och behåller bokstavsordning (vänd med vand_sortering)", {
+  df <- data.frame(x = c("b", "c", "a"), y = c(1, 2, 3))
+  bygg <- function(vand) {
+    SkapaStapelDiagram(df, "x", "y", diagram_liggande = TRUE, vand_sortering = vand,
+                       skriv_till_diagramfil = FALSE, output_mapp = tempdir(),
+                       filnamn_diagram = "test.png")
+  }
+  expect_no_warning(p <- bygg(FALSE))
+  expect_equal(levels(p$data$x), c("a", "b", "c"))
+  expect_equal(levels(bygg(TRUE)$data$x), c("c", "b", "a"))
+})

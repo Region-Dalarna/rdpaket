@@ -1,3 +1,10 @@
+# rddiagram 0.0.0.9048
+
+* `SkapaStapelDiagram(dataetiketter = TRUE)`, liggande diagram: etiketterna ligger nu vid stapelns ände, till höger om positiva och till vänster om negativa staplar (hjust i det vridna diagrammet). Tidigare förskjöts etiketten ett datavärde i y-led, vilket gav fel avstånd beroende på axelns skala, och vjust lade den ovanför/under stapeln i stället för bredvid.
+* Med `dataetiketter = TRUE` får y-axeln lite luft i båda ändar och etiketter utanför axelns gräns behålls. Tidigare togs etiketter vid de största staplarna bort med varningen "Removed rows containing missing values (`geom_text()`)", och etiketten för en stapel som nådde axelns gräns hamnade utanför.
+* Liggande diagram utan värdesortering gav 16 varningar ("argument is not numeric or logical: returning NA") av ett `reorder()` på kategorinamnen. Kategorierna behåller nu sin nivåordning utan varning (samma ordning som förut; `vand_sortering = TRUE` vänder den).
+* Nya tester för dataetiketter och kategoriordning.
+
 # rddiagram 0.0.0.9047
 
 * `SkapaStapelDiagram()`: staplade diagram med både positiva och negativa värden och facet (`facet_scale = "fixed"`) beräknade y-axelns gräns över alla paneler ihop (staplarna i olika paneler summerades). Gränsen räknas nu per panel och x-värde.
