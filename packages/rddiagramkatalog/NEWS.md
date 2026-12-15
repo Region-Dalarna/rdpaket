@@ -1,3 +1,9 @@
+# rddiagramkatalog 0.0.0.9148
+
+* `diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb()`: ny parameter `forandring` (`"antal"`, standard, eller `"procent"` för procentuell förändring jämfört med den tidigare månaden) och ny `sortera_bransch` (`"ingen"`, standard, `"fallande"` eller `"stigande"`; sorteringen görs på branschens totala förändring över de grupper som visas, så att alla paneler får samma ordning). Filnamnet får suffix `_procent` respektive `_sortfall`/`_sortstig`. Standardanropet ger samma diagram, data och filnamn som tidigare (verifierat mot SCB:s data).
+* Ny `diag_bas_syss_per_bransch_kvartal_jmfr_1ar_tillbaka_scb()`: samma diagram för kvartal, från SCB:s preliminära BAS-tabell per kvartal (TAB3786, från 2020 kvartal 1). `jamfor_antal_kvartal_bakat` (standard 4, dvs. samma kvartal ett år tillbaka) och `tid_koder` (`"9999"` = senaste, annars t.ex. `"2026K2"`), med tydliga felmeddelanden om kvartalet inte finns eller saknar jämförelsekvartal. Kvartalsdata är inte säsongsrensade.
+* Intern gemensam logik för de två funktionerna i `R/intern_bas_syss_bransch.R` (beräkning av förändring, sortering, titel/filnamn och ritning).
+
 # rddiagramkatalog 0.0.0.9137
 
 * Endast versionshöjning, för test av uppdateringsprocessen.
