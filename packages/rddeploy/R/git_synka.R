@@ -146,6 +146,10 @@ github_synka <- function(repo,
 
   if (lage$behind > 0) {
     tagg <- format(Sys.time(), "backup-fore-synk-%Y%m%d-%H%M%S")
+    befintliga <- gert::git_tag_list(repo = repo_sokvag)$name
+    if (tagg %in% befintliga) {   # två synkar inom samma sekund
+      tagg <- paste0(tagg, "-", sum(startsWith(befintliga, tagg)) + 1)
+    }
     gert::git_tag_create(tagg, message = "Backup innan github_synka()", repo = repo_sokvag)
     cli::cli_alert_info(
       "Backup-tagg {.val {tagg}} satt. Gå tillbaka med {.code gert::git_reset_hard(\"{tagg}\", repo = \"...\")} vid behov."

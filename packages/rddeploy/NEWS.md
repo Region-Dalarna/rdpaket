@@ -1,3 +1,7 @@
+# rddeploy 0.0.0.9046
+
+- `github_synka()`: två synkar inom samma sekund kraschade på en redan existerande backup-tagg; taggnamnet görs nu unikt.
+
 # rddeploy 0.0.0.9045
 
 - Ny `github_synka()` (och `github_synka_analytikernatverket()`) för när lokalt repo och GitHub hamnat i

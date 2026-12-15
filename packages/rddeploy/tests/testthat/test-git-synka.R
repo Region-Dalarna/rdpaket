@@ -137,3 +137,14 @@ test_that("github_commit_push: avvisad push synkas och görs om automatiskt", {
   ab <- gert::git_ahead_behind(repo = r$min)
   expect_identical(ab$local, ab$upstream)
 })
+
+test_that("github_synka: två synkar inom samma sekund ger olika backup-taggar", {
+  testthat::local_mocked_bindings(rddeploy_pat = function(...) invisible("dummy"))
+  r <- gor_synk_repon()
+  skriv_commit(r$kollega, "k1.txt", "k", "kollega 1")
+  gert::git_push(repo = r$kollega)
+  gert::git_tag_create(format(Sys.time(), "backup-fore-synk-%Y%m%d-%H%M%S"),
+                       message = "x", repo = r$min)
+  # en tagg med samma tidsstämpel (eller nästa sekund) får inte stoppa synken
+  expect_true(suppressMessages(github_synka(r$repo, grundsokvag = r$grund)))
+})
