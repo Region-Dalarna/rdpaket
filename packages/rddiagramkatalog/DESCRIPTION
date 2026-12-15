@@ -1,6 +1,6 @@
 Package: rddiagramkatalog
 Title: Katalog av färdiga diagramfunktioner för Region Dalarnas rapporter
-Version: 0.0.0.9148
+Version: 0.0.0.9149
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -64,7 +64,8 @@ Suggests:
     rstudioapi,
     shiny,
     testthat (>= 3.0.0),
-    webshot2
+    webshot2,
+    withr
 Config/testthat/edition: 3
 URL: https://github.com/Region-Dalarna/rdpaket
 BugReports: https://github.com/Region-Dalarna/rdpaket/issues

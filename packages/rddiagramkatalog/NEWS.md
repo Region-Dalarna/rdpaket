@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9149
+
+* Ny testmapp (`tests/testthat`, kör med `devtools::test()` eller `testthat::test_local()`). Inga tester behöver SCB eller nätverk. `test-konventioner.R` kontrollerar automatiskt reglerna i `KONVENTIONER.md` för alla exporterade `diag_*()`/`karta_*()`-funktioner: namn med gemener, alla parametrar med standardvärde och inga `library()`, `require()`, `p_load()` eller `setwd()`. Äldre funktioner som fortfarande anropar `source()` eller `install.packages()` (och `diag_BNP_forandring_SCB` med versaler i namnet) står som kända undantag i testfilen; en ny funktion som bryter mot en regel ger ett testfel. `test-bas-syss-bransch.R` testar månads- och kvartalsdiagrammet för sysselsatta per bransch (förändring i antal och procent, sortering, felmeddelanden) mot påhittad data. `withr` har lagts till i Suggests.
+
 # rddiagramkatalog 0.0.0.9148
 
 * `diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb()`: ny parameter `forandring` (`"antal"`, standard, eller `"procent"` för procentuell förändring jämfört med den tidigare månaden) och ny `sortera_bransch` (`"ingen"`, standard, `"fallande"` eller `"stigande"`; sorteringen görs på branschens totala förändring över de grupper som visas, så att alla paneler får samma ordning). Filnamnet får suffix `_procent` respektive `_sortfall`/`_sortstig`. Standardanropet ger samma diagram, data och filnamn som tidigare (verifierat mot SCB:s data).
