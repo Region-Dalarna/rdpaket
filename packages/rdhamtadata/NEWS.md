@@ -1,3 +1,7 @@
+# rdhamtadata 0.0.0.9009
+
+* Ny `hamta_sysselsatta_lan_ar_scb()`: sysselsatta efter arbetsställets belägenhet (dagbefolkning) per län och riket, årsvis från 2008, som nämnare till t.ex. varsel per 1 000 sysselsatta. Kedjar RAMS (TAB900 för 2008-2018, TAB5837 för 2019; 16+ år) och BAS (TAB3785 från 2020; 15-74 år), så serien har ett litet nivåskifte mellan 2019 och 2020. Sparas under sessionen.
+
 # rdhamtadata 0.0.0.9008
 
 * Ny `hamta_varsel_lan_af()`: antal personer berörda av varsel per län, månad och näringsgren från Arbetsförmedlingens Statistikverktyg (2010 och framåt, uppdaterat löpande). Verktyget saknar API och AF:s Excelfiler uppdaterades bara till mars 2026, så datat hämtas ur verktygets exportfunktion med en webbläsare (`skrapa` + `selenider`, i Suggests) utifrån en sparad länk till urval; en manuellt nedladdad CSV kan anges med `fil`. Riket läggs till som summan av alla län och "Ingen uppgift" (stämmer med AF:s riksserie för 194 av 195 jämförda månader). Kolumnen `sni_version` skiljer SNI 2007 från SNI 2025 (införd januari 2026). `varsel_af_rensa_cache()` tömmer sessionens cache.
