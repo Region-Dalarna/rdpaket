@@ -8,3 +8,7 @@
 *.Rcheck/
 *.tar.gz
 docs/
+
+# testthat: felrapporter från misslyckade körningar
+_problems/
+testthat-problems.rds

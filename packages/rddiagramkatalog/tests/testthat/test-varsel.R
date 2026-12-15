@@ -1,0 +1,152 @@
+# diag_varsel_lan_af() mot påhittad data (rdhamtadata::hamta_varsel_lan_af() mockas, inget nätverk).
+# 17 månader (2025-01 till 2026-05), SNI 2007 t.o.m. 2025-12 och SNI 2025 från 2026-01, län 01 och 20,
+# "Ingen uppgift" (99) och Riket (00). Antal = månadsnummer (1..17) gånger en faktor per län/bransch,
+# så att alla summor går att räkna ut för hand.
+gor_varsel <- function() {
+  manader <- seq(as.Date("2025-01-01"), by = "month", length.out = 17)
+  rader <- expand.grid(
+    manad = manader,
+    lan = c("01", "20", "99"),
+    bransch = c("A", "J", "K"),
+    stringsAsFactors = FALSE
+  )
+  rader$mnr <- match(rader$manad, manader)
+  rader$sni_version <- ifelse(rader$manad >= as.Date("2026-01-01"), "SNI 2025", "SNI 2007")
+  # SNI 2007 har A och J, SNI 2025 har A och K
+  rader <- rader[(rader$sni_version == "SNI 2007" & rader$bransch %in% c("A", "J")) |
+                   (rader$sni_version == "SNI 2025" & rader$bransch %in% c("A", "K")), ]
+  faktor <- c("01" = 10, "20" = 1, "99" = 0.5)[rader$lan]
+  bfak <- c(A = 1, J = 2, K = 3)[rader$bransch]
+  df <- tibble::tibble(
+    ar = as.integer(format(rader$manad, "%Y")),
+    manad = rader$manad,
+    period = format(rader$manad, "%Y-%m"),
+    regionkod = rader$lan,
+    region = c("01" = "Stockholms län", "20" = "Dalarnas län", "99" = "Ingen uppgift")[rader$lan],
+    sni_version = rader$sni_version,
+    sni_kod = rader$bransch,
+    bransch = c(A = "Jordbruk", J = "Information (SNI 2007)", K = "Telekom (SNI 2025)")[rader$bransch],
+    antal = as.integer(rader$mnr * faktor * bfak * 2)   # *2 så att 0,5 ger heltal
+  )
+  riket <- df |>
+    dplyr::group_by(ar, manad, period, sni_version, sni_kod, bransch) |>
+    dplyr::summarise(antal = sum(antal), .groups = "drop") |>
+    dplyr::mutate(regionkod = "00", region = "Riket")
+  dplyr::bind_rows(df, riket[, names(df)])
+}
+
+mocka_varsel <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    hamta_varsel_lan_af = function(...) gor_varsel(),
+    .package = "rdhamtadata", .env = env
+  )
+}
+
+bygg <- function(...) diag_varsel_lan_af(skriv_diagramfil = FALSE, ...)
+
+test_that("standard ger alla fem diagram med förväntade namn", {
+  mocka_varsel()
+  res <- bygg()
+  expect_named(res, c("varsel_lan_2026-05", "varsel_lan_12man_2026-05", "varsel_tidsserie_dalarna",
+                      "varsel_bransch_dalarna_2026-05", "varsel_bransch_dalarna_12man_2026-05"))
+  expect_true(all(vapply(res, inherits, logical(1), "ggplot")))
+})
+
+test_that("diagram väljer vilka som skapas", {
+  mocka_varsel()
+  expect_named(bygg(diagram = "tidsserie"), "varsel_tidsserie_dalarna")
+  expect_named(bygg(diagram = c("lan_manad", "bransch_manad")),
+               c("varsel_lan_2026-05", "varsel_bransch_dalarna_2026-05"))
+  expect_error(bygg(diagram = "finns_inte"))
+})
+
+test_that("länsjämförelse för en månad: summerat över näringsgrenar, utan Riket och Ingen uppgift, valt län markerat", {
+  mocka_varsel()
+  res <- bygg(diagram = "lan_manad", region_vekt = "20")
+  d <- res[[1]]$data
+  expect_setequal(as.character(d$lan), c("Stockholm", "Dalarna"))
+  # maj 2026 = månad 17, SNI 2025 (A och K): Dalarna 17*1*(1+3)*2, Stockholm 17*10*(1+3)*2
+  expect_equal(d$total[d$lan == "Dalarna"], 17 * 1 * 4 * 2)
+  expect_equal(d$total[d$lan == "Stockholm"], 17 * 10 * 4 * 2)
+  expect_equal(as.character(d$markering[d$lan == "Dalarna"]), "Valt län")
+  expect_equal(as.character(d$markering[d$lan == "Stockholm"]), "Övriga län")
+})
+
+test_that("tid_koder väljer månad: 2026-02, 202602 och senaste; fel månad ger fel", {
+  mocka_varsel()
+  expect_named(bygg(diagram = "lan_manad", tid_koder = "2026-02"), "varsel_lan_2026-02")
+  expect_named(bygg(diagram = "lan_manad", tid_koder = "202602"), "varsel_lan_2026-02")
+  expect_named(bygg(diagram = "lan_manad", tid_koder = "9999"), "varsel_lan_2026-05")
+  d <- bygg(diagram = "lan_manad", tid_koder = "2026-02")[[1]]$data
+  expect_equal(d$total[d$lan == "Dalarna"], 14 * 1 * 4 * 2)
+  expect_error(bygg(diagram = "lan_manad", tid_koder = "2030-01"), "finns inte i datat")
+  expect_error(bygg(diagram = "lan_manad", tid_koder = "maj"), "Kan inte tolka")
+})
+
+test_that("tolvmånaders länsjämförelse summerar exakt tolv månader till och med vald månad", {
+  mocka_varsel()
+  res <- bygg(diagram = "lan_12manader", region_vekt = "20")
+  d <- res[[1]]$data
+  # 2025-06 .. 2026-05 = månad 6..17. 2025-06..2025-12 är A+J (1+2), 2026-01..2026-05 är A+K (1+3)
+  forvantat <- (sum(6:12) * 3 + sum(13:17) * 4) * 1 * 2
+  expect_equal(d$total[d$lan == "Dalarna"], forvantat)
+})
+
+test_that("tidsserien har en punkt per månad och börjar vid tidsserie_fran", {
+  mocka_varsel()
+  d <- bygg(diagram = "tidsserie")[[1]]$data
+  expect_equal(nrow(d), 17)
+  d2 <- bygg(diagram = "tidsserie", tidsserie_fran = "2025-07")[[1]]$data
+  expect_equal(nrow(d2), 11)
+  expect_equal(as.character(d2$manad_ar[1]), "jul 2025")
+  # Dalarna maj 2026: (1+3)*17*2
+  expect_equal(d$total[nrow(d)], 17 * 4 * 2)
+})
+
+test_that("riket (00) fungerar som region och ger rätt namn", {
+  mocka_varsel()
+  res <- bygg(diagram = c("tidsserie", "bransch_manad"), region_vekt = "00")
+  expect_named(res, c("varsel_tidsserie_riket", "varsel_bransch_riket_2026-05"))
+  expect_match(res[[1]]$labels$title, "i riket$")
+})
+
+test_that("flera regioner ger ett tidsserie- och näringsgrensdiagram per region", {
+  mocka_varsel()
+  res <- bygg(diagram = c("tidsserie", "bransch_manad"), region_vekt = c("20", "01"))
+  expect_equal(length(res), 4)
+  expect_true(all(c("varsel_tidsserie_dalarna", "varsel_tidsserie_stockholm") %in% names(res)))
+})
+
+test_that("näringsgrensdiagrammet för en månad summerar rätt per näringsgren", {
+  mocka_varsel()
+  d <- bygg(diagram = "bransch_manad")[[1]]$data
+  expect_setequal(as.character(d$bransch_etikett), c("Jordbruk", "Telekom (SNI 2025)"))
+  expect_equal(d$total[d$bransch_etikett == "Jordbruk"], 17 * 1 * 2)
+  expect_equal(d$total[d$bransch_etikett == "Telekom (SNI 2025)"], 17 * 3 * 2)
+})
+
+test_that("näringsgrenar för tolv månader använder bara månader med samma SNI som den senaste", {
+  mocka_varsel()
+  res <- bygg(diagram = "bransch_12manader")
+  d <- res[[1]]$data
+  # bara 2026-01..2026-05 (månad 13..17), inte de sju månaderna 2025-06..2025-12 med SNI 2007
+  expect_equal(d$total[d$bransch_etikett == "Jordbruk"], sum(13:17) * 1 * 2)
+  expect_false(any(grepl("SNI 2007", d$bransch_etikett)))
+  expect_match(res[[1]]$labels$caption, "Endast 5 månader")
+  expect_match(res[[1]]$labels$title, "5 månader till och med maj 2026")
+})
+
+test_that("okänd regionkod ger fel", {
+  mocka_varsel()
+  expect_error(bygg(region_vekt = "77"), "Okänd regionkod")
+})
+
+test_that("intern_varsel_tolka_manad och textfunktionerna", {
+  manader <- seq(as.Date("2026-01-01"), by = "month", length.out = 3)
+  expect_equal(rddiagramkatalog:::intern_varsel_tolka_manad("9999", manader), as.Date("2026-03-01"))
+  expect_equal(rddiagramkatalog:::intern_varsel_tolka_manad("2026-02", manader), as.Date("2026-02-01"))
+  expect_equal(rddiagramkatalog:::intern_varsel_manadtext(as.Date("2026-03-01")), "mars 2026")
+  expect_equal(rddiagramkatalog:::intern_varsel_manadtext(as.Date("2026-03-01"), kort = TRUE), "mar 2026")
+  expect_equal(rddiagramkatalog:::intern_varsel_intervalltext(manader), "jan 2026 till mar 2026")
+  expect_equal(rddiagramkatalog:::intern_varsel_filnamnsdel("Västra Götaland"), "vastragotaland")
+})
