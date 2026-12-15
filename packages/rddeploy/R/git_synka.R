@@ -84,6 +84,14 @@ intern_synk_skriv_commits <- function(rader, rubrik) {
 #' [github_los_konflikt()]; kör sedan [github_commit_push()] (eller
 #' `github_synka()` igen) för att pusha.
 #'
+#' **Divergens är inte samma sak som en konflikt.** Att historikerna skiljer
+#' sig åt (du har egna opushade commits OCH GitHub har nya du saknar) betyder
+#' bara att de behöver vävas ihop - det går oftast automatiskt. En konflikt
+#' uppstår bara om SAMMA RADER i samma fil har ändrats på olika sätt på båda
+#' sidor, så att git inte kan väva ihop dem själv - och då är det exakt
+#' samma sorts konflikt (och samma [github_los_konflikt()]) som efter en
+#' vanlig `git pull` eller en krockande [github_backa_commit()].
+#'
 #' @param repo Reponamn.
 #' @param strategi `"rebase"` (standard; rakare historik) eller `"merge"`
 #'   (skriver aldrig om dina commits). Bara relevant vid divergerad historik.

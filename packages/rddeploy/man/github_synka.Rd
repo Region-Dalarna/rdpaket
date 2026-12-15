@@ -61,6 +61,14 @@ stannar (committa eller stasha först). Ger en \code{rebase} en konflikt avbryts
 den och \code{merge} provas i stället, så att konflikten kan lösas med
 \code{\link[=github_los_konflikt]{github_los_konflikt()}}; kör sedan \code{\link[=github_commit_push]{github_commit_push()}} (eller
 \code{github_synka()} igen) för att pusha.
+
+\strong{Divergens är inte samma sak som en konflikt.} Att historikerna skiljer
+sig åt (du har egna opushade commits OCH GitHub har nya du saknar) betyder
+bara att de behöver vävas ihop - det går oftast automatiskt. En konflikt
+uppstår bara om SAMMA RADER i samma fil har ändrats på olika sätt på båda
+sidor, så att git inte kan väva ihop dem själv - och då är det exakt
+samma sorts konflikt (och samma \code{\link[=github_los_konflikt]{github_los_konflikt()}}) som efter en
+vanlig \verb{git pull} eller en krockande \code{\link[=github_backa_commit]{github_backa_commit()}}.
 }
 \examples{
 \dontrun{
