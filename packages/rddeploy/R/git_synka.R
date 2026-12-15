@@ -1,4 +1,16 @@
 # Synka ett lokalt repo som hamnat i otakt med GitHub.
+#
+# "Synka" och "konflikt" löser två olika problem, men kan mynna ut i samma
+# sak. En synk-situation är bara att de två historikerna skiljer sig åt
+# (du har egna opushade commits OCH GitHub har nya du saknar) - det är INTE i
+# sig en konflikt, bara två historiker som behöver vävas ihop (rebase eller
+# merge). En konflikt uppstår bara om SAMMA RADER i samma fil har ändrats på
+# olika sätt på båda sidor, så att git inte kan väva ihop dem automatiskt.
+# Om rebasen/mergen nedan (intern_synk_rebase()/intern_synk_merge()) råkar ge
+# en sådan textkonflikt stannar den och hänvisar till github_los_konflikt() -
+# exakt samma mekanism som används vid en konflikt efter github_backa_commit()
+# eller en vanlig pull. En synk behöver alltså inte alls ge en konflikt (t.ex.
+# om ni ändrat olika filer går det ihop automatiskt).
 
 # Kör git via CLI:n (rebase/merge/log hanteras bättre där än i gert). Returnerar
 # en lista med utdata och statuskod; kastar aldrig fel.
@@ -198,7 +210,11 @@ intern_synk_rebase <- function(repo_sokvag, branch) {
     cli::cli_alert_danger("Rebase misslyckades: {paste(res$ut, collapse = ' ')}")
     return(FALSE)
   }
-  cli::cli_alert_warning("Rebase gav konflikt och avbröts. Provar merge i stället, så att konflikten kan lösas.")
+  cli::cli_alert_warning(c(
+    "Rebase gav konflikt och avbröts - samma rader har ändrats på båda sidor, ",
+    "så git kunde inte väva ihop historikerna automatiskt. Provar merge i ",
+    "stället, så att konflikten kan lösas."
+  ))
   intern_synk_merge(repo_sokvag, branch)
 }
 
@@ -210,8 +226,10 @@ intern_synk_merge <- function(repo_sokvag, branch) {
   }
   if (nrow(gert::git_conflicts(repo = repo_sokvag)) > 0) {
     cli::cli_alert_warning(c(
-      "Konflikt vid sammanslagningen. Lös den med {.fn github_los_konflikt}, ",
-      "och pusha sedan med {.fn github_commit_push}."
+      "Konflikt vid sammanslagningen - samma rader i samma fil(er) har ",
+      "ändrats på båda sidor, så git kunde inte väva ihop detta automatiskt. ",
+      "Lös den med {.fn github_los_konflikt}, och pusha sedan med ",
+      "{.fn github_commit_push}."
     ))
   } else {
     cli::cli_alert_danger("Merge misslyckades: {paste(res$ut, collapse = ' ')}")

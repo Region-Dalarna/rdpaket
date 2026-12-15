@@ -50,8 +50,9 @@ väljs en sådan i gadget-listan) finns två sätt:
 rör inget annat (\verb{git revert}). Kan ge en konflikt om nyare commits rör
 samma rader - lös den då med \code{\link[=github_los_konflikt]{github_los_konflikt()}} och pusha sedan
 själv.
-\item \code{"aterstall_allt_hit"}: kastar bort ALLA ändringar efter den valda
-commiten, som en enda ny commit.
+\item \code{"aterstall_allt_hit"}: återställer filerna till exakt det skick de hade
+VID den valda commiten (dess egna ändringar ingår och behålls) och kastar
+bort ALLA ändringar i commits som kom EFTER den, som en enda ny commit.
 }
 
 Finns \code{shiny}, \code{miniUI}, \code{diffr} och \code{DT} installerade, sessionen är

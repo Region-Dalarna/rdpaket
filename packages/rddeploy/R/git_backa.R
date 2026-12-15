@@ -10,8 +10,9 @@
 #'   rör inget annat (`git revert`). Kan ge en konflikt om nyare commits rör
 #'   samma rader - lös den då med [github_los_konflikt()] och pusha sedan
 #'   själv.
-#' - `"aterstall_allt_hit"`: kastar bort ALLA ändringar efter den valda
-#'   commiten, som en enda ny commit.
+#' - `"aterstall_allt_hit"`: återställer filerna till exakt det skick de hade
+#'   VID den valda commiten (dess egna ändringar ingår och behålls) och kastar
+#'   bort ALLA ändringar i commits som kom EFTER den, som en enda ny commit.
 #'
 #' Finns `shiny`, `miniUI`, `diffr` och `DT` installerade, sessionen är
 #' interaktiv och `commit` inte redan är angiven, öppnas ett gadget-fönster
@@ -203,8 +204,8 @@ intern_backa_gadget <- function(repo_sokvag, max_lista = 30) {
           shiny::radioButtons(
             "metod", "Hur vill du backa till denna commit?",
             choices = c(
-              "Ångra bara denna commit"                                = "angra_endast_denna",
-              "Återställ allt till denna commit (kasserar allt efter)" = "aterstall_allt_hit"
+              "Ångra bara denna commit"                                                           = "angra_endast_denna",
+              "Återställ allt till OCH MED denna commit (kasserar allt som kom EFTER den, inte den själv)" = "aterstall_allt_hit"
             )
           )
         }
