@@ -22,40 +22,19 @@ Vill du hellre slippa steg 2–7 kan du skicka filen från steg 1 till Peter Mö
 
 Starta en ny chatt. **Bifoga**:
 
-1. `KONVENTIONER.md` (ladda ner från länken ovan, eller klistra in innehållet). Claude i chatten når oftast inte GitHub själv.
-2. En eller två befintliga funktioner som liknar det du vill göra, från mappen `packages/rddiagramkatalog/R/` (t.ex. `diag_ledamoter_val_scb.R` för SCB-data eller `diag_hemtjanst_aldre_kolada.R` för Kolada). Claude härmar då stilen exakt.
-3. Ditt färdiga skript, om du har ett. Annars en beskrivning av diagrammet.
+1. `INSTRUKTION_TILL_CLAUDE_CHATT.md` (instruktionen som Claude följer; ligger i samma mapp som den här filen).
+2. `KONVENTIONER.md` (ladda ner från länken ovan). Claude i chatten når oftast inte GitHub själv.
+3. En eller två befintliga funktioner som liknar det du vill göra, från mappen `packages/rddiagramkatalog/R/` (t.ex. `diag_ledamoter_val_scb.R` för SCB-data eller `diag_hemtjanst_aldre_kolada.R` för Kolada). Claude härmar då stilen.
+4. Ditt färdiga skript, om du har ett.
 
-Klistra sedan in den här texten och fyll i det som står inom `< >`:
+Skriv sedan till exempel:
 
 ```
-Du ska skriva en ny diagramfunktion till R-paketet rddiagramkatalog (Region Dalarna).
-Följ KONVENTIONER.md som är bifogad, och härma stilen i de bifogade exempelfunktionerna.
-
-Diagram: <vad diagrammet visar, t.ex. "Andel sjukskrivna per kön i Dalarnas kommuner">
-Datakälla: <SCB-tabell/TAB-kod, Kolada-nyckeltal, Arbetsförmedlingen, ...>
-Funktionsnamn: <förslag, annars föreslår du ett enligt namnkonventionen>
-<Ett färdigt skript bifogas och ska omvandlas till en funktion.>  (ta bort raden om det inte stämmer)
-
-Krav:
-- En funktion som heter diag_<beskrivning>_<källa>() i en egen fil R/<funktionsnamn>.R.
-- Alla parametrar har standardvärden så att funktionen går att köra utan argument.
-  Använd standardnamnen från KONVENTIONER.md (region_vekt, tid_koder, diagram_capt
-  för källtext, utmapp, skriv_diagramfil, returnera_data, returnera_figur osv.).
-- Returnera alltid en namngiven lista med ggplot-objekt.
-- Fullt namnrymd överallt (dplyr::filter, osv.), inget library(), inget source() mot andra repon.
-- Använd rddiagram::SkapaStapelDiagram()/SkapaLinjeDiagram(), rddiagram::diagramfarger(),
-  rddiagram::skriv_till_diagramfil() och rdverktyg-funktionerna enligt konventionerna.
-- SCB-data hämtas med pxweb2r (inte gamla pxweb).
-- Full roxygen-dokumentation (@param för varje parameter, @return, @export).
-- Skriv svenska kommentarer.
-
-Lämna tillbaka:
-1. Hela filen R/<funktionsnamn>.R i ett kodblock.
-2. En lista på alla R-paket som funktionen använder (så jag kan se om de finns i DESCRIPTION).
-3. Ett förslag på en NEWS-rad (en eller två meningar: vad funktionen gör).
-4. Allt du är osäker på eller har antagit, t.ex. tabellkoder du inte kunnat verifiera.
+Följ instruktionen i INSTRUKTION_TILL_CLAUDE_CHATT.md och hjälp mig lägga till ett nytt
+diagram i rddiagramkatalog: <en mening om vad diagrammet ska visa>.
 ```
+
+Claude ställer sedan de frågor den behöver (datakälla, tabell, regioner, tid, funktionsnamn m.m.) och lämnar tillbaka funktionsfilen, en NEWS-text och en checklista med stegen nedan, ifyllda med rätt namn och versionsnummer.
 
 **Claude kan inte köra koden.** Funktionen är därför ett utkast tills du har testat den (steg 4). Hitta på inga tabellkoder: om Claude gissar en SCB-tabell eller ett Kolada-nyckeltal, kontrollera mot källan. Ber du Claude "kontrollera mot SCB" kan den ofta inte det, så räkna med att du verifierar.
 
