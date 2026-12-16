@@ -5,45 +5,21 @@
 \title{Diagram: hushållens konsumtionsbaserade utsläpp (SEI)}
 \usage{
 diag_utslapp_konsumtion_sei(
-  utmapp = rdverktyg::utskriftsmapp(),
   region_vekt = rdverktyg::hamtaAllaLan(),
-  skriv_diagramfil = TRUE,
-  diag_lan = TRUE,
-  diag_kommun = TRUE,
-  returnera_data = FALSE,
-  returnera_figur = TRUE,
-  diag_fargvekt = rddiagram::diagramfarger("rus_sex"),
-  diag_fargvekt_fokus = rddiagram::diagramfarger("rus_tre_fokus"),
   jmf = c("00", "20"),
   lan_kommun = "20",
   fokus_region = "20",
+  diag_lan = TRUE,
+  diag_kommun = TRUE,
+  utmapp = rdverktyg::utskriftsmapp(),
+  returnera_data = FALSE,
   ggobjektfilnamn_utan_tid = TRUE,
-  data_namm_lan = "konsumtionskompassen_lan_df",
-  data_namm_kommun = "konsumtionskompassen_kommun_df"
+  skriv_diagramfil = TRUE
 )
 }
 \arguments{
-\item{utmapp}{Mapp där figurerna sparas. Måste finnas om
-\code{skriv_diagramfil = TRUE}.}
-
 \item{region_vekt}{Vilka regioner (regionkoder) som ska visas i
 länsjämförelsen. \code{"*"} ger alla regioner i tabellen.}
-
-\item{skriv_diagramfil}{Skall figurerna sparas.}
-
-\item{diag_lan}{Skapa diagram: länsjämförelse senaste år och tidsserie.}
-
-\item{diag_kommun}{Skapa diagram: kommunjämförelse för valt län senaste år.}
-
-\item{returnera_data}{Skall data läggas i R-studios globala miljö.}
-
-\item{returnera_figur}{Skall en lista med figurer returneras.}
-
-\item{diag_fargvekt}{Vilka färger som ska användas i tidsserien (en per
-region i \code{jmf}).}
-
-\item{diag_fargvekt_fokus}{Vilka färger som ska användas i
-jämförelsediagrammen (tre färger: övriga, fokusregion, Sverige).}
 
 \item{jmf}{Vilka regioner (regionkoder) som ska jämföras i tidsserien.}
 
@@ -52,8 +28,27 @@ jämförelsediagrammen (tre färger: övriga, fokusregion, Sverige).}
 \item{fokus_region}{Vilken region (regionkod) som ska markeras i
 länsjämförelsen (utöver Sverige).}
 
+\item{diag_lan}{Skapa diagram: länsjämförelse senaste år och tidsserie.}
+
+\item{diag_kommun}{Skapa diagram: kommunjämförelse för valt län senaste år.}
+
+\item{utmapp}{Mapp där figurerna sparas. Måste finnas om
+\code{skriv_diagramfil = TRUE}.}
+
+\item{returnera_data}{Skall data läggas i R-studios globala miljö.}
+
 \item{ggobjektfilnamn_utan_tid}{Om \code{TRUE} tas årtalen bort ur namnen på
 ggplot-objekten i den returnerade listan (för t.ex. R-markdownrapporter).}
+
+\item{skriv_diagramfil}{Skall figurerna sparas.}
+
+\item{returnera_figur}{Skall en lista med figurer returneras.}
+
+\item{diag_fargvekt}{Vilka färger som ska användas i tidsserien (en per
+region i \code{jmf}).}
+
+\item{diag_fargvekt_fokus}{Vilka färger som ska användas i
+jämförelsediagrammen (tre färger: övriga, fokusregion, Sverige).}
 
 \item{data_namm_lan}{Namn på dataobjektet för länsjämförelsen som läggs i
 globala miljön om \code{returnera_data = TRUE}.}

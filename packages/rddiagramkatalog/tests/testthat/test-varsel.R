@@ -58,7 +58,20 @@ mocka_sysselsatta <- function(env = parent.frame()) {
   )
 }
 
-bygg <- function(...) diag_varsel_lan_af(skriv_diagramfil = FALSE, ...)
+# Arbetsförmedlingens egen branschindelning som standard i testerna (de flesta tester räknar på den);
+# Region Dalarnas indelning testas för sig längre ned.
+bygg <- function(branschindelning = "af", ...) {
+  diag_varsel_lan_af(skriv_diagramfil = FALSE, branschindelning = branschindelning, ...)
+}
+
+mocka_branschnyckel <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    intern_hamta_branschnyckel = function() {
+      data.frame(Br15kod = c("A", "J", "0"), Bransch = c("Jord- och skogsbruk", "IT och kommunikation", "Okänt"))
+    },
+    .env = env
+  )
+}
 
 test_that("standard ger alla fem diagram med förväntade namn", {
   mocka_varsel()
@@ -213,4 +226,54 @@ test_that("matt = c('antal', 'per_1000') ger båda, och näringsgrensdiagrammen 
   )
   expect_named(res, c("varsel_lan_2026-05", "varsel_lan_2026-05_per1000", "varsel_bransch_dalarna_2026-05"))
   expect_error(bygg(matt = "procent"))
+})
+
+test_that("Region Dalarnas branschindelning slår ihop SNI 2007 och SNI 2025 och använder alla tolv månader", {
+  mocka_varsel()
+  mocka_branschnyckel()
+  d <- bygg(branschindelning = "rd", diagram = "bransch_12manader")[[1]]$data
+  expect_setequal(as.character(d$bransch_etikett), c("Jord- och skogsbruk", "IT och kommunikation"))
+  expect_equal(d$total[d$bransch_etikett == "Jord- och skogsbruk"], 2 * sum(6:17))
+  # J (SNI 2007) t.o.m. mnr 12, K (SNI 2025) från mnr 13: båda blir "IT och kommunikation"
+  expect_equal(d$total[d$bransch_etikett == "IT och kommunikation"], 4 * sum(6:12) + 6 * sum(13:17))
+})
+
+test_that("översättningen av SNI-avdelningar till Region Dalarnas branscher följer SNI-versionen", {
+  mocka_branschnyckel()
+  df <- tibble::tibble(sni_version = c("SNI 2007", "SNI 2025", "SNI 2025", "SNI 2007"),
+                       sni_kod = c("K", "K", "Z", "X"), bransch = "x")
+  res <- intern_varsel_bransch_rd(df)
+  expect_equal(res$sni_kod, c("K", "J", "0", "0"))
+  expect_equal(res$bransch, c("Okänt", "IT och kommunikation", "Okänt", "Okänt"))
+})
+
+test_that("visa_riket lägger till riket som egen svart stapel i länsjämförelsen", {
+  mocka_varsel()
+  d <- bygg(diagram = "lan_manad", visa_riket = TRUE)[[1]]
+  expect_true("Riket" %in% as.character(d$data$lan))
+  expect_true("#000000" %in% toupper(ggplot2::ggplot_build(d)$data[[1]]$fill) ||
+                "#000000" %in% tolower(ggplot2::ggplot_build(d)$data[[1]]$fill))
+  utan <- bygg(diagram = "lan_manad")[[1]]
+  expect_false("Riket" %in% as.character(utan$data$lan))
+})
+
+test_that("farg_lan = 'gron' ger ljus- och mörkgrönt i länsjämförelsen", {
+  mocka_varsel()
+  fyllning <- function(gg) unique(ggplot2::ggplot_build(gg)$data[[1]]$fill)
+  expect_setequal(fyllning(bygg(diagram = "lan_manad", farg_lan = "gron")[[1]]),
+                  rddiagram::diagramfarger("rus_tva_fokus"))
+})
+
+test_that("diagram utan varsel hoppas över men ritas om uteslut_tomma_diagram = FALSE", {
+  testthat::local_mocked_bindings(
+    hamta_varsel_lan_af = function(...) {
+      df <- gor_varsel()
+      df$antal[df$regionkod == "20"] <- 0L
+      df
+    },
+    .package = "rdhamtadata"
+  )
+  expect_message(res <- bygg(diagram = c("tidsserie", "bransch_manad")), "Hoppar över")
+  expect_length(res, 0)
+  expect_named(bygg(diagram = "tidsserie", uteslut_tomma_diagram = FALSE), "varsel_tidsserie_dalarna")
 })

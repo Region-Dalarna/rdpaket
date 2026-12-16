@@ -7,8 +7,7 @@
 diag_50proc_lonesumma_nms(
   utmapp = rdverktyg::utskriftsmapp(),
   skriv_diagramfil = TRUE,
-  returnera_data = FALSE,
-  visa_dataetiketter = FALSE
+  returnera_data = FALSE
 )
 }
 \arguments{

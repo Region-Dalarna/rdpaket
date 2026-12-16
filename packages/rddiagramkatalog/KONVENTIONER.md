@@ -82,6 +82,12 @@ på en egen färg i funktionen: lägg i så fall en ny namngiven färgskala i
   "paketets standardfärger" - funktionen slår då upp skalan med
   `diagramfarger("<namn>")`. Skriv inte ut hex-koder eller färgnamn som
   standardvärde i funktionens parameterlista.
+- Jämförelser mellan regioner använder en av två färgsättningar, och funktionen
+  bör låta användaren välja (jämför parametern `farg_lan` i
+  `diag_varsel_lan_af()`): **grå** för övriga regioner och **grön**
+  (`rd_gron`) för regionen i fokus, eller **ljusgrön** och **mörkgrön** ur
+  `rus_tva_fokus`. När riket visas som en egen stapel eller serie är den
+  **svart** (tredje färgen i `rus_tre_fokus`).
 - Kartor som visar både minskning och ökning kring noll använder
   `diagramfarger("rd_karta_rod_gron")` (profilens röda och gröna med vitt
   vid noll). Klassgränserna ska då vara symmetriska kring noll med ett mycket smalt

@@ -10,7 +10,7 @@ karta_lf_kraftfalt_scb(
   pendlingsar = 2022,
   region_vekt = "20",
   enskilt_troskelvarde = 20,
-  totalt_troskelvarde = 45,
+  totalt_troskelvarde = 35,
   primar_la_buffer = 2000,
   sekundar_la_buffer = 1000,
   gemensam_la_buffer = 5000,

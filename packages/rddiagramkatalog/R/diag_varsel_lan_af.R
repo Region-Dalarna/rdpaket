@@ -23,9 +23,10 @@
 #' tar en stund.
 #'
 #' **Näringsgrenar och SNI:** SNI 2025 infördes i januari 2026 och bokstavskoderna betyder delvis andra
-#' näringsgrenar än i SNI 2007. Näringsgrensdiagrammen för tolv månader använder därför bara de månader
-#' som har samma indelning som den senaste månaden (från januari 2026 tills tolv månader med den nya
-#' indelningen finns), och källtexten anger hur många månader som ingår. Totalerna per län påverkas inte.
+#' näringsgrenar än i SNI 2007. Med Region Dalarnas branschindelning (`branschindelning = "rd"`) förs
+#' båda versionerna till samma 15 branscher. Med Arbetsförmedlingens egen indelning (`"af"`) använder
+#' tolvmånadersdiagrammet bara de månader som har samma indelning som den senaste månaden, och källtexten
+#' anger hur många månader som ingår. Totalerna per län påverkas inte.
 #'
 #' @param diagram Vilka diagram som ska skapas, en eller flera av `"lan_manad"`, `"lan_12manader"`,
 #'   `"tidsserie"`, `"bransch_manad"` och `"bransch_12manader"`. Standard är alla.
@@ -41,8 +42,22 @@
 #' @param fil Sökväg till en CSV-fil som laddats ner ur Statistikverktyget. `NULL` = hämta automatiskt.
 #' @param diagram_capt Källtext under diagrammen. `NULL` = standardtext.
 #' @param utmapp Mapp där diagram sparas. Måste finnas om `skriv_diagramfil = TRUE`.
-#' @param diag_fargvekt Färger: två färger (övriga län, valt län) i länsjämförelserna och en färg för
-#'   övriga diagram. `NULL` = paketets standardfärger.
+#' @param diag_fargvekt Färger: två färger (övriga län, valt län), eller tre om riket visas (övriga
+#'   län, valt län, riket), i länsjämförelserna och en färg för övriga diagram. `NULL` = färgerna som
+#'   `farg_lan` anger.
+#' @param farg_lan Färgsättning av länsjämförelserna: `"gra_gron"` (standard) har övriga län grå och valt
+#'   län grönt, som i övriga jämförelsediagram; `"gron"` har övriga län ljusgröna och valt län mörkgrönt
+#'   (`rus_tva_fokus`). Riket (se `visa_riket`) är alltid svart.
+#' @param visa_riket TRUE om riket ska vara med som en egen stapel (svart) i länsjämförelserna. Standard
+#'   är `FALSE`, eftersom riket i antal är många gånger större än ett enskilt län; passar främst för
+#'   `matt = "per_1000"`.
+#' @param branschindelning Näringsgrensdiagrammen: `"rd"` (standard) använder Region Dalarnas
+#'   branschindelning och branschnamn, samma som i `diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb()`
+#'   (15 branscher; SNI 2007 och SNI 2025 översätts till samma grupper, så alla tolv månader kan
+#'   användas även över SNI-bytet). `"af"` använder Arbetsförmedlingens egna avdelningar och namn
+#'   (med begränsningen av tolvmånadersdiagrammet till månader med samma SNI-version).
+#' @param uteslut_tomma_diagram TRUE (standard) hoppar över diagram där det inte finns några varsel
+#'   (data saknas eller alla värden är noll) och skriver ett meddelande; `FALSE` ritar dem ändå.
 #' @param visa_logga_i_diagram TRUE om loggan ska visas i diagrammen.
 #' @param logga_sokvag Sökväg till logga.
 #' @param visa_dataetiketter Visa antal som etiketter vid staplarna (stapeldiagrammen). Standard är `FALSE`.
@@ -63,6 +78,10 @@ diag_varsel_lan_af <- function(
     diagram_capt = NULL,
     utmapp = rdverktyg::utskriftsmapp(),
     diag_fargvekt = NULL,
+    farg_lan = c("gra_gron", "gron"),
+    visa_riket = FALSE,
+    branschindelning = c("rd", "af"),
+    uteslut_tomma_diagram = TRUE,
     visa_logga_i_diagram = TRUE,
     logga_sokvag = NA,
     visa_dataetiketter = FALSE,
@@ -73,6 +92,8 @@ diag_varsel_lan_af <- function(
 
   diagram <- match.arg(diagram, several.ok = TRUE)
   matt <- match.arg(matt, choices = c("antal", "per_1000"), several.ok = TRUE)
+  farg_lan <- match.arg(farg_lan)
+  branschindelning <- match.arg(branschindelning)
   utmapp <- intern_sakerstall_utmapp(utmapp, skriv_diagramfil)
   region_vekt <- unique(sprintf("%02d", as.integer(region_vekt)))
 
@@ -80,6 +101,11 @@ diag_varsel_lan_af <- function(
   if (isTRUE(returnera_data)) assign("varsel_df", varsel, envir = .GlobalEnv)
 
   # nämnare till "per 1 000 sysselsatta" (bara om det efterfrågas och något diagram använder det)
+  hoppa_over <- function(df, kolumn, namn) {
+    tomt <- isTRUE(uteslut_tomma_diagram) && intern_varsel_ar_tomt(df, kolumn)
+    if (tomt) message("Hoppar över ", namn, ": inga varsel i urvalet.")
+    tomt
+  }
   behover_per_1000 <- "per_1000" %in% matt && any(c("lan_manad", "lan_12manader", "tidsserie") %in% diagram)
   sysselsatta <- if (behover_per_1000) rdhamtadata::hamta_sysselsatta_lan_ar_scb() else NULL
   if ("per_1000" %in% matt && any(c("bransch_manad", "bransch_12manader") %in% diagram)) {
@@ -128,7 +154,7 @@ diag_varsel_lan_af <- function(
   # ================================================ Länsjämförelser ==========================================
   if (any(c("lan_manad", "lan_12manader") %in% diagram)) {
     lan_df <- varsel |>
-      dplyr::filter(!regionkod %in% c("00", "99")) |>
+      dplyr::filter(regionkod != "99", visa_riket | regionkod != "00") |>
       dplyr::group_by(regionkod, region, manad) |>
       dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop")
 
@@ -148,11 +174,18 @@ diag_varsel_lan_af <- function(
       }
       df <- df |>
         dplyr::mutate(
-          lan = rdverktyg::skapa_kortnamn_lan(region),
-          markering = factor(ifelse(regionkod %in% region_vekt, "Valt län", "Övriga län"),
-                             levels = c("Övriga län", "Valt län"))
+          lan = ifelse(regionkod == "00", "Riket", rdverktyg::skapa_kortnamn_lan(region)),
+          markering = factor(ifelse(regionkod == "00", "Riket", ifelse(regionkod %in% region_vekt, "Valt län", "Övriga län")),
+                             levels = c("Övriga län", "Valt län", if (visa_riket) "Riket"))
         )
-      farger <- diag_fargvekt %||% c(rddiagram::diagramfarger("rd_gra")[1], rddiagram::diagramfarger("rd_gron")[1])
+      if (hoppa_over(df, "varde", paste0("länsdiagrammet", tid_txt))) return(invisible(NULL))
+      farger <- diag_fargvekt %||% if (farg_lan == "gron") {
+        rddiagram::diagramfarger("rus_tva_fokus")
+      } else {
+        c(rddiagram::diagramfarger("rd_gra")[1], rddiagram::diagramfarger("rd_gron")[1])
+      }
+      # riket är alltid svart
+      if (visa_riket && length(farger) == 2) farger <- c(farger, rddiagram::diagramfarger("rus_tre_fokus")[3])
       filnamn <- paste0("varsel_lan_", filnamn_del, tagg_per1000(typ), ".png")
       gg <- rddiagram::SkapaStapelDiagram(
         skickad_df = df,
@@ -212,6 +245,7 @@ diag_varsel_lan_af <- function(
           dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop") |>
           dplyr::arrange(manad)
         if (per1000) df <- per_1000_tillagg(df, ss_ar(df$manad)) else df$varde <- df$antal
+        if (hoppa_over(df, "varde", paste0("tidsserien", intern_varsel_i_region(kod, kortnamn(kod))))) next
         df <- dplyr::mutate(df, manad_ar = factor(intern_varsel_manadtext(manad, kort = TRUE),
                                                   levels = intern_varsel_manadtext(manad, kort = TRUE)))
         filnamn <- paste0("varsel_tidsserie_", intern_varsel_filnamnsdel(kortnamn(kod)), tagg_per1000(typ), ".png")
@@ -245,13 +279,22 @@ diag_varsel_lan_af <- function(
   # ================================================ Näringsgrenar ============================================
   if (any(c("bransch_manad", "bransch_12manader") %in% diagram)) {
     sni_senaste <- unique(varsel$sni_version[varsel$manad == senaste])
+    bransch_txt <- if (branschindelning == "rd") {
+      " Region Dalarnas branschindelning."
+    } else {
+      paste0(" Näringsgrenar enligt ", sni_senaste, ".")
+    }
     for (kod in region_vekt) {
       skapa_bransch <- function(manader_valda, titel, extra_capt, filnamn_del) {
         df <- varsel |>
           dplyr::filter(regionkod == kod, manad %in% manader_valda) |>
+          (\(d) if (branschindelning == "rd") intern_varsel_bransch_rd(d) else d)() |>
           dplyr::group_by(sni_kod, bransch) |>
           dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop") |>
           dplyr::mutate(bransch_etikett = stringr::str_wrap(stringr::str_trunc(bransch, 76), 38))
+        if (hoppa_over(df, "antal", paste0("näringsgrensdiagrammet", intern_varsel_i_region(kod, kortnamn(kod))))) {
+          return(invisible(NULL))
+        }
         filnamn <- paste0("varsel_bransch_", intern_varsel_filnamnsdel(kortnamn(kod)), "_", filnamn_del, ".png")
         gg <- rddiagram::SkapaStapelDiagram(
           skickad_df = df,
@@ -282,14 +325,14 @@ diag_varsel_lan_af <- function(
         skapa_bransch(
           senaste,
           paste0("Personer berörda av varsel per näringsgren, ", intern_varsel_manadtext(senaste)),
-          paste0(huvudkontor_txt, " Näringsgrenar enligt ", sni_senaste, "."),
+          paste0(huvudkontor_txt, bransch_txt),
           format(senaste, "%Y-%m")
         )
       }
       if ("bransch_12manader" %in% diagram) {
         # bara månader med samma indelning som den senaste (annars betyder bokstäverna olika saker)
         samma_sni <- manader[varsel$sni_version[match(manader, varsel$manad)] == sni_senaste]
-        manader_bransch <- intersect(fonster12, samma_sni)
+        manader_bransch <- if (branschindelning == "rd") fonster12 else intersect(fonster12, samma_sni)
         extra <- if (length(manader_bransch) < length(fonster12)) {
           paste0(" Endast ", length(manader_bransch), " månader (", intern_varsel_intervalltext(manader_bransch),
                  ") eftersom näringsgrensindelningen byttes till ", sni_senaste, ".")
@@ -300,7 +343,7 @@ diag_varsel_lan_af <- function(
           manader_bransch,
           paste0("Personer berörda av varsel per näringsgren, ", length(manader_bransch), " månader till och med ",
                  intern_varsel_manadtext(senaste)),
-          paste0(huvudkontor_txt, extra),
+          paste0(huvudkontor_txt, if (branschindelning == "rd") paste0(bransch_txt, " ", intern_varsel_intervalltext(manader_bransch), ".") else extra),
           paste0("12man_", format(senaste, "%Y-%m"))
         )
       }

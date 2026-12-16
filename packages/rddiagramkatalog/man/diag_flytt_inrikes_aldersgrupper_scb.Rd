@@ -14,7 +14,7 @@ diag_flytt_inrikes_aldersgrupper_scb(
   diag_flyttnetto_alder = TRUE,
   diag_alder_fokus = TRUE,
   diag_facet = FALSE,
-  visa_dataetiketter = FALSE,
+  visa_dataetiketter = TRUE,
   alder_grp = c(20, 30, 40, 50, 60),
   alder_grp_fokus = "20-29 år",
   demo = FALSE,
