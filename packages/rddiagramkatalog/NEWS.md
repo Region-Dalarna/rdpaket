@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9158
+
+* `diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb()`: trendlinjen hamnade utanför staplarna när inflyttningsåret är text i Excel-filen (diskret x-axel), så staplarna trycktes ihop längst till vänster. Linjen läggs nu på stapelns position om axeln är diskret och på årtalet om den är kontinuerlig. Nytt test för textår.
+
 # rddiagramkatalog 0.0.0.9157
 
 * `diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb()`: nya parametrar `visa_trendlinje` (standard `FALSE`) som lägger en trendlinje per kommun över staplarna, och `trendlinje_metod` (`"lm"` = rät linje, standard, eller `"loess"` = mjukad kurva). Med trendlinje får filen ändelsen `_trend`. Ny testfil `test-inflyttare-kvarboende.R`.

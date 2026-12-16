@@ -74,11 +74,21 @@ diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb <- function(
     output_mapp = utmapp,
     filnamn_diagram = diagramfil)
 
-  # Trendlinje per kommun. Stapeldiagrammets x-axel är kontinuerlig här (inflyttningsåret som tal), så
-  # linjen läggs direkt på årtalet. Filen får ändelsen _trend så att den inte skriver över diagrammet utan
-  # trendlinje.
+  # Trendlinje per kommun. Om inflyttningsåret är ett tal i Excel-filen har diagrammet en kontinuerlig
+  # x-axel och linjen läggs direkt på årtalet. Är året text (eller faktor) har diagrammet en diskret axel, där
+  # stapeln ligger på sin position (1, 2, 3 ...), och linjen måste då läggas på samma position. Vilken av
+  # dem det är avgörs av det byggda diagrammet. Filen får ändelsen _trend så att den inte skriver över
+  # diagrammet utan trendlinje.
   if (isTRUE(visa_trendlinje)) {
-    trend_df <- dplyr::mutate(flytt_kvar_df, Ar = as.numeric(.data$Ar))
+    x_skala <- ggplot2::ggplot_build(gg_obj)$layout$panel_scales_x[[1]]
+    # en diskret skala har en teckenvektor med nivåer (en skala som ritar tal har inga nivåer, även om den
+    # är av diskret typ)
+    nivaer <- x_skala$range$range
+    trend_df <- if (is.character(nivaer) && length(nivaer) > 0) {
+      dplyr::mutate(flytt_kvar_df, Ar = match(as.character(.data$Ar), nivaer))
+    } else {
+      dplyr::mutate(flytt_kvar_df, Ar = as.numeric(.data$Ar))
+    }
     gg_obj <- gg_obj +
       ggplot2::geom_smooth(
         data = trend_df,
