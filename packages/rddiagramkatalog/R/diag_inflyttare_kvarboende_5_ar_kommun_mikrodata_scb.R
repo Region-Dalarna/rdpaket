@@ -6,6 +6,9 @@
 #' Filen ska ha kolumnerna `Ar` (inflyttningsår), `andel` (procent) och `Kommun_namn`.
 #'
 #' @param indatafil Sökväg till Excel-filen med kvarboendeandelar.
+#' @param visa_trendlinje `TRUE` lägger en trendlinje över staplarna i varje kommun. Standard är `FALSE`.
+#' @param trendlinje_metod `"lm"` (standard) ger en rät linje (linjär trend), `"loess"` en mjukad kurva
+#'   som följer utvecklingen lokalt. Används bara om `visa_trendlinje = TRUE`.
 #' @param diagram_capt Diagrammets källtext.
 #' @param utmapp Mapp där diagrammet sparas. Måste finnas om `skriv_diagramfil = TRUE`.
 #' @param skriv_diagramfil `TRUE` om diagrammet ska skrivas till fil.
@@ -16,6 +19,8 @@
 #' @export
 diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb <- function(
     indatafil = "G:/Samhällsanalys/Leveranser/inr_flytt_kvarboende_1975-2017.xlsx",
+    visa_trendlinje = FALSE,
+    trendlinje_metod = c("lm", "loess"),
     diagram_capt = "Källa: Regionala utvecklingsdatabasen (SCB), RTB\nBearbetning: Samhällsanalys, Region Dalarna",
     utmapp = rdverktyg::utskriftsmapp(),
     skriv_diagramfil = TRUE,
@@ -25,6 +30,7 @@ diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb <- function(
 
   # ========================================== Inställningar ============================================
 
+  trendlinje_metod <- match.arg(trendlinje_metod)
   utmapp <- intern_sakerstall_utmapp(utmapp, skriv_diagramfil)
 
   # ========================================== Läser in data ============================================
@@ -64,9 +70,26 @@ diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb <- function(
     manual_color = rddiagram::diagramfarger("rd_gron")[1],
     facet_grp = "Kommun_namn",
     facet_scale = "fixed",
-    skriv_till_diagramfil = skriv_diagramfil,
+    skriv_till_diagramfil = FALSE,
     output_mapp = utmapp,
     filnamn_diagram = diagramfil)
+
+  # Trendlinje per kommun. Stapeldiagrammets x-axel är kontinuerlig här (inflyttningsåret som tal), så
+  # linjen läggs direkt på årtalet. Filen får ändelsen _trend så att den inte skriver över diagrammet utan
+  # trendlinje.
+  if (isTRUE(visa_trendlinje)) {
+    trend_df <- dplyr::mutate(flytt_kvar_df, Ar = as.numeric(.data$Ar))
+    gg_obj <- gg_obj +
+      ggplot2::geom_smooth(
+        data = trend_df,
+        mapping = ggplot2::aes(x = .data$Ar, y = .data$andel, group = .data$Kommun_namn),
+        method = trendlinje_metod, formula = y ~ x, se = FALSE,
+        color = rddiagram::diagramfarger("rus_tre_fokus")[2], linewidth = 0.8, inherit.aes = FALSE
+      )
+    diagramfil <- sub("\\.png$", "_trend.png", diagramfil)
+    attr(gg_obj, "skrivinfo")$filnamn_diagram <- diagramfil
+  }
+  if (skriv_diagramfil) rddiagram::skriv_diagram_fran_skrivinfo(gg_obj)
 
   gg_list <- stats::setNames(list(gg_obj), stringr::str_remove(diagramfil, "\\.png$"))
   if (returnera_figur) return(gg_list)

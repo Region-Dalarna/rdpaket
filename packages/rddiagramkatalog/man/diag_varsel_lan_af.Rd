@@ -15,9 +15,10 @@ diag_varsel_lan_af(
   diagram_capt = NULL,
   utmapp = rdverktyg::utskriftsmapp(),
   diag_fargvekt = NULL,
-  farg_lan = c("gra_gron", "gron"),
+  farg_lan = c("gron", "gra_gron"),
   visa_riket = FALSE,
   branschindelning = c("rd", "af"),
+  uteslut_branscher_utan_varsel = TRUE,
   uteslut_tomma_diagram = TRUE,
   visa_logga_i_diagram = TRUE,
   logga_sokvag = NA,
@@ -69,6 +70,9 @@ branschindelning och branschnamn, samma som i \code{diag_bas_syss_per_bransch_ma
 användas även över SNI-bytet). \code{"af"} använder Arbetsförmedlingens egna avdelningar och namn
 (med begränsningen av tolvmånadersdiagrammet till månader med samma SNI-version).}
 
+\item{uteslut_branscher_utan_varsel}{TRUE (standard) tar bort näringsgrenar utan några varsel i
+näringsgrensdiagrammen; \code{FALSE} visar alla näringsgrenar, även med noll.}
+
 \item{uteslut_tomma_diagram}{TRUE (standard) hoppar över diagram där det inte finns några varsel
 (data saknas eller alla värden är noll) och skriver ett meddelande; \code{FALSE} ritar dem ändå.}
 
@@ -85,9 +89,6 @@ användas även över SNI-bytet). \code{"af"} använder Arbetsförmedlingens egn
 \item{returnera_data}{Skall data läggas i R-studios globala miljö (som \code{varsel_df}).}
 
 \item{returnera_figur}{Skall en lista med figurer returneras.}
-
-\item{uteslut_branscher_utan_varsel}{TRUE (standard) tar bort näringsgrenar utan några varsel i
-näringsgrensdiagrammen; \code{FALSE} visar alla näringsgrenar, även med noll.}
 }
 \value{
 En namngiven lista med \code{ggplot}-objekt.

@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9157
+
+* `diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb()`: nya parametrar `visa_trendlinje` (standard `FALSE`) som lägger en trendlinje per kommun över staplarna, och `trendlinje_metod` (`"lm"` = rät linje, standard, eller `"loess"` = mjukad kurva). Med trendlinje får filen ändelsen `_trend`. Ny testfil `test-inflyttare-kvarboende.R`.
+
 # rddiagramkatalog 0.0.0.9156
 
 * `diag_varsel_lan_af()`: `farg_lan = "gron"` (ljus- och mörkgrön, `rus_tva_fokus`) är nu standard i stället för `"gra_gron"`, som fortfarande går att välja. Ny parameter `uteslut_branscher_utan_varsel` (standard `TRUE`) tar bort näringsgrenar utan varsel i näringsgrensdiagrammen.
