@@ -80,11 +80,17 @@ resultat <- lapply(seq_along(att_skapa), function(i) {
       rddiagram::skriv_leaflet_till_fil(diagram_lista[[1]], utmapp, fn, karta_filformat = "png",
                                          karta_bredd = 770, karta_hojd = 495)
     } else {
-      # kartor är oftast högre än breda och får därför en högre bild än diagrammen
+      # Bilden ritas med diagrammets egna mått (attributet skrivinfo, normalt 12 x 7 tum) så att den ser ut som
+      # de filer funktionen själv skriver: ritas den smalare (tidigare 7 tum) klipps långa bildtexter av vid högerkanten,
+      # eftersom textstorlekarna är fasta i punkter. Upplösningen (dpi) väljs så att bilden blir ca 1000 pixlar bred.
+      # Saknas måtten (t.ex. kartor) används tidigare mått: kartor är högre än breda.
+      skrivinfo <- attr(diagram_lista[[1]], "skrivinfo")
+      bredd <- skrivinfo$diagramfil_bredd %||% 7
+      hojd <- skrivinfo$diagramfil_hojd %||% (if (grepl("^karta_gg_", fn)) 7 else 4.5)
       ggplot2::ggsave(
         filename = bildfil,
         plot = diagram_lista[[1]],
-        width = 7, height = if (grepl("^karta_gg_", fn)) 7 else 4.5, dpi = 110
+        width = bredd, height = hojd, dpi = 1000 / bredd
       )
     }
     "OK"
