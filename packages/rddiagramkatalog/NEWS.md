@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9153
+
+* Dataetiketter är av som standard: `diag_flytt_inrikes_aldersgrupper_scb()` har `visa_dataetiketter = FALSE` (var `TRUE`) och `diag_50proc_lonesumma_nms()` har fått parametern `visa_dataetiketter` (standard `FALSE`; etiketterna var tidigare alltid på). Anropare som vill ha etiketterna som förut anger `visa_dataetiketter = TRUE`.
+
 # rddiagramkatalog 0.0.0.9152
 
 * `diag_varsel_lan_af()`: `visa_dataetiketter` är nu `FALSE` som standard (dataetiketter är ett val, som i övriga diagram).

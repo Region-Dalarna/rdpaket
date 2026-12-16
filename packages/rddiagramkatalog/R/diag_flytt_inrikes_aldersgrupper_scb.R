@@ -15,7 +15,7 @@
 #' @param diag_flyttnetto_alder Skapa diagram för flyttnetto per åldersgrupp.
 #' @param diag_alder_fokus Skapa diagram för flyttnetto, fokuserat på en åldersgrupp.
 #' @param diag_facet Skall diagrammet göras med facet eller ej.
-#' @param visa_dataetiketter Visa dataetiketter i diagrammet (funkar bara om `diag_facet = FALSE`).
+#' @param visa_dataetiketter Visa dataetiketter i diagrammet (funkar bara om `diag_facet = FALSE`). Standard är `FALSE`.
 #' @param alder_grp Vilka åldersgrupper skall användas. Välj enligt principen upp till första, sedan intervall mellan och sedan från sista.
 #' @param alder_grp_fokus Vilken åldersgrupp skall fokuseras i `diag_alder_fokus`. Måste finnas bland grupperna i `alder_grp`.
 #' @param demo Sätts till TRUE om man bara vill se ett exempel på diagrammet i webbläsaren.
@@ -35,7 +35,7 @@ diag_flytt_inrikes_aldersgrupper_scb <- function(region_vekt = "20",
                                         diag_flyttnetto_alder = TRUE,
                                         diag_alder_fokus = TRUE,
                                         diag_facet = FALSE,
-                                        visa_dataetiketter = TRUE,
+                                        visa_dataetiketter = FALSE,
                                         alder_grp = c(20, 30, 40, 50, 60),
                                         alder_grp_fokus = "20-29 år",
                                         demo = FALSE,

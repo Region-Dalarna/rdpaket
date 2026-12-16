@@ -7,12 +7,14 @@
 #' @param utmapp Mapp där figuren sparas. Måste finnas om `skriv_diagramfil = TRUE`.
 #' @param skriv_diagramfil Om TRUE sparas figuren till `utmapp`.
 #' @param returnera_data Skall data returneras till global environment.
+#' @param visa_dataetiketter Visa antal företag som etiketter vid staplarna. Standard är `FALSE`.
 #'
 #' @return En namngiven lista med ett `ggplot`-objekt.
 #' @export
 diag_50proc_lonesumma_nms <- function(utmapp = rdverktyg::utskriftsmapp(),
                                   skriv_diagramfil = TRUE,
-                                  returnera_data = FALSE
+                                  returnera_data = FALSE,
+                                  visa_dataetiketter = FALSE
                                   ){
 
   # ========================================== Allmän info ============================================
@@ -57,7 +59,7 @@ diag_50proc_lonesumma_nms <- function(utmapp = rdverktyg::utskriftsmapp(),
     diagram_capt =  diagram_capt_kommun,
     manual_y_axis_title = "Antal företag",
     stodlinjer_avrunda_fem = TRUE,
-    dataetiketter = TRUE,
+    dataetiketter = visa_dataetiketter,
     x_axis_lutning = 45,
     x_axis_sort_value = TRUE,
     output_mapp = utmapp,

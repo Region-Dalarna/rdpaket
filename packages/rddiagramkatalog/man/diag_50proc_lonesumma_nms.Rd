@@ -7,7 +7,8 @@
 diag_50proc_lonesumma_nms(
   utmapp = rdverktyg::utskriftsmapp(),
   skriv_diagramfil = TRUE,
-  returnera_data = FALSE
+  returnera_data = FALSE,
+  visa_dataetiketter = FALSE
 )
 }
 \arguments{
@@ -16,6 +17,8 @@ diag_50proc_lonesumma_nms(
 \item{skriv_diagramfil}{Om TRUE sparas figuren till \code{utmapp}.}
 
 \item{returnera_data}{Skall data returneras till global environment.}
+
+\item{visa_dataetiketter}{Visa antal företag som etiketter vid staplarna. Standard är \code{FALSE}.}
 }
 \value{
 En namngiven lista med ett \code{ggplot}-objekt.

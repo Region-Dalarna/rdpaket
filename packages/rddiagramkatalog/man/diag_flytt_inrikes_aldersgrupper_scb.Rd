@@ -14,7 +14,7 @@ diag_flytt_inrikes_aldersgrupper_scb(
   diag_flyttnetto_alder = TRUE,
   diag_alder_fokus = TRUE,
   diag_facet = FALSE,
-  visa_dataetiketter = TRUE,
+  visa_dataetiketter = FALSE,
   alder_grp = c(20, 30, 40, 50, 60),
   alder_grp_fokus = "20-29 år",
   demo = FALSE,
@@ -44,7 +44,7 @@ saknar inrikes flyttnetto.}
 
 \item{diag_facet}{Skall diagrammet göras med facet eller ej.}
 
-\item{visa_dataetiketter}{Visa dataetiketter i diagrammet (funkar bara om \code{diag_facet = FALSE}).}
+\item{visa_dataetiketter}{Visa dataetiketter i diagrammet (funkar bara om \code{diag_facet = FALSE}). Standard är \code{FALSE}.}
 
 \item{alder_grp}{Vilka åldersgrupper skall användas. Välj enligt principen upp till första, sedan intervall mellan och sedan från sista.}
 
