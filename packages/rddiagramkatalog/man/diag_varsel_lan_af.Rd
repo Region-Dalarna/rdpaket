@@ -17,7 +17,7 @@ diag_varsel_lan_af(
   diag_fargvekt = NULL,
   visa_logga_i_diagram = TRUE,
   logga_sokvag = NA,
-  visa_dataetiketter = TRUE,
+  visa_dataetiketter = FALSE,
   stodlinjer_avrunda_fem = TRUE,
   skriv_diagramfil = TRUE,
   returnera_data = FALSE,
@@ -54,7 +54,7 @@ börjar serien där). Etikett på x-axeln visas var tolfte månad, så börja g�
 
 \item{logga_sokvag}{Sökväg till logga.}
 
-\item{visa_dataetiketter}{Visa antal som etiketter vid staplarna (stapeldiagrammen).}
+\item{visa_dataetiketter}{Visa antal som etiketter vid staplarna (stapeldiagrammen). Standard är \code{FALSE}.}
 
 \item{stodlinjer_avrunda_fem}{Avrunda stödlinjerna till närmaste femtal.}
 

@@ -45,7 +45,7 @@
 #'   övriga diagram. `NULL` = paketets standardfärger.
 #' @param visa_logga_i_diagram TRUE om loggan ska visas i diagrammen.
 #' @param logga_sokvag Sökväg till logga.
-#' @param visa_dataetiketter Visa antal som etiketter vid staplarna (stapeldiagrammen).
+#' @param visa_dataetiketter Visa antal som etiketter vid staplarna (stapeldiagrammen). Standard är `FALSE`.
 #' @param stodlinjer_avrunda_fem Avrunda stödlinjerna till närmaste femtal.
 #' @param skriv_diagramfil TRUE om diagrammen ska skrivas till fil.
 #' @param returnera_data Skall data läggas i R-studios globala miljö (som `varsel_df`).
@@ -65,7 +65,7 @@ diag_varsel_lan_af <- function(
     diag_fargvekt = NULL,
     visa_logga_i_diagram = TRUE,
     logga_sokvag = NA,
-    visa_dataetiketter = TRUE,
+    visa_dataetiketter = FALSE,
     stodlinjer_avrunda_fem = TRUE,
     skriv_diagramfil = TRUE,
     returnera_data = FALSE,

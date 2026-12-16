@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9152
+
+* `diag_varsel_lan_af()`: `visa_dataetiketter` är nu `FALSE` som standard (dataetiketter är ett val, som i övriga diagram).
+
 # rddiagramkatalog 0.0.0.9151
 
 * `diag_varsel_lan_af()`: ny parameter `matt` (`"antal"`, standard, och/eller `"per_1000"`) för att visa länsjämförelserna och tidsserien även som antal per 1 000 sysselsatta. Nämnare är SCB:s sysselsatta efter arbetsställets belägenhet per län och år (`rdhamtadata::hamta_sysselsatta_lan_ar_scb()`); för månader i ett år som SCB ännu inte publicerat används det senaste året, och diagrammets text anger året. Filnamnen får suffixet `_per1000`. Näringsgrensdiagrammen visas bara som antal (SCB:s sysselsatta per näringsgren följer en annan SNI-version än varselstatistiken).
