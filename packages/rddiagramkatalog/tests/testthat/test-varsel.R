@@ -260,8 +260,9 @@ test_that("visa_riket lägger till riket som egen svart stapel i länsjämförel
 test_that("farg_lan = 'gron' ger ljus- och mörkgrönt i länsjämförelsen", {
   mocka_varsel()
   fyllning <- function(gg) unique(ggplot2::ggplot_build(gg)$data[[1]]$fill)
-  expect_setequal(fyllning(bygg(diagram = "lan_manad", farg_lan = "gron")[[1]]),
-                  rddiagram::diagramfarger("rus_tva_fokus"))
+  expect_setequal(fyllning(bygg(diagram = "lan_manad")[[1]]), rddiagram::diagramfarger("rus_tva_fokus"))
+  expect_false(any(fyllning(bygg(diagram = "lan_manad", farg_lan = "gra_gron")[[1]]) %in%
+                     rddiagram::diagramfarger("rus_tva_fokus")))
 })
 
 test_that("diagram utan varsel hoppas över men ritas om uteslut_tomma_diagram = FALSE", {
@@ -276,4 +277,19 @@ test_that("diagram utan varsel hoppas över men ritas om uteslut_tomma_diagram =
   expect_message(res <- bygg(diagram = c("tidsserie", "bransch_manad")), "Hoppar över")
   expect_length(res, 0)
   expect_named(bygg(diagram = "tidsserie", uteslut_tomma_diagram = FALSE), "varsel_tidsserie_dalarna")
+})
+
+test_that("näringsgrenar utan varsel tas bort om inte uteslut_branscher_utan_varsel = FALSE", {
+  testthat::local_mocked_bindings(
+    hamta_varsel_lan_af = function(...) {
+      df <- gor_varsel()
+      df$antal[df$sni_kod == "A"] <- 0L
+      df
+    },
+    .package = "rdhamtadata"
+  )
+  d <- bygg(diagram = "bransch_manad")[[1]]$data
+  expect_false("Jordbruk" %in% as.character(d$bransch_etikett))
+  d2 <- bygg(diagram = "bransch_manad", uteslut_branscher_utan_varsel = FALSE)[[1]]$data
+  expect_true("Jordbruk" %in% as.character(d2$bransch_etikett))
 })

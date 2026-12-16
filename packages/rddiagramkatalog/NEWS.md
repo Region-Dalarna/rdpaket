@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9156
+
+* `diag_varsel_lan_af()`: `farg_lan = "gron"` (ljus- och mörkgrön, `rus_tva_fokus`) är nu standard i stället för `"gra_gron"`, som fortfarande går att välja. Ny parameter `uteslut_branscher_utan_varsel` (standard `TRUE`) tar bort näringsgrenar utan varsel i näringsgrensdiagrammen.
+
 # rddiagramkatalog 0.0.0.9155
 
 * `diag_varsel_lan_af()`: nya parametrar `farg_lan` (`"gra_gron"` = övriga län grå och valt län grönt, som före; `"gron"` = ljusgrön och mörkgrön enligt `rus_tva_fokus`), `visa_riket` (riket som svart stapel i länsjämförelserna, `diag_fargvekt` kan ha en tredje färg för riket), `branschindelning` (`"rd"` = Region Dalarnas 15 branscher och branschnamn som i BAS-diagrammen, standard; `"af"` = Arbetsförmedlingens avdelningar, som före) och `uteslut_tomma_diagram` (hoppar över diagram utan varsel, standard `TRUE`). Med `"rd"` förs SNI 2007 och SNI 2025 till samma branschgrupper, så tolvmånadersdiagrammet kan använda alla tolv månader även över SNI-bytet i januari 2026.

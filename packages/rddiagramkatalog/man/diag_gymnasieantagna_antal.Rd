@@ -5,49 +5,31 @@
 \title{Diagram: gymnasieantagningen per program eller över tid}
 \usage{
 diag_gymnasieantagna_antal(
+  matt = c("antagna", "forstahandssokande", "platser", "outnyttjade"),
+  konsuppdelat = FALSE,
+  diagramtyp = c("program", "tidsserie"),
+  ar = "9999",
+  program = NULL,
+  niva = c("program", "inriktning"),
+  max_antal = NULL,
+  exkludera_introduktion = FALSE,
+  kommun = NULL,
   utmapp = rdverktyg::utskriftsmapp(),
   output_mapp_data = NA,
   filnamn_data = "gymnasieantagning.xlsx",
   diag_fargvekt = rddiagram::diagramfarger("rus_sex"),
   skriv_diagramfil = TRUE,
-  diagram_capt =
-    "Källa: Gymnasieantagningen, Dalarnas kommunförbund\\nBearbetning:Samhällsanalys, Region Dalarna\\nDiagramförklaring: Antagna i början av september",
-  diagram_capt_fleraar =
-    "Källa: Gymnasieantagningen, Dalarnas kommunförbund\\nBearbetning:Samhällsanalys, Region Dalarna\\nDiagramförklaring: Antagna i början av september\\nEnbart program som existerat samtliga år",
-  diag_antal = TRUE,
-  diag_antal_fleraar = TRUE,
-  valda_ar = c("99", 2017, "9999"),
-  konsuppdelat = FALSE,
+  diagram_capt = "auto",
   returnera_figur = TRUE,
   returnera_data = FALSE
 )
 }
 \arguments{
-\item{utmapp}{Mapp där figuren sparas. Måste finnas om
-\code{skriv_diagramfil = TRUE}.}
-
-\item{output_mapp_data}{Mapp där data sparas, om \code{filnamn_data} också
-anges. \code{NA} (standard) = data sparas inte.}
-
-\item{filnamn_data}{Filnamn för sparad Excel-data.}
-
-\item{diag_fargvekt}{Vilka färger som ska användas i diagram.}
-
-\item{skriv_diagramfil}{Om TRUE sparas figuren till \code{utmapp}.}
-
-\item{diagram_capt}{Diagrammets källtext. \code{"auto"} (standard) väljer text
-utifrån vilket mått som visas.}
+\item{matt}{Vilket mått som ska visas: \code{"antagna"} (standard),
+\code{"forstahandssokande"}, \code{"platser"} eller \code{"outnyttjade"}.}
 
 \item{konsuppdelat}{Om \code{TRUE} delas diagrammet upp på kvinnor och män. Går
 bara för \code{"antagna"} och \code{"forstahandssokande"}.}
-
-\item{returnera_figur}{Skall figur returneras (i en lista).}
-
-\item{returnera_data}{Skall data returneras (till R-studios globala
-miljö, som \code{gymnasieantagning_df}).}
-
-\item{matt}{Vilket mått som ska visas: \code{"antagna"} (standard),
-\code{"forstahandssokande"}, \code{"platser"} eller \code{"outnyttjade"}.}
 
 \item{diagramtyp}{\code{"program"} (standard) jämför alla program ett år,
 \code{"tidsserie"} visar utvecklingen över tid.}
@@ -74,6 +56,26 @@ inget \code{program} är valt (det finns över hundra inriktningar).}
 \item{kommun}{Valfritt: kommunkoder eller kommunnamn att begränsa till,
 t.ex. \code{c("2080", "2081")} eller \code{"Falun"}. \code{NULL} (standard) = hela
 Dalarna.}
+
+\item{utmapp}{Mapp där figuren sparas. Måste finnas om
+\code{skriv_diagramfil = TRUE}.}
+
+\item{output_mapp_data}{Mapp där data sparas, om \code{filnamn_data} också
+anges. \code{NA} (standard) = data sparas inte.}
+
+\item{filnamn_data}{Filnamn för sparad Excel-data.}
+
+\item{diag_fargvekt}{Vilka färger som ska användas i diagram.}
+
+\item{skriv_diagramfil}{Om TRUE sparas figuren till \code{utmapp}.}
+
+\item{diagram_capt}{Diagrammets källtext. \code{"auto"} (standard) väljer text
+utifrån vilket mått som visas.}
+
+\item{returnera_figur}{Skall figur returneras (i en lista).}
+
+\item{returnera_data}{Skall data returneras (till R-studios globala
+miljö, som \code{gymnasieantagning_df}).}
 }
 \value{
 En namngiven lista med \code{ggplot}-objekt.

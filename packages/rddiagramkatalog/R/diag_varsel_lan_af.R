@@ -45,9 +45,9 @@
 #' @param diag_fargvekt Färger: två färger (övriga län, valt län), eller tre om riket visas (övriga
 #'   län, valt län, riket), i länsjämförelserna och en färg för övriga diagram. `NULL` = färgerna som
 #'   `farg_lan` anger.
-#' @param farg_lan Färgsättning av länsjämförelserna: `"gra_gron"` (standard) har övriga län grå och valt
-#'   län grönt, som i övriga jämförelsediagram; `"gron"` har övriga län ljusgröna och valt län mörkgrönt
-#'   (`rus_tva_fokus`). Riket (se `visa_riket`) är alltid svart.
+#' @param farg_lan Färgsättning av länsjämförelserna: `"gron"` (standard) har övriga län ljusgröna och
+#'   valt län mörkgrönt (`rus_tva_fokus`); `"gra_gron"` har övriga län grå och valt län grönt. Riket (se
+#'   `visa_riket`) är alltid svart.
 #' @param visa_riket TRUE om riket ska vara med som en egen stapel (svart) i länsjämförelserna. Standard
 #'   är `FALSE`, eftersom riket i antal är många gånger större än ett enskilt län; passar främst för
 #'   `matt = "per_1000"`.
@@ -56,6 +56,8 @@
 #'   (15 branscher; SNI 2007 och SNI 2025 översätts till samma grupper, så alla tolv månader kan
 #'   användas även över SNI-bytet). `"af"` använder Arbetsförmedlingens egna avdelningar och namn
 #'   (med begränsningen av tolvmånadersdiagrammet till månader med samma SNI-version).
+#' @param uteslut_branscher_utan_varsel TRUE (standard) tar bort näringsgrenar utan några varsel i
+#'   näringsgrensdiagrammen; `FALSE` visar alla näringsgrenar, även med noll.
 #' @param uteslut_tomma_diagram TRUE (standard) hoppar över diagram där det inte finns några varsel
 #'   (data saknas eller alla värden är noll) och skriver ett meddelande; `FALSE` ritar dem ändå.
 #' @param visa_logga_i_diagram TRUE om loggan ska visas i diagrammen.
@@ -78,9 +80,10 @@ diag_varsel_lan_af <- function(
     diagram_capt = NULL,
     utmapp = rdverktyg::utskriftsmapp(),
     diag_fargvekt = NULL,
-    farg_lan = c("gra_gron", "gron"),
+    farg_lan = c("gron", "gra_gron"),
     visa_riket = FALSE,
     branschindelning = c("rd", "af"),
+    uteslut_branscher_utan_varsel = TRUE,
     uteslut_tomma_diagram = TRUE,
     visa_logga_i_diagram = TRUE,
     logga_sokvag = NA,
@@ -291,6 +294,7 @@ diag_varsel_lan_af <- function(
           (\(d) if (branschindelning == "rd") intern_varsel_bransch_rd(d) else d)() |>
           dplyr::group_by(sni_kod, bransch) |>
           dplyr::summarise(antal = sum(antal, na.rm = TRUE), .groups = "drop") |>
+          (\(d) if (uteslut_branscher_utan_varsel) dplyr::filter(d, antal != 0) else d)() |>
           dplyr::mutate(bransch_etikett = stringr::str_wrap(stringr::str_trunc(bransch, 76), 38))
         if (hoppa_over(df, "antal", paste0("näringsgrensdiagrammet", intern_varsel_i_region(kod, kortnamn(kod))))) {
           return(invisible(NULL))

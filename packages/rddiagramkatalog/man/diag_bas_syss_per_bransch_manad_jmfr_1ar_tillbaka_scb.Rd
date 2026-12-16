@@ -7,6 +7,9 @@
 \usage{
 diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb(
   region_vekt = "20",
+  dela_upp_pa = c("kön och bakgrund", "kön", "bakgrund", "ingen"),
+  forandring = c("antal", "procent"),
+  sortera_bransch = c("ingen", "fallande", "stigande"),
   kon_klartext = c("kvinnor", "män"),
   diagram_capt =
     "Källa: SCB:s öppna statistikdatabas\\nBearbetning: Samhällsanalys, Region Dalarna",
@@ -28,6 +31,19 @@ diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb(
 }
 \arguments{
 \item{region_vekt}{Region.}
+
+\item{dela_upp_pa}{Hur förändringen ska delas upp: \code{"kön och bakgrund"} (standard: kvinnor/män i en panel för
+inrikes och en för utrikes födda), \code{"kön"} (kvinnor och män), \code{"bakgrund"} (inrikes och utrikes födda) eller
+\code{"ingen"} (bara totalen per bransch).}
+
+\item{forandring}{\code{"antal"} (standard) visar skillnaden i antal sysselsatta, \code{"procent"} den procentuella
+förändringen jämfört med den tidigare månaden. Bransch där antalet var 0 (eller saknades) den tidigare
+månaden får inget procenttal och visas inte.}
+
+\item{sortera_bransch}{\code{"ingen"} (standard, branscherna i bokstavsordning), \code{"fallande"} (störst förändring
+överst) eller \code{"stigande"} (minst förändring överst). Sorteringen görs på branschens totala förändring
+över de grupper som visas (vid procent på de summerade värdena, inte ett medelvärde av procenttal), så att
+alla paneler får samma ordning.}
 
 \item{kon_klartext}{Välj bland \code{"kvinnor"}, \code{"män"}, \code{"totalt"} - vilka som ska visas. Används bara när
 \code{dela_upp_pa} delar upp på kön (\code{"kön och bakgrund"} eller \code{"kön"}).}
@@ -61,19 +77,6 @@ diag_bas_syss_per_bransch_manad_jmfr_1ar_tillbaka_scb(
 \item{visa_dataetiketter}{Visa dataetiketter i diagrammet.}
 
 \item{demo}{Sätts till TRUE om man bara vill se ett exempel på diagrammet i webbläsaren.}
-
-\item{dela_upp_pa}{Hur förändringen ska delas upp: \code{"kön och bakgrund"} (standard: kvinnor/män i en panel för
-inrikes och en för utrikes födda), \code{"kön"} (kvinnor och män), \code{"bakgrund"} (inrikes och utrikes födda) eller
-\code{"ingen"} (bara totalen per bransch).}
-
-\item{forandring}{\code{"antal"} (standard) visar skillnaden i antal sysselsatta, \code{"procent"} den procentuella
-förändringen jämfört med den tidigare månaden. Bransch där antalet var 0 (eller saknades) den tidigare
-månaden får inget procenttal och visas inte.}
-
-\item{sortera_bransch}{\code{"ingen"} (standard, branscherna i bokstavsordning), \code{"fallande"} (störst förändring
-överst) eller \code{"stigande"} (minst förändring överst). Sorteringen görs på branschens totala förändring
-över de grupper som visas (vid procent på de summerade värdena, inte ett medelvärde av procenttal), så att
-alla paneler får samma ordning.}
 }
 \value{
 En namngiven lista med ett \code{ggplot}-objekt.
