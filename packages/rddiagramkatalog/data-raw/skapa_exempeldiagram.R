@@ -18,7 +18,17 @@
 # att ändra standardvärdet:
 #   skriv_over_befintliga_bilder <- TRUE
 #   source("packages/rddiagramkatalog/data-raw/skapa_exempeldiagram.R")
+#
+# bara_funktioner begränsar körningen till vissa funktioner, t.ex. för att byta ut en enskild bild:
+#   bara_funktioner <- "diag_varsel_lan_af"            # ett funktionsnamn
+#   bara_funktioner <- c("diag_a_scb", "diag_b_scb")   # flera funktionsnamn (exakta namn)
+#   bara_funktioner <- "varsel|bas_syss"               # ett reguljärt uttryck (en enda sträng som inte är ett funktionsnamn)
+# Kombinera med skriv_over_befintliga_bilder <- TRUE för att ersätta en befintlig bild. Utan
+# bara_funktioner körs alla funktioner.
+#
+# Se UNDERHALL.md i paketet för hela arbetsflödet (tester, nya bilder, den årliga omgörningen).
 if (!exists("skriv_over_befintliga_bilder")) skriv_over_befintliga_bilder <- FALSE
+if (!exists("bara_funktioner")) bara_funktioner <- NULL
 
 if (skriv_over_befintliga_bilder) {
   cat("skriv_over_befintliga_bilder = TRUE - skriver över ALLA exempelbilder, även de som redan finns.\n\n")
@@ -38,6 +48,23 @@ if (any(grepl("^karta_lf_", getNamespaceExports("rddiagramkatalog"))) && !requir
 }
 
 funktioner <- sort(grep("^(diag_|karta_gg_|karta_lf_)", getNamespaceExports("rddiagramkatalog"), value = TRUE))
+
+if (!is.null(bara_funktioner)) {
+  alla_funktioner <- funktioner
+  funktioner <- if (length(bara_funktioner) == 1 && !bara_funktioner %in% alla_funktioner) {
+    grep(bara_funktioner, alla_funktioner, value = TRUE)               # reguljärt uttryck
+  } else {
+    intersect(alla_funktioner, bara_funktioner)                       # exakta funktionsnamn
+  }
+  okanda <- setdiff(bara_funktioner, alla_funktioner)
+  if (length(funktioner) == 0) {
+    stop("Inga diagram- eller kartfunktioner matchar bara_funktioner = ", paste(bara_funktioner, collapse = ", "), call. = FALSE)
+  }
+  if (length(bara_funktioner) > 1 && length(okanda) > 0) {
+    cat("OBS: okända funktionsnamn i bara_funktioner (hoppas över):", paste(okanda, collapse = ", "), "\n")
+  }
+  cat("bara_funktioner: kör", length(funktioner), "av", length(alla_funktioner), "funktioner.\n\n")
+}
 
 # Vilka funktioner som redan har en exempelbild. Bara de som saknar bild (eller alla, om
 # skriv_over_befintliga_bilder = TRUE) namnges och körs; de som redan har bild räknas bara.

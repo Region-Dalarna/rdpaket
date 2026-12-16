@@ -293,7 +293,11 @@ diagram spänner över brytpunkten:
    kryptiskt R-fel.
 8. Om funktionen genererar ett diagram: kör (eller be om att få köra)
    `data-raw/skapa_exempeldiagram.R` så att katalogen får en exempelbild -
-   eller låt det ske automatiskt, se nästa stycke.
+   eller låt det ske automatiskt, se nästa stycke. Hur man lägger till en
+   saknad bild, byter ut en enskild bild och gör den årliga omgörningen av
+   alla bilder beskrivs i `UNDERHALL.md`, som också beskriver testerna och
+   rökningstestet (`data-raw/smoketest_diagram.R`) som kör alla funktioner
+   mot verkliga data.
 
 Exempelbilder behöver inte genereras för hand varje gång. `data-raw/
 schemalagd_bildgenerering.R` är tänkt att köras regelbundet (t.ex.

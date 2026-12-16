@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9154
+
+* Nytt rökningstest `data-raw/smoketest_diagram.R` som kör alla `diag_*()`/`karta_*()` med standardvärden mot verkliga data och rapporterar OK/VARNING/FEL och körtid (csv-logg och valfri sammanfattning till Teams) utan att ändra något i repot. `data-raw/skapa_exempeldiagram.R` har fått `bara_funktioner` för att göra eller byta ut bilden för enskilda funktioner. Ny `UNDERHALL.md` beskriver tester, hur exempelbilder läggs till och byts ut, och den årliga omgörningen av alla bilder.
+
 # rddiagramkatalog 0.0.0.9153
 
 * Dataetiketter är av som standard: `diag_flytt_inrikes_aldersgrupper_scb()` har `visa_dataetiketter = FALSE` (var `TRUE`) och `diag_50proc_lonesumma_nms()` har fått parametern `visa_dataetiketter` (standard `FALSE`; etiketterna var tidigare alltid på). Anropare som vill ha etiketterna som förut anger `visa_dataetiketter = TRUE`.

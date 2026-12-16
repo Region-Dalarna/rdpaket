@@ -112,7 +112,7 @@ Katalogen och diagramappen visar en exempelbild per funktion (`man/figures/<funk
 source("packages/rddiagramkatalog/data-raw/skapa_exempeldiagram.R")
 ```
 
-Skriptet skapar bara bilder som saknas, så det är ofarligt att köra. Den nya bilden tas med i commiten nedan.
+Skriptet skapar bara bilder som saknas, så det är ofarligt att köra. Vill du bara göra bilden för din funktion: sätt `bara_funktioner <- "diag_min_funktion"` före `source()`. Den nya bilden tas med i commiten nedan. Mer om bilder och tester finns i `UNDERHALL.md`.
 
 ## Steg 7: Committa och pusha
 
