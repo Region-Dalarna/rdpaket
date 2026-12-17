@@ -304,6 +304,8 @@ skapa_tabell_linjeklassificering <- function(con, schema = "gtfs") {
         INSERT INTO {klassificering_tabell} (route_short_name, klassificering)
         SELECT DISTINCT ON (route_short_name) route_short_name,
                CASE
+                 -- Tåg avgörs först utifrån route_type.
+                 WHEN route_type BETWEEN 100 AND 199 OR route_type = 2 THEN 'Tåg'
                  WHEN route_short_name ~ '^[0-9]{{1,6}}$' THEN
                    CASE
                      WHEN CAST(route_short_name AS INTEGER) = 39 THEN 'Landsbygdstrafik'
@@ -320,7 +322,10 @@ skapa_tabell_linjeklassificering <- function(con, schema = "gtfs") {
                  ELSE 'Okänd'
                END AS klassificering
         FROM {routes_tabell}
-        ORDER BY route_short_name, route_id;
+        -- Buss prioriteras framför tåg när de delar linjenummer.
+        ORDER BY route_short_name,
+                 (route_type BETWEEN 100 AND 199 OR route_type = 2) ASC,
+                 route_id;
       "))
     })
   }, error = function(e) {
