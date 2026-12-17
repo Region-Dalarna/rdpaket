@@ -73,7 +73,10 @@ skapa_vyer_hallplats <- function(con, schema = "gtfs", agency_id = NULL,
             SELECT
                 sr.stop_id,
                 STRING_AGG(DISTINCT r.route_short_name::TEXT, ',') AS linjer,
-                STRING_AGG(DISTINCT lc.klassificering, ',') AS linjetyper,
+                STRING_AGG(DISTINCT CASE
+                    WHEN r.route_type BETWEEN 100 AND 199 OR r.route_type = 2 THEN 'Tåg'
+                    ELSE lc.klassificering
+                END, ',') AS linjetyper,
                 STRING_AGG(DISTINCT ag.agency_name, ',') AS operator,
                 STRING_AGG(DISTINCT {fordonstyp_sql}, ',') AS fordonstyp,
                 STRING_AGG(DISTINCT r.route_type::TEXT, ',') AS route_type
@@ -221,7 +224,10 @@ skapa_vyer_historisk_hallplats <- function(con, schema = "gtfs", agency_id = NUL
                 sr.stop_id,
                 sr.version,
                 STRING_AGG(DISTINCT r.route_short_name::TEXT, ', ') AS linjer,
-                STRING_AGG(DISTINCT lc.klassificering, ', ') AS linjetyper,
+                STRING_AGG(DISTINCT CASE
+                    WHEN r.route_type BETWEEN 100 AND 199 OR r.route_type = 2 THEN 'Tåg'
+                    ELSE lc.klassificering
+                END, ', ') AS linjetyper,
                 STRING_AGG(DISTINCT ag.agency_name, ', ') AS operator,
                 STRING_AGG(DISTINCT {fordonstyp_sql}, ', ') AS fordonstyp,
                 STRING_AGG(DISTINCT r.route_type::TEXT, ', ') AS route_type
@@ -383,7 +389,10 @@ skapa_vyer_linjer <- function(con, schema = "gtfs", agency_id = NULL,
             sl.shape_id,
             r.route_short_name AS linjenummer,
             r.route_long_name,
-            lc.klassificering,
+            CASE
+                WHEN r.route_type BETWEEN 100 AND 199 OR r.route_type = 2 THEN 'Tåg'
+                ELSE lc.klassificering
+            END AS klassificering,
             ag.agency_name AS operator,
             r.route_type,
             {fordonstyp_sql} AS fordonstyp,
@@ -515,7 +524,10 @@ skapa_vyer_historisk_linjer <- function(con, schema = "gtfs", agency_id = NULL,
             sl.shape_id,
             r.route_short_name AS linjenummer,
             r.route_long_name,
-            lc.klassificering,
+            CASE
+                WHEN r.route_type BETWEEN 100 AND 199 OR r.route_type = 2 THEN 'Tåg'
+                ELSE lc.klassificering
+            END AS klassificering,
             ag.agency_name AS operator,
             r.route_type,
             {fordonstyp_sql} AS fordonstyp,
