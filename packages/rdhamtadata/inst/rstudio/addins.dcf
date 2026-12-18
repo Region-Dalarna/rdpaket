@@ -1,0 +1,4 @@
+Name: Utforska datakatalog
+Description: Sök bland hamta_*()-funktionerna, fyll i parametrar, hämta och förhandsgranska data
+Binding: hamtadata_utforska
+Interactive: true
