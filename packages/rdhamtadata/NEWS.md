@@ -1,3 +1,10 @@
+# rdhamtadata 0.0.0.9014
+
+* `hamta_svenskarna_och_internet_internetstiftelsen(ar = ...)` läser nu även **Skolbarnen och internet 2018** (elevålder x kön) och **Eleverna och internet 2014** (diagramunderlag; flera diagram per flik delas upp, `fraga` blir diagrammets rubrik). Tidigare gav de två filerna varningen "känner inte igen uppställningen". Fliken 2.6 i Eleverna 2014 (år nedåt) ingår inte.
+* **Lokal cache:** filerna sparas nu som standard i en bestående mapp (`tools::R_user_dir("rdhamtadata", "cache")`, `mapp = NULL`) i stället för en temporär mapp. Vid nästa anrop frågas webbservern med ett litet HEAD-anrop (ETag, senast ändrad, storlek) och filen laddas bara ner om den har ändrats. Ny parameter `kontrollera_uppdatering` (standard `TRUE`; `FALSE` använder alltid den lokala filen) och `ladda_ner_igen = TRUE` tvingar fram ny nedladdning. Mappen har en logg, `_filinfo.rds`, över var och när varje fil hämtades. Filer som lagts i mappen för hand och kopior från Wayback Machine kontrolleras aldrig, och utan nätverk används den lokala filen.
+* Nedladdning från Wayback Machine försöker nu upp till tre gånger (503 är vanligt). Filer som ändå inte går att hämta kan laddas ner i webbläsaren och läggas i `mapp`.
+* `tools` tillagt i Imports, `rlang::.env` importeras.
+
 # rdhamtadata 0.0.0.9013
 
 * `hamta_betalningsvanor_riksbanken()` och `hamta_bita_scb()`: parametern `tyst` ersatt av `visa_meddelanden` (standard `FALSE`), så att funktionerna som standard inte skriver något i konsolen. Sätt `visa_meddelanden = TRUE` för meddelanden om nedladdning, format och hämtade grupper. Varningar visas som förut. `hamta_svenskarna_och_internet_internetstiftelsen()` skriver inga meddelanden och är oförändrad.

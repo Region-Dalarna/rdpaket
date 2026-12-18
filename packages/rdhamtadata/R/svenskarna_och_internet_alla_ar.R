@@ -15,8 +15,11 @@
 #      Alla generationer 2018) - läses bara när manifestet anger uppstallning = "diagramunderlag",
 #      eftersom läsaren annars skulle tolka nästan vad som helst, men inte alltid rätt.
 #
-# Filer som inte känns igen ger en varning och en tom tibble (t.ex. Skolbarnen 2018 och Eleverna
-# 2014, vars huvuden den generella läsaren tappar delar av) - de skrivs ut i en samlad varning
+#   7. Skolbarnen 2018 (intern_soi_las_skolbarn()): elevålder x kön i kolumnerna, frågor i kolumn 1
+#      och svarsalternativ i kolumn 2. Eleverna och internet 2014 läses som diagramunderlag, med
+#      flera diagram per flik delade av intern_soi_dela_diagramblock().
+#
+# Filer som inte känns igen ger en varning och en tom tibble - de skrivs ut i en samlad varning
 # efter inläsningen i stället för att avbryta hela anropet.
 
 # ---- Manifest: vilka filer som finns, och vilka som räknas som kärndata ----
@@ -38,7 +41,7 @@ intern_soi_manifest <- function() {
   tibble::tribble(
     ~ar,   ~karna, ~rapport,                                     ~filnamn,                                                             ~url,                                                                            ~uppstallning,
     2013L, TRUE,  "Svenskarna och internet 2013",                "diagramunderlag-soi2013-1.xlsx",                                     paste0(u, "/2023/10/diagramunderlag-soi2013-1.xlsx"),                           "diagramunderlag",
-    2014L, FALSE, "Eleverna och internet 2014",                  "diagram-eleverna-och-internet-2014.xlsx",                            paste0(u, "/2023/09/diagram-eleverna-och-internet-2014.xlsx"),                  NA_character_,
+    2014L, FALSE, "Eleverna och internet 2014",                  "diagram-eleverna-och-internet-2014.xlsx",                            paste0(u, "/2023/09/diagram-eleverna-och-internet-2014.xlsx"),                  "diagramunderlag",
     2014L, FALSE, "Pensionärerna och internet 2014",              "pensionarerna-och-internet-2014-diagramunderlag.xlsx",               paste0(u, "/2023/09/pensionarerna-och-internet-2014-diagramunderlag.xlsx"),     "diagramunderlag",
     2015L, TRUE,  "Svenskarna och internet 2015",                "Tabeller_Svenskarna_och_internet_2015.xlsx",                         paste0(w, "/Tabeller_Svenskarna_och_internet_2015.xlsx"),                       NA_character_,
     2016L, FALSE, "Eleverna och internet 2016",                  "eoi2016-tabeller.xlsx",                                              paste0(u, "/2023/09/eoi2016-tabeller.xlsx"),                                    NA_character_,
@@ -110,22 +113,16 @@ intern_soi_ladda_ner_forsok <- function(url, fil) {
   }, error = function(e) FALSE)
 }
 
-# Laddar ner en manifestfil till `mapp` (hoppar över om den redan finns, om inte `ladda_ner_igen`).
-# Faller tillbaka på Wayback Machine om originallänken är död (iis.se/docs-filerna från 2015-2017).
+# Laddar ner en manifestfil till `mapp` via den lokala cachen (soi_hamta_fil()): finns filen redan
+# och är oförändrad hos Internetstiftelsen laddas den inte ner igen. Faller tillbaka på Wayback
+# Machine om originallänken är död (iis.se/docs-filerna från 2015-2017).
 #' @noRd
-intern_soi_ladda_ner_manifestfil <- function(url, filnamn, mapp, ladda_ner_igen) {
-  fil <- file.path(mapp, filnamn)
-  if (file.exists(fil) && !ladda_ner_igen) return(fil)
-
-  if (!intern_soi_ladda_ner_forsok(url, fil)) {
-    if (file.exists(fil)) file.remove(fil)
-    wayback_url <- paste0("https://web.archive.org/web/2019id_/", url)
-    if (!intern_soi_ladda_ner_forsok(wayback_url, fil)) {
-      if (file.exists(fil)) file.remove(fil)
-      return(NA_character_)
-    }
-  }
-  fil
+intern_soi_ladda_ner_manifestfil <- function(url, filnamn, mapp, ladda_ner_igen, kontrollera_uppdatering = TRUE) {
+  soi_hamta_fil(
+    url, file.path(mapp, filnamn), ladda_ner_igen = ladda_ner_igen,
+    kontrollera_uppdatering = kontrollera_uppdatering,
+    reserv_url = paste0("https://web.archive.org/web/2019id_/", url), validera_xlsx = TRUE
+  )
 }
 
 # ---- Den generella läsaren: känner igen uppställningen och läser tabellbilagan till en lång tibble ----
@@ -153,6 +150,7 @@ intern_soi_las_tabellbilaga <- function(fil, rapport = NA_character_, ar = NA_in
       if (nrow(d) == 0) d <- intern_soi_las_publiceringstabell(fil)
       if (nrow(d) == 0) d <- intern_soi_las_portaltabell(fil)
       if (nrow(d) == 0) d <- intern_soi_las_tabeller_2015(fil)
+      if (nrow(d) == 0) d <- intern_soi_las_skolbarn(fil)
       d
     },
     error = function(e) {
@@ -791,9 +789,21 @@ intern_soi_las_diagramunderlag <- function(fil) {
       dplyr::filter(row < rubrikrad, col < forsta_vardekol, data_type == "character") |>
       dplyr::arrange(row, col) |>
       dplyr::pull(text)
+    # Diagramunderlag med ett metadatahuvud ("Nummer", "Rubrik", "Beskrivning", "Skala" i kolumn 1
+    # och värdet bredvid, t.ex. Eleverna och internet 2014): frågan är Rubrik-värdet, inte
+    # alla huvudets celler hopklistrade.
+    rubrik_cell <- c |> dplyr::filter(col <= 2, text == "Rubrik") |> dplyr::slice(1)
+    if (nrow(rubrik_cell) > 0) {
+      rubrik_text <- c |>
+        dplyr::filter(row == rubrik_cell$row, col > rubrik_cell$col, data_type == "character") |>
+        dplyr::arrange(col) |>
+        dplyr::pull(text)
+      if (length(rubrik_text) > 0) titel <- rubrik_text[1]
+    }
 
     # Etiketter fylls nedåt (t.ex. generation, fråga), den högra är raden
     etikettkol <- sort(unique(etiketter$col[etiketter$row %in% datarader$row & etiketter$col < forsta_vardekol]))
+    if (length(etikettkol) == 0) return(NULL)
     rader <- tibble::tibble(row = sort(unique(datarader$row))) |>
       dplyr::cross_join(tibble::tibble(col = etikettkol)) |>
       dplyr::left_join(dplyr::select(etiketter, row, col, text), by = c("row", "col")) |>
@@ -836,8 +846,42 @@ intern_soi_las_diagramunderlag <- function(fil) {
 
   celler |>
     dplyr::group_by(flik) |>
-    dplyr::group_map(\(c, nyckel) las_flik(c, nyckel$flik)) |>
+    dplyr::group_map(\(c, nyckel) {
+      # Flera tabeller i samma flik (under varandra och/eller bredvid varandra) läses var för sig
+      block <- intern_soi_dela_diagramblock(c)
+      purrr::imap(block, \(b, i) {
+        d <- las_flik(b, nyckel$flik)
+        if (!is.null(d) && nrow(d) > 0) d$tabell_nr <- as.integer(i)
+        d
+      }) |> purrr::list_rbind()
+    }) |>
     purrr::list_rbind()
+}
+
+# Delar en flik med flera diagram. Varje diagram börjar med en rad där "Nummer" står i kolumn 1-2
+# (Eleverna och internet 2014); tabeller bredvid varandra har sitt nummer i varsin kolumn på samma
+# rad. Etikettkolumnerna till vänster delas av tabellerna bredvid varandra. Flikar utan
+# "Nummer"-rad lämnas som ett enda block. Y-led: blocket går till nästa Nummer-rad.
+#' @noRd
+intern_soi_dela_diagramblock <- function(c) {
+  nr <- c |> dplyr::filter(col <= 2, text == "Nummer") |> dplyr::arrange(row)
+  if (nrow(nr) == 0) return(list(c))
+  gransrader <- c(nr$row, Inf)
+  purrr::imap(nr$row, \(startrad, i) {
+    b <- dplyr::filter(c, row >= startrad, row < gransrader[i + 1])
+    forsta_cell <- nr[i, ]
+    startkol <- b |>
+      dplyr::filter(row == startrad, col > forsta_cell$col) |>
+      dplyr::pull(col) |>
+      sort()
+    if (length(startkol) <= 1) return(list(b))
+    etikettkol_max <- startkol[1] - 1L
+    purrr::imap(startkol, \(k, j) {
+      slut <- if (j < length(startkol)) startkol[j + 1] - 1L else Inf
+      dplyr::filter(b, col <= etikettkol_max | (col >= k & col <= slut))
+    })
+  }) |>
+    purrr::list_flatten()
 }
 
 #' @noRd
@@ -933,7 +977,7 @@ intern_soi_las_tabeller_2015 <- function(fil) {
 # `ar_vekt`: heltalsvektor med de år som ska läsas (redan tolkad av intern_soi_tolka_ar()).
 # `rapport`: "karna" eller "alla" - styr vilka rader i manifestet som används för de valda åren.
 #' @noRd
-intern_soi_las_flera_ar <- function(ar_vekt, rapport, mapp, ladda_ner_igen) {
+intern_soi_las_flera_ar <- function(ar_vekt, rapport, mapp, ladda_ner_igen, kontrollera_uppdatering = TRUE) {
   manifest <- intern_soi_manifest()
   valda <- manifest[manifest$ar %in% ar_vekt & (if (identical(rapport, "karna")) manifest$karna else TRUE), ]
   if (nrow(valda) == 0) {
@@ -944,7 +988,7 @@ intern_soi_las_flera_ar <- function(ar_vekt, rapport, mapp, ladda_ner_igen) {
   varningar <- character()
 
   resultat <- purrr::pmap(valda, function(ar, karna, rapport, filnamn, url, uppstallning) {
-    fil <- intern_soi_ladda_ner_manifestfil(url, filnamn, mapp, ladda_ner_igen)
+    fil <- intern_soi_ladda_ner_manifestfil(url, filnamn, mapp, ladda_ner_igen, kontrollera_uppdatering)
     if (is.na(fil)) {
       varningar <<- c(varningar, paste0(filnamn, ": kunde inte laddas ner (varken original eller Wayback Machine)"))
       return(intern_soi_tom_tabellbilaga())
@@ -963,4 +1007,128 @@ intern_soi_las_flera_ar <- function(ar_vekt, rapport, mapp, ladda_ner_igen) {
   }
 
   purrr::list_rbind(resultat)
+}
+
+# ---- Skolbarnen och internet 2018 ----
+
+# Uppställning: rad 1 anger grupperingen ("Elevålder 2018"), en rad med åldersgrupper (Mellanstadiet,
+# Högstadiet, Gymnasiet, Total) som gäller tre kolumner var (Pojkar, Flickor, Total), frågan i
+# kolumn 1 (bara på frågans första rad) och svarsalternativet i kolumn 2. Värdena är andelar. Tomma
+# celler är 0 (andelarna summerar annars inte till 1). Bara fliken "Allmänt" har en "Antal"-rad med
+# antal intervjuade; den gäller alla flikar eftersom kolumnerna är desamma.
+#' @noRd
+intern_soi_las_skolbarn <- function(fil) {
+  tom <- intern_soi_tom_tabellbilaga()[0, -(1:3)]
+  celler <- tidyxl::xlsx_cells(fil) |>
+    dplyr::select(flik = sheet, row, col, data_type, character, numeric) |>
+    dplyr::mutate(text = dplyr::if_else(data_type == "character", stringr::str_squish(character), NA_character_))
+
+  # Könsrad: "Pojkar" i kolumn 3 och "Flickor" i kolumn 4
+  konrader <- celler |>
+    dplyr::filter(col == 3, text %in% c("Pojkar", "Pojke")) |>
+    dplyr::inner_join(
+      celler |> dplyr::filter(col == 4, text %in% c("Flickor", "Flicka")) |> dplyr::select(flik, row),
+      by = c("flik", "row")
+    ) |>
+    dplyr::slice_min(row, n = 1, by = flik) |>
+    dplyr::select(flik, konrad = row)
+  if (nrow(konrader) == 0) return(tom)
+
+  las_flik <- function(flik, konrad) {
+    c <- dplyr::filter(celler, .data$flik == .env$flik)
+    kolumner <- c |> dplyr::filter(row == konrad, col >= 3, !is.na(text)) |> dplyr::select(col, kon_text = text)
+
+    # Åldersraden: närmaste rad ovanför könsraden med flera olika rubriker (rader med samma rubrik
+    # i alla kolumner, t.ex. "Är du man eller kvinna?", hoppas över)
+    kand <- c |>
+      dplyr::filter(row < konrad, col >= 3, !is.na(text), text != "") |>
+      dplyr::summarise(olika = dplyr::n_distinct(text), .by = row) |>
+      dplyr::filter(olika > 1) |>
+      dplyr::slice_max(row, n = 1)
+    if (nrow(kand) == 0) return(NULL)
+    alder <- c |>
+      dplyr::filter(row == kand$row, col >= 3, !is.na(text), text != "") |>
+      dplyr::arrange(col) |>
+      dplyr::select(alder_col = col, alder = text)
+    kolumner <- kolumner |>
+      dplyr::mutate(alder_col = max_mindre_eller_lika(col, alder$alder_col)) |>
+      dplyr::left_join(alder, by = "alder_col")
+
+    gruppnamn <- c |>
+      dplyr::filter(row < kand$row, col >= 3, !is.na(text), text != "") |>
+      dplyr::arrange(row, col) |>
+      dplyr::pull(text)
+    grupp <- if (length(gruppnamn) > 0) {
+      gruppnamn[1] |> stringr::str_remove("\\s*(19|20)\\d{2}$") |> stringr::str_to_upper()
+    } else "UTAN RUBRIK"
+
+    data <- c |> dplyr::filter(row > konrad)
+    # Rader med frågetext i kolumn 1 och/eller svar i kolumn 2
+    rad_info <- data |>
+      dplyr::filter(col <= 2, !is.na(text), text != "") |>
+      dplyr::select(row, col, text) |>
+      tidyr::pivot_wider(names_from = col, values_from = text, names_prefix = "k", values_fn = dplyr::first)
+    if (!"k1" %in% names(rad_info)) rad_info$k1 <- NA_character_
+    if (!"k2" %in% names(rad_info)) rad_info$k2 <- NA_character_
+    rad_info <- rad_info |>
+      dplyr::arrange(row) |>
+      tidyr::fill(k1) |>
+      # "Antal"-raden är ingen fråga (och saknar svarsalternativ)
+      dplyr::filter(!is.na(k2)) |>
+      dplyr::mutate(tabell_nr = cumsum(is.na(dplyr::lag(k1)) | k1 != dplyr::lag(k1)))
+
+    varden <- data |>
+      dplyr::filter(col >= 3, row %in% rad_info$row, col %in% kolumner$col) |>
+      dplyr::mutate(varde = dplyr::if_else(data_type == "numeric", numeric, 0)) |>
+      dplyr::select(row, col, varde)
+    # Tomma celler finns inte alltid med som celler - fyll ut med 0
+    rutnat <- tidyr::expand_grid(row = rad_info$row, col = kolumner$col) |>
+      dplyr::left_join(varden, by = c("row", "col")) |>
+      dplyr::mutate(varde = dplyr::coalesce(varde, 0))
+
+    rutnat |>
+      dplyr::inner_join(rad_info, by = "row") |>
+      dplyr::inner_join(kolumner, by = "col") |>
+      dplyr::transmute(
+        flik, tabell_nr = as.integer(tabell_nr), bas = NA_character_, fraga = k1,
+        delfraga = NA_character_, rad = k2, netto = FALSE,
+        kon = dplyr::case_when(
+          kon_text %in% c("Pojkar", "Pojke") ~ "Man",
+          kon_text %in% c("Flickor", "Flicka") ~ "Kvinna",
+          .default = "Totalt"
+        ),
+        totalt_alder = stringr::str_detect(alder, "^(Total|Ungdomar 11-19)"),
+        grupp = dplyr::if_else(totalt_alder, "Totalt", .env$grupp),
+        kolumn = dplyr::if_else(totalt_alder, "Totalt", alder),
+        varde, matt = "andel", signifikans = NA_character_, ej_redovisad = FALSE,
+        n_viktat = NA_real_, n_oviktat = NA_real_, rad_nr = row, kol_nr = col
+      ) |>
+      dplyr::select(-totalt_alder)
+  }
+
+  d <- purrr::map2(konrader$flik, konrader$konrad, las_flik) |> purrr::list_rbind()
+  if (nrow(d) == 0) return(tom)
+
+  # Antal intervjuade (oviktade) per kolumn, från "Antal"-raden (finns bara i en flik)
+  antal <- celler |>
+    dplyr::filter(col == 1, text == "Antal") |>
+    dplyr::slice(1)
+  if (nrow(antal) > 0) {
+    n_per_kol <- celler |>
+      dplyr::filter(flik == antal$flik, row == antal$row, col >= 3, data_type == "numeric") |>
+      dplyr::select(kol_nr = col, n = numeric)
+    d <- d |>
+      dplyr::left_join(n_per_kol, by = "kol_nr") |>
+      dplyr::mutate(n_oviktat = n, .keep = "unused")
+  }
+  dplyr::arrange(d, flik, tabell_nr, rad_nr, kol_nr)
+}
+
+# Största startkolumn som är <= varje kolumn (för rubriker som gäller flera kolumner)
+#' @noRd
+max_mindre_eller_lika <- function(kol, starter) {
+  vapply(kol, function(k) {
+    s <- starter[starter <= k]
+    if (length(s) == 0) NA_real_ else max(s)
+  }, numeric(1))
 }

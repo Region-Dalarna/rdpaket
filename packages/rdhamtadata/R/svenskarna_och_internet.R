@@ -36,16 +36,28 @@
 #'   kända tabellbilagor 2013-2026 (med `ladda_ner_igen` och Wayback Machine som reserv för döda
 #'   länkar), och resultatet binds ihop till en lång tibble med `fil`/`rapport`/`ar`/`delfraga`
 #'   tillagda. `url` och `fil` ignoreras då. 2014 saknar egen kärndata (bara Pensionärerna och
-#'   Eleverna gavs ut det året) - ange `rapport = "alla"` för att få med det året.
+#'   Eleverna gavs ut det året) - ange `rapport = "alla"` för att få med det året. Eleverna och
+#'   internet 2014 är diagramunderlag med flera diagram per flik och läses efter bästa förmåga
+#'   (`fraga` är diagrammets rubrik, `tabell_nr` diagrammets ordning i fliken); fliken 2.6, där
+#'   åren står nedåt, ingår inte. Skolbarnen och internet 2018 läses med elevålder
+#'   (`grupp = "ELEVÅLDER"`) och kön som kolumner.
 #' @param rapport Bara relevant när `ar` anges. `"karna"` (standard) ger bara den årliga
 #'   huvudundersökningen *Svenskarna och internet*, utan Barnen/Eleverna/Pensionärerna/Skolbarnen
 #'   (egna undersökningar för andra åldersgrupper), valspecialer och engångsstudier (AI, källkritik,
 #'   digitalt utanförskap, sociala medier efter döden). `"alla"` tar med allt.
 #' @param url Adress till tabellbilagan (Excel). Standard är 2026 års utgåva. Ignoreras om `ar` anges.
 #' @param fil Sökväg till en redan nedladdad tabellbilaga. Då används inte `url`. Ignoreras om `ar` anges.
-#' @param mapp Mapp där filen (eller, med `ar` angivet, filerna) sparas vid nedladdning. Standard är
-#'   en temporär mapp.
-#' @param ladda_ner_igen `TRUE` laddar ner även om filen redan finns i `mapp`.
+#' @param mapp Mapp där filen (eller, med `ar` angivet, filerna) sparas. Standard (`NULL`) är en
+#'   bestående cachemapp i din användarprofil (`tools::R_user_dir("rdhamtadata", "cache")`), så att
+#'   samma fil inte hämtas från internet om och om igen. Du kan peka ut en egen mapp, t.ex. på G:, och
+#'   lägga filer dit för hand (t.ex. de som bara finns kvar på Wayback Machine). Mappen innehåller
+#'   även loggen `_filinfo.rds` med var och när varje fil hämtades.
+#' @param ladda_ner_igen `TRUE` laddar ner alla filer på nytt, även om de finns i `mapp`.
+#' @param kontrollera_uppdatering `TRUE` (standard) frågar webbservern (ett litet HEAD-anrop, utan
+#'   nedladdning) om filen har ändrats sedan den hämtades - ETag, senast ändrad och storlek - och
+#'   hämtar bara om den har det. `FALSE` använder alltid den lokala filen utan att fråga. Filer som
+#'   lagts i `mapp` för hand och filer från Wayback Machine kontrolleras aldrig. Utan nätverk
+#'   används den lokala filen.
 #' @param hoppa_over_flikar Reguljärt uttryck för flikar utan data som hoppas över. Ignoreras om `ar` anges.
 #' @param signifikans_farg Namngiven teckenvektor som översätter cellens fyllnadsfärg (ARGB-kod) till
 #'   signifikans (`"hogre"`/`"lagre"`). Ändras bara om filens färger skiljer sig. Ignoreras om `ar` anges.
@@ -75,20 +87,24 @@ hamta_svenskarna_och_internet_internetstiftelsen <- function(
     rapport = c("karna", "alla"),
     url = "https://svenskarnaochinternet.se/app/uploads/2026/09/tabellbilaga-svenskarna-och-internet-2026-Final.xlsx",
     fil = NULL,
-    mapp = tempdir(),
+    mapp = NULL,
     ladda_ner_igen = FALSE,
+    kontrollera_uppdatering = TRUE,
     hoppa_over_flikar = "Tabellbeskrivning",
     signifikans_farg = c("FFB1CF72" = "hogre", "FFF06B50" = "lagre")
 ) {
   rapport <- match.arg(rapport)
+  if (is.null(mapp)) mapp <- soi_cache_mapp()
 
   if (!is.null(ar)) {
-    return(intern_soi_las_flera_ar(intern_soi_tolka_ar(ar, rapport), rapport, mapp, ladda_ner_igen))
+    return(intern_soi_las_flera_ar(intern_soi_tolka_ar(ar, rapport), rapport, mapp, ladda_ner_igen, kontrollera_uppdatering))
   }
 
   if (is.null(fil)) {
+    dir.create(mapp, showWarnings = FALSE, recursive = TRUE)
     fil <- file.path(mapp, basename(url))
-    soi_ladda_ner(url, fil, ladda_ner_igen)
+    hamtad <- soi_hamta_fil(url, fil, ladda_ner_igen = ladda_ner_igen, kontrollera_uppdatering = kontrollera_uppdatering)
+    if (is.na(hamtad)) stop("Nedladdningen misslyckades: ", url, call. = FALSE)
   } else if (!file.exists(fil)) {
     stop("Filen finns inte: ", fil, call. = FALSE)
   }
@@ -107,18 +123,135 @@ hamta_svenskarna_och_internet_internetstiftelsen <- function(
 
 # ---- Hjälpfunktioner ----
 
-#' @noRd
-soi_ladda_ner <- function(url, fil, ladda_ner_igen = FALSE) {
-  if (file.exists(fil) && !ladda_ner_igen) return(invisible(fil))
+# ---- Lokal cache ----
+#
+# Filerna sparas i `mapp` (standard: en bestående cachemapp i användarens profil, se
+# soi_cache_mapp()) tillsammans med en liten logg, `_filinfo.rds`, som för varje fil anger var den
+# hämtades, när, och vad webbservern då uppgav om den (ETag, Last-Modified, storlek). Vid nästa
+# anrop frågar vi servern med ett HEAD-anrop (utan att ladda ner filen) och hämtar bara om något
+# av det har ändrats. Filer som lagts dit för hand (ingen loggpost) och filer som hämtats från
+# Wayback Machine (oföränderliga) kontrolleras inte alls. Utan nätverk används den lokala filen.
 
-  tryCatch(
-    httr2::request(url) |> httr2::req_timeout(300) |> httr2::req_perform(path = fil),
-    error = function(e) {
-      if (file.exists(fil)) file.remove(fil)
-      stop("Nedladdningen misslyckades (", url, "): ", conditionMessage(e), call. = FALSE)
-    }
+#' @noRd
+soi_cache_mapp <- function() {
+  file.path(tools::R_user_dir("rdhamtadata", "cache"), "svenskarna_och_internet")
+}
+
+#' @noRd
+soi_filinfo_sokvag <- function(mapp) file.path(mapp, "_filinfo.rds")
+
+#' @noRd
+soi_las_filinfo <- function(mapp) {
+  tom <- tibble::tibble(filnamn = character(), url = character(), kalla = character(),
+                        etag = character(), last_modified = character(), storlek = character(),
+                        hamtad = as.POSIXct(character()))
+  sokvag <- soi_filinfo_sokvag(mapp)
+  if (!file.exists(sokvag)) return(tom)
+  tryCatch(readRDS(sokvag), error = function(e) tom)
+}
+
+#' @noRd
+soi_spara_filinfo <- function(mapp, rad) {
+  info <- soi_las_filinfo(mapp)
+  info <- dplyr::bind_rows(dplyr::filter(info, filnamn != rad$filnamn), rad)
+  tryCatch(saveRDS(info, soi_filinfo_sokvag(mapp)), error = function(e) NULL)
+  invisible(info)
+}
+
+# Rubriker ur ett svar som bara text (saknade rubriker blir NA)
+#' @noRd
+soi_rubriker <- function(svar) {
+  hamta <- function(namn) {
+    v <- tryCatch(httr2::resp_header(svar, namn), error = function(e) NULL)
+    if (is.null(v)) NA_character_ else as.character(v)
+  }
+  list(etag = hamta("ETag"), last_modified = hamta("Last-Modified"), storlek = hamta("Content-Length"))
+}
+
+# Laddar ner `url` till `fil` och returnerar serverns rubriker (NULL om det misslyckades).
+#' @noRd
+soi_ladda_ner_till <- function(url, fil) {
+  svar <- tryCatch(
+    httr2::request(url) |>
+      httr2::req_timeout(300) |>
+      # Wayback Machine svarar ibland med 503 (överbelastad) - försök några gånger
+      httr2::req_retry(max_tries = 3, backoff = \(i) 2 * i) |>
+      httr2::req_perform(path = fil),
+    error = function(e) NULL
   )
-  invisible(fil)
+  if (is.null(svar)) NULL else soi_rubriker(svar)
+}
+
+# Frågar servern om filen utan att ladda ner den. NULL om servern inte svarar.
+#' @noRd
+soi_fjarrinfo <- function(url) {
+  tryCatch({
+    svar <- httr2::request(url) |>
+      httr2::req_method("HEAD") |>
+      httr2::req_timeout(15) |>
+      httr2::req_perform()
+    soi_rubriker(svar)
+  }, error = function(e) NULL)
+}
+
+# Samma fil? ETag är säkrast; annars Last-Modified + storlek. Om servern inte anger något av det
+# kan vi inte se skillnad och anser filen oförändrad.
+#' @noRd
+soi_samma_fil <- function(lagrad, fjarr) {
+  lika <- function(a, b) !is.na(a) && !is.na(b) && identical(a, b)
+  if (!is.na(fjarr$etag) && !is.na(lagrad$etag)) return(lika(lagrad$etag, fjarr$etag))
+  jamforbara <- c(!is.na(fjarr$last_modified) && !is.na(lagrad$last_modified),
+                  !is.na(fjarr$storlek) && !is.na(lagrad$storlek))
+  if (!any(jamforbara)) return(TRUE)
+  (!jamforbara[1] || lika(lagrad$last_modified, fjarr$last_modified)) &&
+    (!jamforbara[2] || lika(lagrad$storlek, fjarr$storlek))
+}
+
+# Hämtar `url` till `fil` via cachen. Returnerar sökvägen, eller NA om filen inte gick att få
+# (varken från url eller reserv_url).
+#' @noRd
+soi_hamta_fil <- function(url, fil, ladda_ner_igen = FALSE, kontrollera_uppdatering = TRUE,
+                          reserv_url = NULL, validera_xlsx = FALSE) {
+  mapp <- dirname(fil)
+  dir.create(mapp, showWarnings = FALSE, recursive = TRUE)
+  filnamn <- basename(fil)
+  finns <- file.exists(fil) && (!validera_xlsx || intern_soi_ar_xlsx(fil))
+
+  if (finns && !ladda_ner_igen) {
+    lagrad <- dplyr::filter(soi_las_filinfo(mapp), filnamn == .env$filnamn)
+    if (nrow(lagrad) == 0) return(fil)                           # lagd dit för hand
+    if (identical(lagrad$kalla[1], "wayback")) return(fil)       # oföränderlig kopia
+    if (!kontrollera_uppdatering) return(fil)
+    fjarr <- soi_fjarrinfo(url)
+    if (is.null(fjarr)) return(fil)                              # inget nät, eller filen finns inte kvar
+    if (soi_samma_fil(lagrad[1, ], fjarr)) return(fil)
+  }
+
+  forsok <- function(u) {
+    tmp <- tempfile(fileext = ".xlsx")
+    on.exit(unlink(tmp), add = TRUE)
+    rubriker <- soi_ladda_ner_till(u, tmp)
+    if (is.null(rubriker) || (validera_xlsx && !intern_soi_ar_xlsx(tmp))) return(NULL)
+    if (!file.copy(tmp, fil, overwrite = TRUE)) return(NULL)
+    rubriker
+  }
+
+  kalla <- "original"
+  rubriker <- forsok(url)
+  if (is.null(rubriker) && !is.null(reserv_url)) {
+    kalla <- "wayback"
+    rubriker <- forsok(reserv_url)
+  }
+  if (is.null(rubriker)) {
+    # Behåll en befintlig lokal kopia hellre än att tappa den
+    return(if (finns) fil else NA_character_)
+  }
+  soi_spara_filinfo(mapp, tibble::tibble(
+    filnamn = filnamn, url = if (kalla == "wayback") reserv_url else url, kalla = kalla,
+    etag = rubriker$etag, last_modified = rubriker$last_modified, storlek = rubriker$storlek,
+    hamtad = Sys.time()
+  ))
+  fil
 }
 
 # Rader där en tabell börjar ("Cellinnehåll" i kolumn 1)

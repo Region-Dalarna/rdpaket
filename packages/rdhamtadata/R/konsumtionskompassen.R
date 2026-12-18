@@ -18,7 +18,7 @@
 #   - Kommunkoder har fyra siffror och de två första är länskoden, så vilka
 #     länssidor som behövs kan härledas ur en lista med kommunkoder.
 
-#' @importFrom rlang .data
+#' @importFrom rlang .data .env
 NULL
 
 KONSUMTIONSKOMPASSEN_URL <- "https://konsumtionskompassen.se"

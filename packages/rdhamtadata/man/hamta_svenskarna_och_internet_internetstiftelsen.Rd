@@ -10,8 +10,9 @@ hamta_svenskarna_och_internet_internetstiftelsen(
   url =
     "https://svenskarnaochinternet.se/app/uploads/2026/09/tabellbilaga-svenskarna-och-internet-2026-Final.xlsx",
   fil = NULL,
-  mapp = tempdir(),
+  mapp = NULL,
   ladda_ner_igen = FALSE,
+  kontrollera_uppdatering = TRUE,
   hoppa_over_flikar = "Tabellbeskrivning",
   signifikans_farg = c(FFB1CF72 = "hogre", FFF06B50 = "lagre")
 )
@@ -23,7 +24,11 @@ kolumnerna \code{fil}/\code{rapport}/\code{ar}/\code{delfraga} i returvärdet. A
 kända tabellbilagor 2013-2026 (med \code{ladda_ner_igen} och Wayback Machine som reserv för döda
 länkar), och resultatet binds ihop till en lång tibble med \code{fil}/\code{rapport}/\code{ar}/\code{delfraga}
 tillagda. \code{url} och \code{fil} ignoreras då. 2014 saknar egen kärndata (bara Pensionärerna och
-Eleverna gavs ut det året) - ange \code{rapport = "alla"} för att få med det året.}
+Eleverna gavs ut det året) - ange \code{rapport = "alla"} för att få med det året. Eleverna och
+internet 2014 är diagramunderlag med flera diagram per flik och läses efter bästa förmåga
+(\code{fraga} är diagrammets rubrik, \code{tabell_nr} diagrammets ordning i fliken); fliken 2.6, där
+åren står nedåt, ingår inte. Skolbarnen och internet 2018 läses med elevålder
+(\code{grupp = "ELEVÅLDER"}) och kön som kolumner.}
 
 \item{rapport}{Bara relevant när \code{ar} anges. \code{"karna"} (standard) ger bara den årliga
 huvudundersökningen \emph{Svenskarna och internet}, utan Barnen/Eleverna/Pensionärerna/Skolbarnen
@@ -34,10 +39,19 @@ digitalt utanförskap, sociala medier efter döden). \code{"alla"} tar med allt.
 
 \item{fil}{Sökväg till en redan nedladdad tabellbilaga. Då används inte \code{url}. Ignoreras om \code{ar} anges.}
 
-\item{mapp}{Mapp där filen (eller, med \code{ar} angivet, filerna) sparas vid nedladdning. Standard är
-en temporär mapp.}
+\item{mapp}{Mapp där filen (eller, med \code{ar} angivet, filerna) sparas. Standard (\code{NULL}) är en
+bestående cachemapp i din användarprofil (\code{tools::R_user_dir("rdhamtadata", "cache")}), så att
+samma fil inte hämtas från internet om och om igen. Du kan peka ut en egen mapp, t.ex. på G:, och
+lägga filer dit för hand (t.ex. de som bara finns kvar på Wayback Machine). Mappen innehåller
+även loggen \verb{_filinfo.rds} med var och när varje fil hämtades.}
 
-\item{ladda_ner_igen}{\code{TRUE} laddar ner även om filen redan finns i \code{mapp}.}
+\item{ladda_ner_igen}{\code{TRUE} laddar ner alla filer på nytt, även om de finns i \code{mapp}.}
+
+\item{kontrollera_uppdatering}{\code{TRUE} (standard) frågar webbservern (ett litet HEAD-anrop, utan
+nedladdning) om filen har ändrats sedan den hämtades - ETag, senast ändrad och storlek - och
+hämtar bara om den har det. \code{FALSE} använder alltid den lokala filen utan att fråga. Filer som
+lagts i \code{mapp} för hand och filer från Wayback Machine kontrolleras aldrig. Utan nätverk
+används den lokala filen.}
 
 \item{hoppa_over_flikar}{Reguljärt uttryck för flikar utan data som hoppas över. Ignoreras om \code{ar} anges.}
 

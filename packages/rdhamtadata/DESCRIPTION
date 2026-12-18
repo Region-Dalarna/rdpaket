@@ -1,6 +1,6 @@
 Package: rdhamtadata
 Title: Datahämtningsfunktioner för Region Dalarnas Analysarbete
-Version: 0.0.0.9015
+Version: 0.0.0.9014
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -31,6 +31,7 @@ Imports:
     tibble,
     tidyr,
     tidyxl,
+    tools,
     utils
 Suggests:
     DT,
