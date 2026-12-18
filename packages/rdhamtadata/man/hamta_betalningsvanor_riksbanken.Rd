@@ -32,10 +32,11 @@ finns i \code{mapp}.}
 \item{tyst}{\code{TRUE} döljer meddelanden om nedladdning och format.}
 }
 \value{
-En tibble med kolumnerna \code{ar}, \code{flik}, \code{format} (\code{"A"} eller \code{"B"}), \code{fraga_id} (bara format
-A), \code{fraga}, \code{svar}, \code{gruppvariabel}, \code{grupp}, \code{andel} (procent, 0-100), \code{antal} (antal svarande, bara
-format B), \code{bas} (antal intervjuer i format A, antal svarande på frågan i format B) och \code{viktad_bas}
-(bara format A). Med \code{returnera_ra = TRUE} i stället rådatat.
+En tibble med kolumnerna \code{ar}, \code{underlag}, \code{flik}, \code{format} (\code{"A"}, \code{"B"} eller \code{"C"}), \code{fraga_id}
+(bara format A), \code{fraga}, \code{svar}, \code{gruppvariabel}, \code{grupp}, \code{andel} (procent, 0-100), \code{antal} (antal
+svarande, format B och C), \code{bas} (antal intervjuer i format A och C, antal svarande på frågan i format B;
+saknas i 2020) och \code{viktad_bas} (format A och C). Med \code{returnera_ra = TRUE} i stället rådatat (med
+\code{ar}, \code{underlag}, \code{flik_nr}, \code{flik}, \code{rad}, \code{kolumn}, \code{cell}).
 }
 \description{
 Hämtar Riksbankens undersökning \emph{Svenska folkets betalningsvanor}: sifferunderlagen (Excel) för alla
@@ -49,11 +50,19 @@ Excelfilerna laddas ner från sidan; hittas inte länkarna används en inbyggd r
 Riksbanken och undersökningsåret.
 
 \strong{Undersökningsår och format:} filerna har olika struktur över åren. Funktionen tolkar 2018 och 2020
-(SPSS-format, kolumnen \code{format} = \code{"B"}) samt 2022 och 2025 (\code{"A"}). Filen för 2023 är en korstabell
-i ett annat format som inte tolkas; den ger en varning och finns inte i resultatet. Frågornas ordalydelse
-och urvalet av redovisningsgrupper skiljer mellan åren, så jämför år på \code{fraga} och \code{svar} med
-försiktighet. Nya års filer fungerar bara om de följer något av formaten; annars kommer varningen
-"inga rader tolkades".
+(SPSS-format, kolumnen \code{format} = \code{"B"}), 2022 och 2025 (\code{"A"}) samt 2023 (korstabell med viktade antal
+och andelar, \code{"C"}). Frågornas ordalydelse och urvalet av redovisningsgrupper skiljer mellan åren, så
+jämför år på \code{fraga} och \code{svar} med försiktighet. Nya års filer fungerar bara om de följer något av
+formaten; annars kommer varningen "inga rader tolkades". Fliken "Tidsjämförelse" (2018) hoppas över.
+
+\strong{Glesbygdsunderlaget 2018:} Riksbanken publicerar även ett eget underlag för 2018 med glesbygd
+(\code{...-2018-glesbygd.xlsx}), med egna urval och därmed andra värden än huvudunderlaget. Det får
+\code{underlag = "glesbygd"} (övriga \code{"ordinarie"}). Summera inte över underlag, utan välj det som
+efterfrågas, t.ex. \code{dplyr::filter(underlag == "ordinarie")}.
+
+\strong{Bas och antal:} i format A och C är \code{bas} antalet intervjuer (obetydligt viktat) och \code{viktad_bas} det
+viktade antalet; \code{antal} är det viktade antalet svarande i format C (annars saknas det i format A).
+Ett streck (\code{-}) i 2020 års filer betyder att ingen svarat och blir \code{NA}.
 }
 \examples{
 \dontrun{

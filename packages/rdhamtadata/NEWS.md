@@ -1,7 +1,11 @@
+# rdhamtadata 0.0.0.9011
+
+* `hamta_betalningsvanor_riksbanken()` tolkar nu alla filer på Riksbankens sida: 2023 (korstabell med viktade antal och andelar, `format = "C"`) hämtas nu, och glesbygdsunderlaget 2018 ingår som eget `underlag` (ny kolumn; övriga `"ordinarie"`). I 2020 års fil räknades raden "Totalt" (antal svarande) tidigare som ett svarsalternativ med andelen 442; den blir nu `bas`.
+
 # rdhamtadata 0.0.0.9010
 
 * Tre nya funktioner som flyttats hit från lösa skript, alla med källan tydligt angiven i dokumentationen:
-  * `hamta_betalningsvanor_riksbanken()`: Riksbankens *Svenska folkets betalningsvanor* (sifferunderlag per år, Excel från riksbank.se) i ett gemensamt långt format. Tolkar 2018, 2020, 2022 och 2025; filen för 2023 (korstabell) ger en varning.
+  * `hamta_betalningsvanor_riksbanken()`: Riksbankens *Svenska folkets betalningsvanor* (sifferunderlag per år, Excel från riksbank.se) i ett gemensamt långt format. Tolkar 2018, 2020, 2022 och 2025 (se 0.0.0.9011 för 2023).
   * `hamta_bita_scb()`: SCB:s *Befolkningens it-användning* (BITA, LE0108) via `pxweb2r`, tio tabeller (internetanvändning, e-handel, eID, personuppgifter m.m.) i ett långt format.
   * `hamta_svenskarna_och_internet_internetstiftelsen()`: tabellbilagan till Internetstiftelsens *Svenskarna och internet* (Excel) i långt format, med signifikans utläst ur cellfärgerna. Kräver `tidyxl` (ny i Imports).
 * Nedladdning och sidläsning använder `httr2` (som redan fanns i Imports) i stället för `httr`.

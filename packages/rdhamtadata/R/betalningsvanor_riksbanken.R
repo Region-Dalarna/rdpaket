@@ -1,8 +1,8 @@
 # Riksbankens "Svenska folkets betalningsvanor" (sifferunderlag), alla tillgängliga år i ett gemensamt
-# tidy-dataset. Filerna finns i tre format; funktionen tolkar två av dem:
+# tidy-dataset. Filerna finns i tre format som alla tolkas:
 #   A) "Tabeller"-format (2022 och 2025): ett block per fråga, raden "Antal intervjuer" i kolumn 2
-#   B) SPSS-format (2018, 2020): en flik per redovisningsvariabel, kolumnpar Antal/Procent
-#   C) 2023 års fil är en korstabell med Count/% i en enda flik och tolkas inte (ger en varning)
+#   B) SPSS-format (2018, 2020): en flik per redovisningsvariabel, kolumnpar Antal/Procent (2020 bara Procent)
+#   C) Korstabell med Count/% i en enda flik (2023)
 
 #' Hämta Svenska folkets betalningsvanor (Riksbanken)
 #'
@@ -16,11 +16,19 @@
 #' Riksbanken och undersökningsåret.
 #'
 #' **Undersökningsår och format:** filerna har olika struktur över åren. Funktionen tolkar 2018 och 2020
-#' (SPSS-format, kolumnen `format` = `"B"`) samt 2022 och 2025 (`"A"`). Filen för 2023 är en korstabell
-#' i ett annat format som inte tolkas; den ger en varning och finns inte i resultatet. Frågornas ordalydelse
-#' och urvalet av redovisningsgrupper skiljer mellan åren, så jämför år på `fraga` och `svar` med
-#' försiktighet. Nya års filer fungerar bara om de följer något av formaten; annars kommer varningen
-#' "inga rader tolkades".
+#' (SPSS-format, kolumnen `format` = `"B"`), 2022 och 2025 (`"A"`) samt 2023 (korstabell med viktade antal
+#' och andelar, `"C"`). Frågornas ordalydelse och urvalet av redovisningsgrupper skiljer mellan åren, så
+#' jämför år på `fraga` och `svar` med försiktighet. Nya års filer fungerar bara om de följer något av
+#' formaten; annars kommer varningen "inga rader tolkades". Fliken "Tidsjämförelse" (2018) hoppas över.
+#'
+#' **Glesbygdsunderlaget 2018:** Riksbanken publicerar även ett eget underlag för 2018 med glesbygd
+#' (`...-2018-glesbygd.xlsx`), med egna urval och därmed andra värden än huvudunderlaget. Det får
+#' `underlag = "glesbygd"` (övriga `"ordinarie"`). Summera inte över underlag, utan välj det som
+#' efterfrågas, t.ex. `dplyr::filter(underlag == "ordinarie")`.
+#'
+#' **Bas och antal:** i format A och C är `bas` antalet intervjuer (obetydligt viktat) och `viktad_bas` det
+#' viktade antalet; `antal` är det viktade antalet svarande i format C (annars saknas det i format A).
+#' Ett streck (`-`) i 2020 års filer betyder att ingen svarat och blir `NA`.
 #'
 #' @param ar Vilka undersökningsår som ska hämtas, t.ex. `c(2022, 2025)`. `NULL` = alla som finns.
 #' @param mapp Mapp där Excelfilerna sparas. Standard är en temporär mapp.
@@ -32,10 +40,11 @@
 #' @param sida_url Sidan där filerna länkas.
 #' @param tyst `TRUE` döljer meddelanden om nedladdning och format.
 #'
-#' @return En tibble med kolumnerna `ar`, `flik`, `format` (`"A"` eller `"B"`), `fraga_id` (bara format
-#'   A), `fraga`, `svar`, `gruppvariabel`, `grupp`, `andel` (procent, 0-100), `antal` (antal svarande, bara
-#'   format B), `bas` (antal intervjuer i format A, antal svarande på frågan i format B) och `viktad_bas`
-#'   (bara format A). Med `returnera_ra = TRUE` i stället rådatat.
+#' @return En tibble med kolumnerna `ar`, `underlag`, `flik`, `format` (`"A"`, `"B"` eller `"C"`), `fraga_id`
+#'   (bara format A), `fraga`, `svar`, `gruppvariabel`, `grupp`, `andel` (procent, 0-100), `antal` (antal
+#'   svarande, format B och C), `bas` (antal intervjuer i format A och C, antal svarande på frågan i format B;
+#'   saknas i 2020) och `viktad_bas` (format A och C). Med `returnera_ra = TRUE` i stället rådatat (med
+#'   `ar`, `underlag`, `flik_nr`, `flik`, `rad`, `kolumn`, `cell`).
 #' @examples
 #' \dontrun{
 #' betalningsvanor <- hamta_betalningsvanor_riksbanken()
@@ -86,6 +95,7 @@ betalningsvanor_reserv_urler <- c(
   "/globalassets/media/statistik/betalningsstatistik/2023/sifferunderlag-svenska-folkets-betalningsvanor-2023.xlsx",
   "/globalassets/media/statistik/betalningsstatistik/2022/sifferunderlag-svenska-folkets-betalningsvanor-2022.xlsx",
   "/globalassets/media/statistik/betalningsstatistik/2020/sifferunderlag-svenska-folkets-betalningsvanor-2020.xls",
+  "/globalassets/media/statistik/betalningsstatistik/2018/sifferunderlag-svenska-folkets-betalningsvanor-2018-glesbygd.xlsx",
   "/globalassets/media/statistik/betalningsstatistik/2018/svenska-folkets-betalningsvanor-2018.xlsx"
 )
 
@@ -114,7 +124,7 @@ betalningsvanor_hitta_filer <- function(sida_url, tyst = FALSE) {
       rvest::read_html() |>
       rvest::html_elements("a") |>
       rvest::html_attr("href") |>
-      stringr::str_subset("svenska-folkets-betalningsvanor-\\d{4}\\.xlsx?$") |>
+      stringr::str_subset("svenska-folkets-betalningsvanor-\\d{4}(-[a-z]+)?\\.xlsx?$") |>
       unique()
 
     if (length(lankar) == 0) {
@@ -127,9 +137,11 @@ betalningsvanor_hitta_filer <- function(sida_url, tyst = FALSE) {
 
   tibble::tibble(
     url = urler,
-    ar = as.integer(stringr::str_extract(urler, "(?<=-)\\d{4}(?=\\.xlsx?$)"))
+    ar = as.integer(stringr::str_extract(urler, "(?<=-)\\d{4}(?=(-[a-z]+)?\\.xlsx?$)")),
+    # filer med tillägg efter årtalet (t.ex. "-glesbygd") är egna underlag och får det som underlag
+    underlag = dplyr::coalesce(stringr::str_extract(urler, "(?<=\\d{4}-)[a-z]+(?=\\.xlsx?$)"), "ordinarie")
   ) |>
-    dplyr::arrange(.data$ar)
+    dplyr::arrange(.data$ar, .data$underlag)
 }
 
 #' @noRd
@@ -147,10 +159,10 @@ betalningsvanor_las_ra <- function(filer) {
   filer |>
     dplyr::mutate(flik = purrr::map(.data$sokvag, readxl::excel_sheets)) |>
     tidyr::unnest("flik") |>
-    dplyr::mutate(flik_nr = dplyr::row_number(), .by = "ar") |>
+    dplyr::mutate(flik_nr = dplyr::row_number(), .by = c("ar", "underlag")) |>
     dplyr::mutate(celler = purrr::map2(.data$sokvag, .data$flik, betalningsvanor_las_flik_ra)) |>
     tidyr::unnest("celler") |>
-    dplyr::select("ar", "flik_nr", "flik", "rad", "kolumn", "cell")
+    dplyr::select("ar", "underlag", "flik_nr", "flik", "rad", "kolumn", "cell")
 }
 
 # ---- Tolkning ----
@@ -179,26 +191,37 @@ betalningsvanor_tolka <- function(ra, hoppa_over_flikar, tyst = FALSE) {
     dplyr::filter(!stringr::str_detect(tolower(.data$flik), hoppa_over_flikar)) |>
     dplyr::mutate(cell = betalningsvanor_stada_text(.data$cell)) |>
     tidyr::nest(celler = c("rad", "kolumn", "cell")) |>
-    purrr::pmap(\(ar, flik_nr, flik, celler) betalningsvanor_tolka_flik(celler, ar, flik, tyst)) |>
+    purrr::pmap(\(ar, underlag, flik_nr, flik, celler) betalningsvanor_tolka_flik(celler, ar, flik, tyst, underlag)) |>
     purrr::list_rbind() |>
     dplyr::mutate(dplyr::across(c("fraga", "svar", "gruppvariabel", "grupp"), betalningsvanor_stada_text))
 }
 
 #' @noRd
-betalningsvanor_tolka_flik <- function(celler, ar, flik, tyst = FALSE) {
-  # Format A känns igen på raden "Antal intervjuer" i kolumn 2 - inte på fråge-id:ts
-  # form, eftersom id:na varierar mellan åren (q1_02 2025, vbc/status 2022)
-  ar_format_a <- any(celler$kolumn == 2 & stringr::str_detect(celler$cell, "^Antal intervjuer"))
-  format <- if (ar_format_a) "A" else "B"
+betalningsvanor_tolka_flik <- function(celler, ar, flik, tyst = FALSE, underlag = "ordinarie") {
+  # Format C (2023): rubrikraden har "Count" och "%" i kolumnerna från och med den tredje.
+  # Format A känns igen på raden "Antal intervjuer" i kolumn 2 - inte på fråge-id:ts form, eftersom id:na
+  # varierar mellan åren (q1_02 2025, vbc/status 2022). Allt annat tolkas som format B (SPSS).
+  format <- if (any(celler$kolumn >= 3 & celler$cell == "Count") && any(celler$kolumn >= 3 & celler$cell == "%")) {
+    "C"
+  } else if (any(celler$kolumn == 2 & stringr::str_detect(celler$cell, "^Antal intervjuer"))) {
+    "A"
+  } else {
+    "B"
+  }
   if (!tyst) message(ar, " / ", flik, ": format ", format)
 
-  resultat <- if (ar_format_a) betalningsvanor_tolka_format_a(celler) else betalningsvanor_tolka_format_b(celler, flik)
+  resultat <- switch(
+    format,
+    A = betalningsvanor_tolka_format_a(celler),
+    B = betalningsvanor_tolka_format_b(celler, flik),
+    C = betalningsvanor_tolka_format_c(celler)
+  )
 
   if (is.null(resultat) || nrow(resultat) == 0) {
-    warning(ar, " / ", flik, ": inga rader tolkades")
+    warning(ar, " / ", flik, ": inga rader tolkades", call. = FALSE)
     return(NULL)
   }
-  dplyr::mutate(resultat, ar = ar, flik = flik, format = format, .before = 1)
+  dplyr::mutate(resultat, ar = ar, underlag = underlag, flik = flik, format = format, .before = 1)
 }
 
 # Format A: "Tabeller" (2022 och 2025)
@@ -275,6 +298,74 @@ betalningsvanor_tolka_en_tabell_a <- function(t) {
       andel = betalningsvanor_till_tal(.data$cell),
       antal = NA_real_,
       .data$bas, .data$viktad_bas
+    )
+}
+
+# Format C: korstabell med Count/% (2023). Tre rubrikrader högst upp (redovisningsvariabel, redovisningsgrupp,
+# Count/%), sedan ett block per fråga: frågetexten i kolumn 1 på blockets första rad, svarsalternativ i
+# kolumn 2 och raderna "Weighted base" och "Unweighted base" sist. Count är viktat antal och % en andel
+# mellan 0 och 1 (blir procent 0-100 här, som i övriga format). Signifikansfärgerna i filen läses inte.
+
+#' @noRd
+betalningsvanor_tolka_format_c <- function(celler) {
+  rubrikrad <- celler |>
+    dplyr::filter(.data$kolumn >= 3, .data$cell == "Count") |>
+    dplyr::pull("rad") |>
+    min()
+
+  varden <- dplyr::filter(celler, .data$kolumn >= 3)
+  count_kolumner <- varden$kolumn[varden$rad == rubrikrad & varden$cell == "Count"]
+
+  grupper <- tibble::tibble(kolumn = sort(count_kolumner)) |>
+    dplyr::left_join(betalningsvanor_hamta_rad(varden, rubrikrad - 1, "grupp"), by = "kolumn") |>
+    dplyr::left_join(betalningsvanor_hamta_rad(varden, rubrikrad - 2, "gruppvariabel"), by = "kolumn") |>
+    dplyr::arrange(.data$kolumn) |>
+    tidyr::fill("gruppvariabel") |>
+    dplyr::mutate(gruppvariabel = dplyr::coalesce(.data$gruppvariabel, .data$grupp))
+
+  data <- dplyr::filter(celler, .data$rad > rubrikrad)
+
+  etiketter <- data |>
+    dplyr::filter(.data$kolumn %in% 1:2) |>
+    dplyr::mutate(kolumn = dplyr::if_else(.data$kolumn == 1, "fraga", "svar")) |>
+    tidyr::pivot_wider(id_cols = "rad", names_from = "kolumn", values_from = "cell")
+  if (!"fraga" %in% names(etiketter)) etiketter$fraga <- NA_character_
+  if (!"svar" %in% names(etiketter)) etiketter$svar <- NA_character_
+  etiketter <- etiketter |>
+    dplyr::arrange(.data$rad) |>
+    dplyr::mutate(block = cumsum(!is.na(.data$fraga))) |>
+    dplyr::filter(.data$block > 0, !is.na(.data$svar)) |>
+    tidyr::fill("fraga")
+
+  tal <- dplyr::filter(data, .data$kolumn >= 3) |>
+    dplyr::mutate(tal = betalningsvanor_till_tal(.data$cell))
+  antal <- tal |>
+    dplyr::filter(.data$kolumn %in% count_kolumner) |>
+    dplyr::select("rad", "kolumn", antal = "tal")
+  andel <- tal |>
+    dplyr::filter((.data$kolumn - 1L) %in% count_kolumner) |>
+    dplyr::mutate(kolumn = .data$kolumn - 1L) |>
+    dplyr::select("rad", "kolumn", andel = "tal")
+
+  langt <- etiketter |>
+    dplyr::inner_join(antal, by = "rad") |>
+    dplyr::left_join(andel, by = c("rad", "kolumn")) |>
+    dplyr::inner_join(grupper, by = "kolumn")
+
+  baser <- langt |>
+    dplyr::filter(.data$svar %in% c("Weighted base", "Unweighted base")) |>
+    dplyr::select("block", "kolumn", "svar", "antal") |>
+    tidyr::pivot_wider(names_from = "svar", values_from = "antal")
+  if (!"Weighted base" %in% names(baser)) baser[["Weighted base"]] <- NA_real_
+  if (!"Unweighted base" %in% names(baser)) baser[["Unweighted base"]] <- NA_real_
+  baser <- dplyr::rename(baser, viktad_bas = "Weighted base", bas = "Unweighted base")
+
+  langt |>
+    dplyr::filter(!.data$svar %in% c("Weighted base", "Unweighted base")) |>
+    dplyr::left_join(baser, by = c("block", "kolumn")) |>
+    dplyr::transmute(
+      fraga_id = NA_character_, .data$fraga, .data$svar, .data$gruppvariabel, .data$grupp,
+      andel = .data$andel * 100, .data$antal, .data$bas, .data$viktad_bas
     )
 }
 
@@ -362,13 +453,14 @@ betalningsvanor_tolka_ett_block_b <- function(block, rubrikrader, flik) {
   if (!"andel" %in% names(langt)) langt$andel <- NA_real_
   if (!"antal" %in% names(langt)) langt$antal <- NA_real_
 
-  # "Total"-raden i varje fråga är basen (antal svarande på frågan)
-  baser <- langt |>
-    dplyr::filter(.data$svar == "Total") |>
-    dplyr::select("fraga", "gruppvariabel", "grupp", bas = "antal")
+  # "Total"-raden (2020: "Totalt") i varje fråga är basen (antal svarande på frågan). I filer med bara
+  # procentkolumn (2020) står antalet i procentkolumnen.
+  ar_total <- langt$svar %in% c("Total", "Totalt")
+  baser <- langt[ar_total, ] |>
+    dplyr::transmute(.data$fraga, .data$gruppvariabel, .data$grupp, bas = dplyr::coalesce(.data$antal, .data$andel))
 
   langt |>
-    dplyr::filter(.data$svar != "Total") |>
+    dplyr::filter(!ar_total) |>
     dplyr::left_join(baser, by = c("fraga", "gruppvariabel", "grupp")) |>
     dplyr::transmute(
       fraga_id = NA_character_, .data$fraga, .data$svar, .data$gruppvariabel, .data$grupp,
