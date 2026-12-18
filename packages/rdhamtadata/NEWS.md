@@ -1,3 +1,11 @@
+# rdhamtadata 0.0.0.9010
+
+* Tre nya funktioner som flyttats hit från lösa skript, alla med källan tydligt angiven i dokumentationen:
+  * `hamta_betalningsvanor_riksbanken()`: Riksbankens *Svenska folkets betalningsvanor* (sifferunderlag per år, Excel från riksbank.se) i ett gemensamt långt format. Tolkar 2018, 2020, 2022 och 2025; filen för 2023 (korstabell) ger en varning.
+  * `hamta_bita_scb()`: SCB:s *Befolkningens it-användning* (BITA, LE0108) via `pxweb2r`, tio tabeller (internetanvändning, e-handel, eID, personuppgifter m.m.) i ett långt format.
+  * `hamta_svenskarna_och_internet_internetstiftelsen()`: tabellbilagan till Internetstiftelsens *Svenskarna och internet* (Excel) i långt format, med signifikans utläst ur cellfärgerna. Kräver `tidyxl` (ny i Imports).
+* Nedladdning och sidläsning använder `httr2` (som redan fanns i Imports) i stället för `httr`.
+
 # rdhamtadata 0.0.0.9009
 
 * Ny `hamta_sysselsatta_lan_ar_scb()`: sysselsatta efter arbetsställets belägenhet (dagbefolkning) per län och riket, årsvis från 2008, som nämnare till t.ex. varsel per 1 000 sysselsatta. Kedjar RAMS (TAB900 för 2008-2018, TAB5837 för 2019; 16+ år) och BAS (TAB3785 från 2020; 15-74 år), så serien har ett litet nivåskifte mellan 2019 och 2020. Sparas under sessionen.
