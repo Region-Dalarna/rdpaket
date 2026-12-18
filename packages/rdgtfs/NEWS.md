@@ -1,3 +1,7 @@
+# rdgtfs 0.0.0.9003
+
+* Aggregerar `dt_hpl_id` och `dt_stop_id` i hållplatsvyerna så att `stop_id` förblir unikt per rad.
+
 # rdgtfs 0.0.0.9001
 
 * Ny funktion `lagg_till_alternativa_id_dalatrafik()`: lägger till kolumnerna `dt_hpl_id` och `dt_stop_id`
