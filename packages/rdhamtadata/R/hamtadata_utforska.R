@@ -257,8 +257,8 @@ hamtadata_utforska <- function() {
     shiny::observeEvent(input$done, shiny::stopApp())
   }
 
-  # paneViewer() (inbäddad i RStudios Viewer-flik) i stället för dialogViewer() (ett separat
-  # fönster) - dialogViewer() har visat sig ibland inte registrera knappklick korrekt i RStudio
-  # Desktop på Windows.
-  shiny::runGadget(ui, server, viewer = shiny::paneViewer(minHeight = "maximize"))
+  # dialogViewer() (ett separat fönster) - samma som rddiagramkatalog::diagramkatalog_utforska(),
+  # så att gadgetens titelrad/knapprad och Cancel-knapp ligger i ett eget fönster i stället för att
+  # klämmas in i RStudios Viewer-flik.
+  shiny::runGadget(ui, server, viewer = shiny::dialogViewer("Datakatalog", width = 1100, height = 750))
 }
