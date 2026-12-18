@@ -7,6 +7,8 @@
 \usage{
 diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb(
   indatafil = "G:/Samhällsanalys/Leveranser/inr_flytt_kvarboende_1975-2017.xlsx",
+  visa_trendlinje = FALSE,
+  trendlinje_metod = c("lm", "loess"),
   diagram_capt =
     "Källa: Regionala utvecklingsdatabasen (SCB), RTB\\nBearbetning: Samhällsanalys, Region Dalarna",
   utmapp = rdverktyg::utskriftsmapp(),
@@ -18,6 +20,11 @@ diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb(
 \arguments{
 \item{indatafil}{Sökväg till Excel-filen med kvarboendeandelar.}
 
+\item{visa_trendlinje}{\code{TRUE} lägger en trendlinje över staplarna i varje kommun. Standard är \code{FALSE}.}
+
+\item{trendlinje_metod}{\code{"lm"} (standard) ger en rät linje (linjär trend), \code{"loess"} en mjukad kurva
+som följer utvecklingen lokalt. Används bara om \code{visa_trendlinje = TRUE}.}
+
 \item{diagram_capt}{Diagrammets källtext.}
 
 \item{utmapp}{Mapp där diagrammet sparas. Måste finnas om \code{skriv_diagramfil = TRUE}.}
@@ -27,11 +34,6 @@ diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb(
 \item{returnera_data}{\code{TRUE} = lägger data i \code{.GlobalEnv} som \code{inflyttare_kvarboende}, för den som vill jobba vidare med den.}
 
 \item{returnera_figur}{\code{TRUE} (standard) returnerar diagrammet.}
-
-\item{visa_trendlinje}{\code{TRUE} lägger en trendlinje över staplarna i varje kommun. Standard är \code{FALSE}.}
-
-\item{trendlinje_metod}{\code{"lm"} (standard) ger en rät linje (linjär trend), \code{"loess"} en mjukad kurva
-som följer utvecklingen lokalt. Används bara om \code{visa_trendlinje = TRUE}.}
 }
 \value{
 En namngiven lista med ett \code{ggplot}-objekt.

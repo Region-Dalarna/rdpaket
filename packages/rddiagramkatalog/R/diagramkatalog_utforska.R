@@ -64,7 +64,7 @@ diagramkatalog_utforska <- function() {
     )
   }
 
-  index <- intern_diagram_index_cached()
+  index <- rdverktyg::utforska_index_cached("rddiagramkatalog", "^(diag_|karta_gg_|karta_lf_)")
 
   # Exempelbilder (man/figures/<funktion>.png i källan) installeras av R
   # under help/figures/ i det installerade paketet - inte figures/ direkt,
@@ -202,7 +202,7 @@ diagramkatalog_utforska <- function() {
       fn <- vald_fn()
       shiny::withProgress(
         message = "Hämtar värden till listrutorna...", value = 0.5,
-        tryCatch(intern_utforska_listrutor(fn), error = function(e) list())
+        tryCatch(rdverktyg::utforska_listrutor("rddiagramkatalog", fn), error = function(e) list())
       )
     })
 
@@ -212,7 +212,7 @@ diagramkatalog_utforska <- function() {
 
       shiny::tagList(
         shiny::h4(vald_fn()),
-        lapply(names(args), function(namn) intern_utforska_inputfalt(namn, args[[namn]], spec[[namn]]))
+        lapply(names(args), function(namn) rdverktyg::utforska_inputfalt(namn, args[[namn]], spec[[namn]]))
       )
     })
 
@@ -226,7 +226,7 @@ diagramkatalog_utforska <- function() {
       argument_text <- vapply(names(args), function(namn) {
         if (namn %in% names(overrides)) return(paste0(namn, " = ", overrides[[namn]]))
         varde <- input[[paste0("param_", namn)]]
-        paste0(namn, " = ", intern_utforska_kodtext(args[[namn]], varde, spec[[namn]]))
+        paste0(namn, " = ", rdverktyg::utforska_kodtext(args[[namn]], varde, spec[[namn]]))
       }, character(1))
 
       paste0(vald_fn(), "(\n  ", paste(argument_text, collapse = ",\n  "), "\n)")
@@ -358,7 +358,7 @@ diagramkatalog_utforska <- function() {
         title = vald_fn(),
         shiny::tags$pre(
           style = "white-space: pre-wrap; font-family: monospace; font-size: 12px;",
-          shiny::HTML(intern_funktion_hjalptext_html(vald_fn()))
+          shiny::HTML(rdverktyg::utforska_funktion_hjalptext_html("rddiagramkatalog", vald_fn()))
         ),
         size = "l",
         easyClose = TRUE,

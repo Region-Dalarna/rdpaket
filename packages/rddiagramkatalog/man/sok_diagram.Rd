@@ -12,35 +12,30 @@ sok_diagram(
 )
 }
 \arguments{
-\item{sokord}{Ett eller flera sökord. Om flera ord anges måste alla matcha
-(var och en som delsträng någonstans i funktionens dokumentation, i
-valfri ordning och på valfri plats).}
+\item{sokord}{Ett eller flera sökord. Om flera ord anges måste alla matcha (var och en som
+delsträng någonstans i funktionens dokumentation, i valfri ordning och på valfri plats).}
 
-\item{forcera_omladdning}{Om \code{TRUE} byggs sökindexet om från paketets
-\code{.Rd}-filer igen, i stället för att återanvända den cachade versionen
-från föregående anrop i samma session.}
+\item{forcera_omladdning}{Om \code{TRUE} byggs sökindexet om från paketets \code{.Rd}-filer igen, i stället
+för att återanvända den cachade versionen från föregående anrop i samma session.}
 
-\item{funktionsnamn_lagg_i_urklippshanteraren}{Om \code{TRUE} (standard) läggs
-de matchande funktionsnamnen (en per rad) i urklippshanteraren, så de är
-redo att klistras in. Kräver paketet \code{clipr}
-(\code{install.packages("clipr")}) - om det inte finns installerat, eller
-ingen urklippshanterare är tillgänglig, hoppas kopieringen bara tyst
-över. Standardvärdet styrs av \code{options(rddiagramkatalog.kopiera_funktionsnamn = ...)},
-så man kan stänga av det permanent (t.ex. i sin \code{.Rprofile}) utan att
-behöva ange parametern vid varje anrop:
+\item{funktionsnamn_lagg_i_urklippshanteraren}{Om \code{TRUE} (standard) läggs de matchande
+funktionsnamnen (en per rad) i urklippshanteraren, så de är redo att klistras in. Kräver paketet
+\code{clipr} (\code{install.packages("clipr")}) - om det inte finns installerat, eller ingen
+urklippshanterare är tillgänglig, hoppas kopieringen bara tyst över. Standardvärdet styrs av
+\code{options(rddiagramkatalog.kopiera_funktionsnamn = ...)}, så man kan stänga av det permanent
+(t.ex. i sin \code{.Rprofile}) utan att behöva ange parametern vid varje anrop:
 \code{options(rddiagramkatalog.kopiera_funktionsnamn = FALSE)}.}
 }
 \value{
-En \code{data.frame} med kolumnerna \code{funktion} och \code{titel}, en rad per
-matchande funktion. Skriv \code{?funktionsnamn} för att läsa mer om en
-specifik funktion, eller \code{diagramkatalog_utforska()} för att söka och
-fylla i parametrar i ett grafiskt gränssnitt.
+En \code{data.frame} med kolumnerna \code{funktion} och \code{titel}, en rad per matchande funktion.
+Skriv \code{?funktionsnamn} för att läsa mer om en specifik funktion, eller
+\code{diagramkatalog_utforska()} för att söka och fylla i parametrar i ett grafiskt gränssnitt.
 }
 \description{
-Söker igenom titel, beskrivning och parameterdokumentation för alla
-diagramfunktioner i paketet (samma text som \code{?funktionsnamn} visar) och
-returnerar de som matchar. Sökningen är skiftlägesokänslig och matchar
-delsträngar var som helst i dokumentationen - inte bara i funktionsnamnet.
+Söker igenom titel, beskrivning och parameterdokumentation för alla diagramfunktioner i paketet
+(samma text som \code{?funktionsnamn} visar) och returnerar de som matchar. Sökningen är
+skiftlägesokänslig och matchar delsträngar var som helst i dokumentationen - inte bara i
+funktionsnamnet.
 }
 \examples{
 \dontrun{
