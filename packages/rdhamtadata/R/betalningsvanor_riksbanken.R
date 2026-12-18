@@ -38,7 +38,7 @@
 #'   `kolumn`, `cell`), t.ex. för att undersöka ett nytt filformat.
 #' @param hoppa_over_flikar Reguljärt uttryck för flikar som inte innehåller data och hoppas över.
 #' @param sida_url Sidan där filerna länkas.
-#' @param tyst `TRUE` döljer meddelanden om nedladdning och format.
+#' @param visa_meddelanden `TRUE` skriver ut meddelanden i konsolen om nedladdning och format. Standard `FALSE` (tyst). Varningar visas alltid.
 #'
 #' @return En tibble med kolumnerna `ar`, `underlag`, `flik`, `format` (`"A"`, `"B"` eller `"C"`), `fraga_id`
 #'   (bara format A), `fraga`, `svar`, `gruppvariabel`, `grupp`, `andel` (procent, 0-100), `antal` (antal
@@ -58,9 +58,9 @@ hamta_betalningsvanor_riksbanken <- function(
     returnera_ra = FALSE,
     hoppa_over_flikar = "innehåll|förklaring|tidsjämförelse",
     sida_url = "https://www.riksbank.se/sv/statistik/betalningsvanor/",
-    tyst = FALSE
+    visa_meddelanden = FALSE
 ) {
-  filer <- betalningsvanor_hitta_filer(sida_url, tyst = tyst)
+  filer <- betalningsvanor_hitta_filer(sida_url, tyst = !visa_meddelanden)
 
   if (!is.null(ar)) {
     saknas <- setdiff(ar, filer$ar)
@@ -78,13 +78,13 @@ hamta_betalningsvanor_riksbanken <- function(
     httr2::request(url) |>
       httr2::req_timeout(120) |>
       httr2::req_perform(path = sokvag)
-    if (!tyst) message("Nedladdad: ", basename(sokvag))
+    if (visa_meddelanden) message("Nedladdad: ", basename(sokvag))
   })
 
   ra <- betalningsvanor_las_ra(filer)
   if (returnera_ra) return(ra)
 
-  betalningsvanor_tolka(ra, hoppa_over_flikar = hoppa_over_flikar, tyst = tyst)
+  betalningsvanor_tolka(ra, hoppa_over_flikar = hoppa_over_flikar, tyst = !visa_meddelanden)
 }
 
 # ---- Hitta och läsa filer ----

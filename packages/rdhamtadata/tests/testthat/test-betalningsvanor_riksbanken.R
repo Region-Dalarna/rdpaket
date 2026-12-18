@@ -171,6 +171,6 @@ test_that("ar som inte finns ger en varning, och inga filer ger fel", {
   testthat::local_mocked_bindings(
     betalningsvanor_hitta_filer = function(...) tibble::tibble(url = "https://x/y-2025.xlsx", ar = 2025L)
   )
-  expect_error(suppressWarnings(hamta_betalningsvanor_riksbanken(ar = 1999, tyst = TRUE)), "Inga filer")
-  expect_warning(try(hamta_betalningsvanor_riksbanken(ar = 1999, tyst = TRUE), silent = TRUE), "1999")
+  expect_error(suppressWarnings(hamta_betalningsvanor_riksbanken(ar = 1999)), "Inga filer")
+  expect_warning(try(hamta_betalningsvanor_riksbanken(ar = 1999), silent = TRUE), "1999")
 })

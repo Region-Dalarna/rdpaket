@@ -11,7 +11,7 @@ hamta_betalningsvanor_riksbanken(
   returnera_ra = FALSE,
   hoppa_over_flikar = "innehåll|förklaring|tidsjämförelse",
   sida_url = "https://www.riksbank.se/sv/statistik/betalningsvanor/",
-  tyst = FALSE
+  visa_meddelanden = FALSE
 )
 }
 \arguments{
@@ -29,7 +29,7 @@ finns i \code{mapp}.}
 
 \item{sida_url}{Sidan där filerna länkas.}
 
-\item{tyst}{\code{TRUE} döljer meddelanden om nedladdning och format.}
+\item{visa_meddelanden}{\code{TRUE} skriver ut meddelanden i konsolen om nedladdning och format. Standard \code{FALSE} (tyst). Varningar visas alltid.}
 }
 \value{
 En tibble med kolumnerna \code{ar}, \code{underlag}, \code{flik}, \code{format} (\code{"A"}, \code{"B"} eller \code{"C"}), \code{fraga_id}

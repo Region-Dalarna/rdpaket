@@ -31,7 +31,7 @@
 #' @param grupp_monster Reguljärt uttryck (mot redovisningsgruppens etikett, skiftlägesokänsligt) som väljer
 #'   vilka redovisningsgrupper som hämtas. Standard `"år$|samtliga|totalt"` ger åldersgrupperna och totalen;
 #'   t.ex. `"år$|samtliga|totalt|kvintil|hushåll"` tar med inkomstkvintiler och hushållstyper.
-#' @param tyst `TRUE` döljer meddelandet om vilka redovisningsgrupper som hämtas.
+#' @param visa_meddelanden `TRUE` skriver ut vilka redovisningsgrupper som hämtas. Standard `FALSE` (tyst).
 #'
 #' @return En tibble med `tabell` (namn), `tabell_id`, `kategori` (tabellens kategorivariabel, t.ex.
 #'   användningsområde), `kon`, `grupp` (redovisningsgrupp), `grupptyp` (`"alder"` eller `"ovrig"`), `ar`,
@@ -57,7 +57,7 @@ hamta_bita_scb <- function(
       ej_internet_skal   = "TAB6644"
     ),
     grupp_monster = "år$|samtliga|totalt",
-    tyst = FALSE
+    visa_meddelanden = FALSE
 ) {
   if (is.null(names(tabeller)) || any(names(tabeller) == "")) {
     names(tabeller) <- dplyr::coalesce(dplyr::na_if(names(tabeller), ""), tabeller)
@@ -65,7 +65,7 @@ hamta_bita_scb <- function(
 
   tabeller |>
     purrr::imap(\(tabell_id, tabell_namn) {
-      bita_hamta_en_tabell(tabell_id, tabell_namn, grupp_monster, tyst)
+      bita_hamta_en_tabell(tabell_id, tabell_namn, grupp_monster, tyst = !visa_meddelanden)
     }) |>
     purrr::list_rbind()
 }

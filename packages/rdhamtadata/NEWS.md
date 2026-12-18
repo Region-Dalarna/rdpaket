@@ -1,3 +1,7 @@
+# rdhamtadata 0.0.0.9013
+
+* `hamta_betalningsvanor_riksbanken()` och `hamta_bita_scb()`: parametern `tyst` ersatt av `visa_meddelanden` (standard `FALSE`), så att funktionerna som standard inte skriver något i konsolen. Sätt `visa_meddelanden = TRUE` för meddelanden om nedladdning, format och hämtade grupper. Varningar visas som förut. `hamta_svenskarna_och_internet_internetstiftelsen()` skriver inga meddelanden och är oförändrad.
+
 # rdhamtadata 0.0.0.9011
 
 * `hamta_betalningsvanor_riksbanken()` tolkar nu alla filer på Riksbankens sida: 2023 (korstabell med viktade antal och andelar, `format = "C"`) hämtas nu, och glesbygdsunderlaget 2018 ingår som eget `underlag` (ny kolumn; övriga `"ordinarie"`). I 2020 års fil räknades raden "Totalt" (antal svarande) tidigare som ett svarsalternativ med andelen 442; den blir nu `bas`.

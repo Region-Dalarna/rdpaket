@@ -10,7 +10,7 @@ hamta_bita_scb(
     personuppgifter = "TAB5154", tillgang = "TAB4760", senast_anvant = "TAB4850",
     ej_internet_skal = "TAB6644"),
   grupp_monster = "år$|samtliga|totalt",
-  tyst = FALSE
+  visa_meddelanden = FALSE
 )
 }
 \arguments{
@@ -21,7 +21,7 @@ hamta_bita_scb(
 vilka redovisningsgrupper som hämtas. Standard \code{"år$|samtliga|totalt"} ger åldersgrupperna och totalen;
 t.ex. \code{"år$|samtliga|totalt|kvintil|hushåll"} tar med inkomstkvintiler och hushållstyper.}
 
-\item{tyst}{\code{TRUE} döljer meddelandet om vilka redovisningsgrupper som hämtas.}
+\item{visa_meddelanden}{\code{TRUE} skriver ut vilka redovisningsgrupper som hämtas. Standard \code{FALSE} (tyst).}
 }
 \value{
 En tibble med \code{tabell} (namn), \code{tabell_id}, \code{kategori} (tabellens kategorivariabel, t.ex.

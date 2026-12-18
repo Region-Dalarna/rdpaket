@@ -30,7 +30,7 @@ mocka_bita <- function(env = parent.frame()) {
 
 test_that("en tabell hämtas, kategorivariabeln döps om och måtten blir egna kolumner", {
   anrop <- mocka_bita()
-  res <- hamta_bita_scb(tabeller = c(internetanvandning = "TAB4853"), tyst = TRUE)
+  res <- hamta_bita_scb(tabeller = c(internetanvandning = "TAB4853"))
   expect_named(res, c("tabell", "tabell_id", "kategori", "kon", "grupp", "grupptyp", "ar",
                       "antal", "antal_fm", "andel", "andel_fm"))
   expect_equal(unique(res$tabell), "internetanvandning")
@@ -44,18 +44,18 @@ test_that("en tabell hämtas, kategorivariabeln döps om och måtten blir egna k
 
 test_that("grupp_monster väljer redovisningsgrupper och begränsar frågan till dem", {
   anrop <- mocka_bita()
-  hamta_bita_scb(tabeller = c(a = "TAB1"), tyst = TRUE)
+  hamta_bita_scb(tabeller = c(a = "TAB1"))
   expect_equal(anrop$query$TAB1$Redovisningsgrupp, c("a1", "a2"))   # åldersgrupp + samtliga, inte kvintil
   expect_equal(anrop$query$TAB1$Tid, "*")
-  hamta_bita_scb(tabeller = c(a = "TAB2"), grupp_monster = "kvintil", tyst = TRUE)
+  hamta_bita_scb(tabeller = c(a = "TAB2"), grupp_monster = "kvintil")
   expect_equal(anrop$query$TAB2$Redovisningsgrupp, "a3")
-  expect_error(hamta_bita_scb(tabeller = c(a = "TAB3"), grupp_monster = "finns inte", tyst = TRUE),
+  expect_error(hamta_bita_scb(tabeller = c(a = "TAB3"), grupp_monster = "finns inte"),
                "inga redovisningsgrupper matchar")
 })
 
 test_that("tabeller utan namn får tabell-id som namn och flera tabeller slås ihop", {
   mocka_bita()
-  res <- hamta_bita_scb(tabeller = c("TAB1", x = "TAB2"), tyst = TRUE)
+  res <- hamta_bita_scb(tabeller = c("TAB1", x = "TAB2"))
   expect_setequal(res$tabell, c("TAB1", "x"))
   expect_setequal(res$tabell_id, c("TAB1", "TAB2"))
 })
