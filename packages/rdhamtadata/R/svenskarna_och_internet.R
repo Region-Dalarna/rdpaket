@@ -30,26 +30,49 @@
 #' markeras med `ej_redovisad`. Nettorader (`netto = TRUE`) är summeringar av andra svarsalternativ och ska
 #' undantas när man summerar.
 #'
-#' @param url Adress till tabellbilagan (Excel). Standard är 2026 års utgåva.
-#' @param fil Sökväg till en redan nedladdad tabellbilaga. Då används inte `url`.
-#' @param mapp Mapp där filen sparas vid nedladdning. Standard är en temporär mapp.
+#' @param ar `NULL` (standard) läser bara `url`/`fil`, precis som tidigare - alltså ett enda år, utan
+#'   kolumnerna `fil`/`rapport`/`ar`/`delfraga` i returvärdet. Anges `ar` i stället (ett årtal, flera
+#'   årtal, eller `"alla"` för alla tillgängliga år) läses i stället ur ett inbyggt register över
+#'   kända tabellbilagor 2013-2026 (med `ladda_ner_igen` och Wayback Machine som reserv för döda
+#'   länkar), och resultatet binds ihop till en lång tibble med `fil`/`rapport`/`ar`/`delfraga`
+#'   tillagda. `url` och `fil` ignoreras då. 2014 saknar egen kärndata (bara Pensionärerna och
+#'   Eleverna gavs ut det året) - ange `rapport = "alla"` för att få med det året.
+#' @param rapport Bara relevant när `ar` anges. `"karna"` (standard) ger bara den årliga
+#'   huvudundersökningen *Svenskarna och internet*, utan Barnen/Eleverna/Pensionärerna/Skolbarnen
+#'   (egna undersökningar för andra åldersgrupper), valspecialer och engångsstudier (AI, källkritik,
+#'   digitalt utanförskap, sociala medier efter döden). `"alla"` tar med allt.
+#' @param url Adress till tabellbilagan (Excel). Standard är 2026 års utgåva. Ignoreras om `ar` anges.
+#' @param fil Sökväg till en redan nedladdad tabellbilaga. Då används inte `url`. Ignoreras om `ar` anges.
+#' @param mapp Mapp där filen (eller, med `ar` angivet, filerna) sparas vid nedladdning. Standard är
+#'   en temporär mapp.
 #' @param ladda_ner_igen `TRUE` laddar ner även om filen redan finns i `mapp`.
-#' @param hoppa_over_flikar Reguljärt uttryck för flikar utan data som hoppas över.
+#' @param hoppa_over_flikar Reguljärt uttryck för flikar utan data som hoppas över. Ignoreras om `ar` anges.
 #' @param signifikans_farg Namngiven teckenvektor som översätter cellens fyllnadsfärg (ARGB-kod) till
-#'   signifikans (`"hogre"`/`"lagre"`). Ändras bara om filens färger skiljer sig.
+#'   signifikans (`"hogre"`/`"lagre"`). Ändras bara om filens färger skiljer sig. Ignoreras om `ar` anges.
 #'
 #' @return En tibble med `flik`, `tabell_nr`, `bas` (vilka som frågan gäller), `fraga`, `rad`
 #'   (svarsalternativ), `netto`, `kon`, `grupp` (redovisningsvariabel, t.ex. generation), `kolumn`
 #'   (redovisningsgrupp), `varde`, `matt` (`"andel"` eller `"medelvarde"`), `signifikans`
 #'   (`"hogre"`, `"lagre"`, `"ej_signifikant"`), `ej_redovisad`, `n_viktat`, `n_oviktat` (antal intervjuer i
-#'   kolumnen), `rad_nr` och `kol_nr` (cellens plats i Excel, för felsökning).
+#'   kolumnen), `rad_nr` och `kol_nr` (cellens plats i Excel, för felsökning). Anges `ar` tillkommer
+#'   `fil`, `rapport`, `ar` (först i tabellen) och `delfraga` (efter `fraga`) - frågebatterier (samma
+#'   fråga för flera påståenden) får då en rad per påstående i stället för att klumpas ihop.
 #' @examples
 #' \dontrun{
 #' soi <- hamta_svenskarna_och_internet_internetstiftelsen()
 #' hamta_svenskarna_och_internet_internetstiftelsen(fil = "tabellbilaga.xlsx")
+#'
+#' # Flera år, bara huvudundersökningen (standard):
+#' hamta_svenskarna_och_internet_internetstiftelsen(ar = 2020:2026)
+#' # Ett enskilt äldre år:
+#' hamta_svenskarna_och_internet_internetstiftelsen(ar = 2017)
+#' # Alla år och alla rapporter (inkl. Barnen/Eleverna/Pensionärerna/valspecialer m.m.):
+#' hamta_svenskarna_och_internet_internetstiftelsen(ar = "alla", rapport = "alla")
 #' }
 #' @export
 hamta_svenskarna_och_internet_internetstiftelsen <- function(
+    ar = NULL,
+    rapport = c("karna", "alla"),
     url = "https://svenskarnaochinternet.se/app/uploads/2026/09/tabellbilaga-svenskarna-och-internet-2026-Final.xlsx",
     fil = NULL,
     mapp = tempdir(),
@@ -57,6 +80,12 @@ hamta_svenskarna_och_internet_internetstiftelsen <- function(
     hoppa_over_flikar = "Tabellbeskrivning",
     signifikans_farg = c("FFB1CF72" = "hogre", "FFF06B50" = "lagre")
 ) {
+  rapport <- match.arg(rapport)
+
+  if (!is.null(ar)) {
+    return(intern_soi_las_flera_ar(intern_soi_tolka_ar(ar, rapport), rapport, mapp, ladda_ner_igen))
+  }
+
   if (is.null(fil)) {
     fil <- file.path(mapp, basename(url))
     soi_ladda_ner(url, fil, ladda_ner_igen)

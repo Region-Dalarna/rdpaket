@@ -5,6 +5,8 @@
 \title{Hämta Svenskarna och internet (Internetstiftelsen)}
 \usage{
 hamta_svenskarna_och_internet_internetstiftelsen(
+  ar = NULL,
+  rapport = c("karna", "alla"),
   url =
     "https://svenskarnaochinternet.se/app/uploads/2026/09/tabellbilaga-svenskarna-och-internet-2026-Final.xlsx",
   fil = NULL,
@@ -15,25 +17,41 @@ hamta_svenskarna_och_internet_internetstiftelsen(
 )
 }
 \arguments{
-\item{url}{Adress till tabellbilagan (Excel). Standard är 2026 års utgåva.}
+\item{ar}{\code{NULL} (standard) läser bara \code{url}/\code{fil}, precis som tidigare - alltså ett enda år, utan
+kolumnerna \code{fil}/\code{rapport}/\code{ar}/\code{delfraga} i returvärdet. Anges \code{ar} i stället (ett årtal, flera
+årtal, eller \code{"alla"} för alla tillgängliga år) läses i stället ur ett inbyggt register över
+kända tabellbilagor 2013-2026 (med \code{ladda_ner_igen} och Wayback Machine som reserv för döda
+länkar), och resultatet binds ihop till en lång tibble med \code{fil}/\code{rapport}/\code{ar}/\code{delfraga}
+tillagda. \code{url} och \code{fil} ignoreras då. 2014 saknar egen kärndata (bara Pensionärerna och
+Eleverna gavs ut det året) - ange \code{rapport = "alla"} för att få med det året.}
 
-\item{fil}{Sökväg till en redan nedladdad tabellbilaga. Då används inte \code{url}.}
+\item{rapport}{Bara relevant när \code{ar} anges. \code{"karna"} (standard) ger bara den årliga
+huvudundersökningen \emph{Svenskarna och internet}, utan Barnen/Eleverna/Pensionärerna/Skolbarnen
+(egna undersökningar för andra åldersgrupper), valspecialer och engångsstudier (AI, källkritik,
+digitalt utanförskap, sociala medier efter döden). \code{"alla"} tar med allt.}
 
-\item{mapp}{Mapp där filen sparas vid nedladdning. Standard är en temporär mapp.}
+\item{url}{Adress till tabellbilagan (Excel). Standard är 2026 års utgåva. Ignoreras om \code{ar} anges.}
+
+\item{fil}{Sökväg till en redan nedladdad tabellbilaga. Då används inte \code{url}. Ignoreras om \code{ar} anges.}
+
+\item{mapp}{Mapp där filen (eller, med \code{ar} angivet, filerna) sparas vid nedladdning. Standard är
+en temporär mapp.}
 
 \item{ladda_ner_igen}{\code{TRUE} laddar ner även om filen redan finns i \code{mapp}.}
 
-\item{hoppa_over_flikar}{Reguljärt uttryck för flikar utan data som hoppas över.}
+\item{hoppa_over_flikar}{Reguljärt uttryck för flikar utan data som hoppas över. Ignoreras om \code{ar} anges.}
 
 \item{signifikans_farg}{Namngiven teckenvektor som översätter cellens fyllnadsfärg (ARGB-kod) till
-signifikans (\code{"hogre"}/\code{"lagre"}). Ändras bara om filens färger skiljer sig.}
+signifikans (\code{"hogre"}/\code{"lagre"}). Ändras bara om filens färger skiljer sig. Ignoreras om \code{ar} anges.}
 }
 \value{
 En tibble med \code{flik}, \code{tabell_nr}, \code{bas} (vilka som frågan gäller), \code{fraga}, \code{rad}
 (svarsalternativ), \code{netto}, \code{kon}, \code{grupp} (redovisningsvariabel, t.ex. generation), \code{kolumn}
 (redovisningsgrupp), \code{varde}, \code{matt} (\code{"andel"} eller \code{"medelvarde"}), \code{signifikans}
 (\code{"hogre"}, \code{"lagre"}, \code{"ej_signifikant"}), \code{ej_redovisad}, \code{n_viktat}, \code{n_oviktat} (antal intervjuer i
-kolumnen), \code{rad_nr} och \code{kol_nr} (cellens plats i Excel, för felsökning).
+kolumnen), \code{rad_nr} och \code{kol_nr} (cellens plats i Excel, för felsökning). Anges \code{ar} tillkommer
+\code{fil}, \code{rapport}, \code{ar} (först i tabellen) och \code{delfraga} (efter \code{fraga}) - frågebatterier (samma
+fråga för flera påståenden) får då en rad per påstående i stället för att klumpas ihop.
 }
 \description{
 Läser in tabellbilagan till Internetstiftelsens årliga undersökning \emph{Svenskarna och internet} (Excel) till
@@ -60,5 +78,12 @@ undantas när man summerar.
 \dontrun{
 soi <- hamta_svenskarna_och_internet_internetstiftelsen()
 hamta_svenskarna_och_internet_internetstiftelsen(fil = "tabellbilaga.xlsx")
+
+# Flera år, bara huvudundersökningen (standard):
+hamta_svenskarna_och_internet_internetstiftelsen(ar = 2020:2026)
+# Ett enskilt äldre år:
+hamta_svenskarna_och_internet_internetstiftelsen(ar = 2017)
+# Alla år och alla rapporter (inkl. Barnen/Eleverna/Pensionärerna/valspecialer m.m.):
+hamta_svenskarna_och_internet_internetstiftelsen(ar = "alla", rapport = "alla")
 }
 }
