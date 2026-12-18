@@ -366,20 +366,7 @@ diagramkatalog_utforska <- function() {
       ))
     })
 
-    shiny::observeEvent(input$kopiera, {
-      kod <- bygg_anrop()
-      kopierad <- requireNamespace("clipr", quietly = TRUE) && clipr::clipr_available() &&
-        !inherits(try(clipr::write_clip(kod, allow_non_interactive = TRUE), silent = TRUE), "try-error")
-      if (kopierad) {
-        shiny::showNotification("Koden är kopierad till urklipp.", type = "message", duration = 4)
-      } else if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
-        rstudioapi::insertText(kod)
-        shiny::showNotification("Urklippet gick inte att nå - koden har infogats i skriptet.", type = "warning", duration = 7)
-      } else {
-        message(kod)
-        shiny::showNotification("Urklippet gick inte att nå - koden har skrivits ut i konsolen.", type = "warning", duration = 7)
-      }
-    })
+    shiny::observeEvent(input$kopiera, rdverktyg::utforska_kopiera_kod(bygg_anrop()))
 
     shiny::observeEvent(input$done, shiny::stopApp())
   }

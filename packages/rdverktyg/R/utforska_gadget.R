@@ -140,6 +140,31 @@ utforska_index_cached <- function(paket, funktionsfilter, forcera_omladdning = F
 # (returnerar FALSE) om paketet clipr inte är installerat eller om ingen urklippshanterare finns
 # tillgänglig (t.ex. en headless Linux-miljö utan xclip/xsel) - urklippskopiering är bara en
 # bekvämlighet och ska aldrig få ett sok_*()-anrop att krascha.
+#' Kopiera genererad kod till urklipp, i en `*_utforska()`-gadget
+#'
+#' Används av en gadgets "Kopiera kod"-knapp. Försöker i tur och ordning: urklipp (`clipr`), infoga i
+#' det aktiva RStudio-skriptet (`rstudioapi`, om urklipp inte går att nå), och som sista utväg skriva
+#' ut koden i konsolen. Visar alltid en `shiny::showNotification()` som beskriver vad som hände, så
+#' anroparen (gadgetens `observeEvent()`) inte behöver upprepa den logiken.
+#'
+#' @param kod Koden (text) att kopiera.
+#' @return Osynligt `kod`.
+#' @export
+utforska_kopiera_kod <- function(kod) {
+  kopierad <- requireNamespace("clipr", quietly = TRUE) && clipr::clipr_available() &&
+    !inherits(try(clipr::write_clip(kod, allow_non_interactive = TRUE), silent = TRUE), "try-error")
+  if (kopierad) {
+    shiny::showNotification("Koden är kopierad till urklipp.", type = "message", duration = 4)
+  } else if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
+    rstudioapi::insertText(kod)
+    shiny::showNotification("Urklippet gick inte att nå - koden har infogats i skriptet.", type = "warning", duration = 7)
+  } else {
+    message(kod)
+    shiny::showNotification("Urklippet gick inte att nå - koden har skrivits ut i konsolen.", type = "warning", duration = 7)
+  }
+  invisible(kod)
+}
+
 #' Kopiera funktionsnamn till urklipp, om möjligt
 #'
 #' Används av `sok_*()`-funktioner (t.ex. `rddiagramkatalog::sok_diagram()`) för att lägga matchande
