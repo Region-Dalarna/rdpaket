@@ -1,6 +1,6 @@
 Package: rdverktyg
 Title: Allmänna Verktyg för Region Dalarnas Analysarbete
-Version: 0.0.0.9012
+Version: 0.0.0.9013
 Authors@R: c(
     person("Peter", "Möller", , "larspetermoller@gmail.com", role = c("aut", "cre")),
     person("Region Dalarna", role = "cph")
@@ -36,6 +36,7 @@ Suggests:
     rio,
     rKolada,
     rstudioapi,
+    shiny,
     rvest,
     testthat (>= 3.0.0),
     this.path,
