@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9161
+
+* `diag_BNP_forandring_SCB()`: x-etiketterna skrivs nu vågrätt på två rader ("kvartal 1" över "2020") i stället för lutande "K1 2020". Det är tydligare (alla förstår inte att K är kvartal), krockar inte längre med källtexten och lämnar inte tom luft under diagramytan. Det senaste kvartalet har alltid en etikett (högerjusterad så att den inte klipps av), och den etikett som annars hamnar för nära tas bort. Ny parameter `ta_bort_nast_sista_etikett` (standard `TRUE`); `x_axis_lutning` har standardvärde 0 (var 45). Sätt `x_axis_lutning = 45` för att få tillbaka lutande etiketter.
+
 # rddiagramkatalog 0.0.0.9158
 
 * `diag_inflyttare_kvarboende_5_ar_kommun_mikrodata_scb()`: trendlinjen hamnade utanför staplarna när inflyttningsåret är text i Excel-filen (diskret x-axel), så staplarna trycktes ihop längst till vänster. Linjen läggs nu på stapelns position om axeln är diskret och på årtalet om den är kontinuerlig. Nytt test för textår.

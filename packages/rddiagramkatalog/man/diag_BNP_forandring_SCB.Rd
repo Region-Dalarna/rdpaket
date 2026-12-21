@@ -14,7 +14,8 @@ diag_BNP_forandring_SCB(
   diag_fargvekt = rddiagram::diagramfarger("rus_sex"),
   startar = "2016",
   visa_etikett = 8,
-  x_axis_lutning = 45,
+  ta_bort_nast_sista_etikett = TRUE,
+  x_axis_lutning = 0,
   data_namm = "BNP_df"
 )
 }
@@ -36,9 +37,15 @@ diag_BNP_forandring_SCB(
 
 \item{startar}{Startår för diagrammet. Data finns från 1980.}
 
-\item{visa_etikett}{Antal x-etiketter som visas. 8 ger vartannat år.}
+\item{visa_etikett}{Visa var n:te x-etikett (8 ger vartannat år, räknat från första
+kvartalet). Etiketterna skrivs på två rader, t.ex. "kvartal 1" över "2020". Det senaste
+kvartalet har alltid en etikett.}
 
-\item{x_axis_lutning}{Lutning på x-axelns etiketter (grader).}
+\item{ta_bort_nast_sista_etikett}{\code{TRUE} tar bort den etikett som står närmast före
+det senaste kvartalets etikett när de annars hamnar för nära varandra (närmare
+\code{visa_etikett / 2} staplar), så att de inte krockar.}
+
+\item{x_axis_lutning}{Lutning på x-axelns etiketter (grader). Standard 0 (vågrätt).}
 
 \item{data_namm}{Namn på dataobjektet som läggs i globala miljön om
 \code{returnera_data = TRUE}.}
