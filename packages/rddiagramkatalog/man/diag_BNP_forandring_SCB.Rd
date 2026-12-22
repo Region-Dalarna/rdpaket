@@ -42,7 +42,7 @@ kvartalet). Etiketterna skrivs på två rader, t.ex. "kvartal 1" över "2020". D
 kvartalet har alltid en etikett.}
 
 \item{ta_bort_nast_sista_etikett}{\code{TRUE} tar bort den etikett som står närmast före
-det senaste kvartalets etikett när de annars hamnar för nära varandra (närmare
+det senaste kvartalets etikett när de annars hamnar för nära varandra (närmare än
 \code{visa_etikett / 2} staplar), så att de inte krockar.}
 
 \item{x_axis_lutning}{Lutning på x-axelns etiketter (grader). Standard 0 (vågrätt).}

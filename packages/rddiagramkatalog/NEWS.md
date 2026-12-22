@@ -1,3 +1,7 @@
+# rddiagramkatalog 0.0.0.9162
+
+* `man/diag_BNP_forandring_SCB.Rd` omgenererad med roxygen (bara en radbrytning skilde mot den handskrivna versionen i 9161), så att `devtools::document()` inte längre ger någon diff i filen. Ingen funktionsändring.
+
 # rddiagramkatalog 0.0.0.9161
 
 * `diag_BNP_forandring_SCB()`: x-etiketterna skrivs nu vågrätt på två rader ("kvartal 1" över "2020") i stället för lutande "K1 2020". Det är tydligare (alla förstår inte att K är kvartal), krockar inte längre med källtexten och lämnar inte tom luft under diagramytan. Det senaste kvartalet har alltid en etikett (högerjusterad så att den inte klipps av), och den etikett som annars hamnar för nära tas bort. Ny parameter `ta_bort_nast_sista_etikett` (standard `TRUE`); `x_axis_lutning` har standardvärde 0 (var 45). Sätt `x_axis_lutning = 45` för att få tillbaka lutande etiketter.
