@@ -11,7 +11,7 @@ diag_bibliotek_lantagare_kolada(
   returnera_data = FALSE,
   returnera_figur = TRUE,
   diag_fargvekt = rddiagram::diagramfarger("kon"),
-  tid = 2000:2100,
+  tid = "9999",
   ggobjektfilnamn_utan_tid = TRUE,
   data_namm = "andel_lantagare_bibliotek_df"
 )
@@ -32,8 +32,9 @@ jämföras. Ett län åt gången.}
 \item{diag_fargvekt}{Vilka färger som ska användas i diagrammet (en per
 kön).}
 
-\item{tid}{Vilka år som ska hämtas. Ett högt slutår ger alltid senaste
-tillgängliga år.}
+\item{tid}{Vilket år som ska visas (ett år, t.ex. \code{"2022"}). \code{"9999"} ger
+alltid senaste tillgängliga år. Är det valda året senare än senaste
+tillgängliga år stoppar funktionen och anger senaste möjliga år.}
 
 \item{ggobjektfilnamn_utan_tid}{Om \code{TRUE} tas årtalet bort ur namnet på
 ggplot-objektet i den returnerade listan (för t.ex. R-markdownrapporter).}
